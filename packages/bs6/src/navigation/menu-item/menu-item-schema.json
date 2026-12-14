@@ -1,0 +1,39 @@
+{
+  "view": {
+    "link": {
+      "name": "${props/name}-link",
+      "component": "NavigationNavLink",
+      "to": "$props/to",
+      "end": "$props/exact",
+      "classes": "im-link",
+      "content": {
+        "icon": {
+          "name": "${props/name}-icon",
+          "component": "Icons",
+          "icon": "$props/icon",
+          "classes": "me-2",
+          "style": {
+            "width": "$props/iconSize",
+            "height": "$props/iconSize"
+          }
+        },
+        "label": {
+          "name": "${props/name}-label",
+          "tag": "span",
+          "classes": "im-label",
+          "content": []
+        }
+      }
+    },
+    "badge": {
+      "name": "${props/name}-badge",
+      "tag": "small",
+      "classes": "position-absolute translate-middle-y rounded-pill badge border d-flex justify-content-center align-items-center",
+      "content": [],
+      "style": {
+        "pointerEvents": "none"
+      }
+    }
+  },
+  "definitions": {}
+}

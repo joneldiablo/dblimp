@@ -1,5 +1,19 @@
 # DBLimp Rewrite Roadmap (multi-agent plan)
 
+## Progress snapshot
+
+- **Wave 0 — done:** explicit registration baseline, ADR-001..004, Vitest +
+  jsdom, events/style/schema contracts, `useJsonRender`, `Group`/`CardGroup`/
+  `GridGroup` removed, `@dblimp/bs6` scaffold, English agent docs, CI workflow.
+- **Wave 1/2 — bs6 families done:** Actions, Containers, Forms & Controls,
+  Navigation, Tables (`Table` + Kreditor `AioTable`/`DataTable`) implemented in
+  `@dblimp/bs6` by 4 legions with Vitest coverage, eventHandler contract,
+  container-query/tokens styles and `static dependencies`; `bs6Components`
+  covers every `bs5Components` key.
+- **Remaining:** E9 integration polish — bs6 demo/schema examples in the seed
+  app, external pilot migration (diablitodevops/atlauhtli), and eventual BS5
+  deprecation/cleanup.
+
 ## Epics
 
 | ID | Epic | Main scope | Deliverables |

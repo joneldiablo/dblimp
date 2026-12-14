@@ -40,7 +40,7 @@ contract.**
 | :--- | :--- | :--- |
 | [`@dblimp/core`](packages/core/README.md) | stable | Engine (`JsonRender`, `JsonRenderComponent`, `JsonRenderContainer`, `appCtrl`), registry, controllers, routing, forms base, events/style contracts, responsive helpers. |
 | [`@dblimp/bs5`](packages/bs5/README.md) | legacy | Bootstrap 5 components: actions, containers, fields, navigation, table. Export map `bs5Components`. |
-| [`@dblimp/bs6`](packages/bs6/README.md) | alpha | Bootstrap 6 alpha fresh implementation. Mirrors bs5 public surface; export map `bs6Components`. |
+| [`@dblimp/bs6`](packages/bs6/README.md) | alpha | Bootstrap 6 alpha fresh implementation: actions, containers, forms/controls, navigation, tables (`Table` + `AioTable`/`DataTable`). Mirrors bs5 public surface; export map `bs6Components`. |
 | [`@dblimp/cms`](packages/cms/README.md) | stable | High-level CMS components with JSON templates (`HeaderBlog`, `ArticlesList`, `BlogPost`, cards, notifications, `OpeningHours`, `CalendarField`, ...). Export map `cmsComponents`. |
 | [`@dblimp/icomoon`](packages/icomoon/README.md) | stable | Vector icon component (`Icons`) and icon registration. Export map `icomoonComponents`. |
 | [`@dblimp/floating`](packages/floating/README.md) | stable | Floating UI containers (`FloatingContainer`). Export map `floatingComponents`. |
@@ -234,11 +234,19 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 
 - Version: `0.1.0-alpha.x`, peer `bootstrap@6.0.0-alpha.2`.
 - Fresh independent copy of `@dblimp/bs5`; BS5 will be deprecated later.
-- Swap compatibility goal: replace `bs5Components` with `bs6Components` in
-  `appCtrl.init` without touching schemas; component names remain stable.
-- Uses Bootstrap 6 Sass module system (`@use`/`@forward`), token maps/CSS
-  variables, prefix utilities (`md:d-none`), ESM JS plugins, CSS Grid and
-  container queries.
+- Complete families: **Actions**, **Containers**, **Forms/controls**
+  (`bs6Fields`), **Navigation** (`bs6Navigation`) and **Tables**
+  (`bs6Tables`: `Table`, `AioTable`, `DataTable`). `Group`/`CardGroup`/`GridGroup`
+  removed; `GroupField` kept.
+- Swap compatibility: replace `bs5Components` with `bs6Components` in
+  `appCtrl.init` without touching schemas; compatibility test asserts every
+  `bs5Components` key exists in `bs6Components`.
+- Bootstrap 6 alpha module mapping: uses ESM `bootstrap/js/dist/collapse.js`,
+  `dialog.js`, `drawer.js`, `menu.js` (not bs5's `modal.js`/`dropdown.js`/
+  `offcanvas.js`). `ModalContainer`→`<dialog>`+`Dialog`,
+  `OffcanvasContainer`→`drawer`+`Drawer`, `Dropdown*`→`menu`+`Menu`.
+- Uses Bootstrap 6 tokens/CSS variables, prefix utilities (`md:d-none`), ESM JS
+  plugins, CSS Grid and container queries; no `@import "~bootstrap"`.
 - Details and migration checklist:
   [`ADR-002`](./docs/architecture/ADR-002-bs6-package.md).
 

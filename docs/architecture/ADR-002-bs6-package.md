@@ -43,8 +43,15 @@ deprecated.
    Both are spread into `appCtrl.init({ components })`. Breaking changes that
    cannot be hidden in the adapter must be documented in a migration table.
 4. **ESM-only aware.** `@dblimp/bs6` exports ESM/CJS builds, but adapters for
-   Bootstrap 6 plugins import from the new ESM export map and normalize events
-   into `eventHandler`.
+   Bootstrap 6 plugins import from the new ESM export map with `.js` extension
+   and normalize events into `eventHandler`.
+   - In `bootstrap@6.0.0-alpha.2` the plugin modules are `collapse.js`,
+     `dialog.js`, `drawer.js` and `menu.js`.
+   - The BS5 names `modal.js`, `dropdown.js` and `offcanvas.js` do not exist in
+     BS6 alpha.2. Use the compatibility mapping:
+     `ModalContainer` → native `<dialog>` + `Dialog`;
+     `OffcanvasContainer` → `<dialog class="drawer">` + `Drawer`;
+     `Dropdown*` → `.menu`/`.menu-item` + `Menu`.
 5. **Container-query native.** Grid/containers/nav/forms/table in bs6 use CSS
    container queries as defined in ADR-003 instead of JS `ResizeSensor`
    breakpoint logic.

@@ -1,0 +1,78 @@
+{
+  "view": {
+    "root": {
+      "name": ["$props/name", "root"],
+      "tag": false,
+      "content": {
+        "brand": {
+          "name": ["$props/name", "brand"],
+          "component": "NavigationNavLink",
+          "to": "$props/path",
+          "end": "$props/exact",
+          "classes": ["navbar-brand", "$props/brandClasses"],
+          "content": {
+            "brandInner": {
+              "name": ["$props/name", "brandInner"],
+              "tag": "div",
+              "classes": "d-flex align-items-center",
+              "content": {
+                "brandLogo": {
+                  "name": ["$props/name", "brandLogo"],
+                  "tag": "img",
+                  "classes": ["me-2", "$props/logoClasses"]
+                },
+                "brandContent": {
+                  "name": ["$props/name", "brandContent"],
+                  "tag": "div",
+                  "classes": "brand-content",
+                  "style": { "lineHeight": 1 },
+                  "content": {
+                    "brandNameRow": {
+                      "name": ["$props/name", "brandNameRow"],
+                      "tag": "p",
+                      "classes": "m-0",
+                      "content": {
+                        "brandName": {
+                          "name": ["$props/name", "brandName"],
+                          "tag": "b",
+                          "classes": "brandName",
+                          "content": []
+                        }
+                      }
+                    },
+                    "sloganRow": {
+                      "name": ["$props/name", "sloganRow"],
+                      "tag": "p",
+                      "classes": "m-0",
+                      "content": {
+                        "slogan": {
+                          "name": ["$props/name", "slogan"],
+                          "tag": "small",
+                          "classes": "slogan",
+                          "content": []
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "items": {
+          "name": ["$props/name", "items"],
+          "tag": "div",
+          "classes": "nav-items",
+          "content": []
+        },
+        "children": {
+          "name": ["$props/name", "children"],
+          "tag": "div",
+          "classes": "nav-children",
+          "content": []
+        }
+      }
+    }
+  },
+  "definitions": {}
+}

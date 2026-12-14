@@ -1,0 +1,81 @@
+/* @dblimp/bs6 tables — styles using container queries + CSS custom properties. */
+.dbl-table-container {
+  container-type: inline-size;
+  --dbl-table-cell-pad-y: var(--bs-table-cell-padding-y, 0.5rem);
+  --dbl-table-cell-pad-x: var(--bs-table-cell-padding-x, 0.5rem);
+  --dbl-table-font-size: 0.875rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.dbl-table-container .table {
+  margin-bottom: 0;
+  font-size: var(--dbl-table-font-size);
+}
+
+.dbl-table-container .table th,
+.dbl-table-container .table td {
+  padding-block: var(--dbl-table-cell-pad-y);
+  padding-inline: var(--dbl-table-cell-pad-x);
+  vertical-align: middle;
+}
+
+.dbl-table-container .header .search {
+  line-height: 1;
+}
+
+.dbl-table-container .filter-order-container {
+  white-space: nowrap;
+}
+
+.dbl-table-disabled {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.dbl-aio-table {
+  container-type: inline-size;
+  --dbl-table-toolbar-bg: var(
+    --bs-card-cap-bg,
+    var(--bs-tertiary-bg, #f8f9fa)
+  );
+  --dbl-table-columns-max-height: 200px;
+  min-width: 0;
+}
+
+.dbl-table-columns-selector {
+  position: relative;
+}
+
+.dbl-table-columns-selector > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.dbl-table-columns-selector > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dbl-table-columns-selector[open] > .dbl-field-root,
+.dbl-table-columns-selector[open] > .dbl-field {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 1021;
+  min-width: 180px;
+  max-height: var(--dbl-table-columns-max-height);
+  overflow-y: auto;
+}
+
+/* Ported from Kreditor aio-table.scss (BS6 `.menu` + legacy `.dropdown-menu`). */
+.AioTable .menu,
+.AioTable .dropdown-menu {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+@container (max-width: 576px) {
+  .dbl-aio-table .dbl-table-toolbar {
+    grid-template-columns: 1fr;
+  }
+}

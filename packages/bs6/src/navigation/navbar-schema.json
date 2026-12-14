@@ -1,0 +1,105 @@
+{
+  "view": {
+    "root": {
+      "name": ["$props/name", "root"],
+      "tag": "nav",
+      "classes": "Navbar navbar",
+      "content": {
+        "inner": {
+          "name": ["$props/name", "inner"],
+          "tag": "div",
+          "classes": "container-fluid",
+          "content": {
+            "logoHidden": {
+              "name": ["$props/name", "logoHidden"],
+              "component": "NavigationNavLink",
+              "to": "/",
+              "classes": "navbar-brand",
+              "content": {
+                "logoHiddenImg": {
+                  "name": ["$props/name", "logoHiddenImg"],
+                  "tag": "img"
+                },
+                "logoHiddenSite": {
+                  "name": ["$props/name", "logoHiddenSite"],
+                  "tag": "span"
+                }
+              }
+            },
+            "toggler": {
+              "name": ["$props/name", "toggler"],
+              "tag": "button",
+              "classes": "navbar-toggler",
+              "content": {
+                "togglerIcon": {
+                  "name": ["$props/name", "togglerIcon"],
+                  "tag": "span",
+                  "classes": "navbar-toggler-icon"
+                }
+              }
+            },
+            "collapse": {
+              "name": ["$props/name", "collapse"],
+              "tag": "div",
+              "classes": "collapse navbar-collapse",
+              "content": {
+                "menu": {
+                  "name": ["$props/name", "menu"],
+                  "tag": "div",
+                  "classes": "navbar-nav",
+                  "content": []
+                },
+                "menuLeft": {
+                  "name": ["$props/name", "menuLeft"],
+                  "tag": "div",
+                  "classes": "navbar-nav col justify-content-center",
+                  "content": []
+                },
+                "logoCentered": {
+                  "name": ["$props/name", "logoCentered"],
+                  "component": "NavigationNavLink",
+                  "to": "/",
+                  "classes": "navbar-brand",
+                  "content": {
+                    "logoCenteredImg": {
+                      "name": ["$props/name", "logoCenteredImg"],
+                      "tag": "img"
+                    },
+                    "logoCenteredSite": {
+                      "name": ["$props/name", "logoCenteredSite"],
+                      "tag": "span"
+                    }
+                  }
+                },
+                "menuRight": {
+                  "name": ["$props/name", "menuRight"],
+                  "tag": "div",
+                  "classes": "navbar-nav col justify-content-center",
+                  "content": []
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "navItem": {
+      "name": ["$props/name", "navItem", "$data/name"],
+      "component": "NavigationNavLink",
+      "to": "$data/path",
+      "end": "$data/exact",
+      "classes": "nav-link",
+      "content": [
+        {
+          "name": ["$props/name", "navItem", "$data/name", "icon"],
+          "component": "Icons",
+          "icon": "$data/icon",
+          "classes": "me-2"
+        },
+        "$data/label"
+      ]
+    }
+  }
+}

@@ -5,30 +5,128 @@ Bootstrap 6 alpha component package for DBLimp schema-first applications.
 ## Status
 
 Alpha (`0.1.0-alpha.x`), pinned to `bootstrap@6.0.0-alpha.2`. This package is a
-fresh, independent copy of the `@dblimp/bs5` component surface so it can evolve
-with Bootstrap 6 tokens, prefixes (`md:d-none`), CSS Grid and container queries
-without carrying compatibility constraints from Bootstrap 5.
+fresh, independent implementation of the `@dblimp/bs5` component surface so it
+can evolve with Bootstrap 6 tokens, prefixes (`md:d-none`), CSS Grid and
+container queries without carrying Bootstrap 5 constraints.
 
-## Compatibility contract (D-07)
+## Installation
 
-Keep public export names aligned with `@dblimp/bs5` so migration can be as
-transparent as possible:
-
-```ts
-// Before
-import { bs5Components } from "@dblimp/bs5";
-// After
-import { bs6Components } from "@dblimp/bs6";
+```bash
+yarn add @dblimp/bs6 @dblimp/core @dblimp/icomoon @dblimp/floating \
+  bootstrap@6.0.0-alpha.2
 ```
 
-Both maps are spread into `appCtrl.init({ components })`. Component names in
-schemas stay stable (`GridContainer`, `Action`, `SelectField`, `Navigation`,
-`Table`, ...). Breaking changes that cannot be hidden must be documented in the
-migration table.
+Import Bootstrap 6 CSS in your app entry:
+
+```ts
+import "bootstrap/dist/css/bootstrap.css";
+```
+
+## Registration (`appCtrl`)
+
+`bs6Components` mirrors `@dblimp/bs5` public names; swapping is transparent for
+schemas:
+
+```ts
+// before: import { bs5Components } from "@dblimp/bs5";
+import { appCtrl, coreComponents } from "@dblimp/core";
+import { bs6Components } from "@dblimp/bs6";
+import { icomoonComponents } from "@dblimp/icomoon";
+import { floatingComponents } from "@dblimp/floating";
+
+appCtrl.init({
+  components: {
+    ...coreComponents,
+    ...bs6Components,
+    ...icomoonComponents,
+    ...floatingComponents,
+    ...projectComponents,
+  },
+});
+```
+
+Subpath imports are available for selective registration, e.g.
+`import GridContainer from "@dblimp/bs6/containers/grid-container"` or
+`import { AioTable } from "@dblimp/bs6/tables"`.
+
+## Component families
+
+### Actions
+- `Action`
+
+### Containers
+`AlertContainer`, `CardContainer`, `Container`, `DropdownButtonContainer`,
+`DropdownContainer`, `FooterContainer`, `GridContainer`,
+`ModalButtonContainer`, `ModalContainer`, `OffcanvasContainer`,
+`PanelContainer`, `ScrollContainer`, `SlideContainer`, `TabsContainer`.
+
+All are schema-first (`JsonRenderComponent`/`JsonRenderContainer` with JSON
+templates), expose `static dependencies`, `static events` and
+`static styleContract`. Layout containers are CSS query containers and use
+container queries/tokens (`--dbl-*`) instead of JS layout measurement.
+
+### Forms & controls (`bs6Fields`)
+`AutocompleteField`, `CheckboxField`, `DateRangeField`, `DropFileField`,
+`Field`, `FileButtonField`, `FileField`, `GroupField`, `HiddenField`,
+`JsonEditorField`, `NewPasswordField`, `NoWrapField`, `PaginationField`,
+`RadioField`, `RangeField`, `SelectField`, `SwitchField`, `TextareaField`,
+plus aliases `checkbox`, `radio`, `select`, `hidden`.
+
+`Group`, `CardGroup` and `GridGroup` are intentionally removed (ADR-001);
+`GroupField` remains.
+
+### Navigation (`bs6Navigation`)
+`BrandNavigation`, `CardListNavigation`, `CardsNavigation`, `CardNavigation`,
+`CardPanelNavigation`, `HeaderNavigation`, `MenuItem`, `Navbar`, `Navigation`,
+`SideNavigation`.
+
+### Tables (`bs6Tables`)
+- `Table`: schema-first table primitive compatible with BS5 public props.
+- `AioTable` (alias `DataTable`): complete port of Kreditor AioTable with
+  toolbar slots, page-size selector, refresh, column/header filters, pagination,
+  sorting, selection, columns selector, loading/error/empty states, row actions,
+  `apiService` fetch queue, debounce, formatters and custom slots.
+
+Table events use canonical `eventHandler` channels (`order.<name>`,
+`filter.<name>`, `filterClear.<name>`, `cell.<name>`, `refresh.<name>`,
+`load.<name>`, `loaded.<name>`, `error.<name>`, `page.<name>`, `limit.<name>`,
+`select.<name>`, `columns.<name>`, `change.<name>`, `ready.<name>`).
+
+## Bootstrap 6 alpha plugin mapping
+
+`bootstrap@6.0.0-alpha.2` does not ship `modal.js`, `dropdown.js` or
+`offcanvas.js`; it ships ESM-only modules `collapse.js`, `dialog.js`,
+`drawer.js`, `menu.js` (import with `.js`). BS6 adapters map:
+
+| BS5 concept | BS6 implementation |
+| --- | --- |
+| `ModalContainer` | native `<dialog>` + Bootstrap `Dialog` |
+| `OffcanvasContainer` | `<dialog class="drawer">` + `Drawer` |
+| `Dropdown*` | `.menu`/`.menu-item` + `Menu` |
+| Navbar collapse | `Collapse` from `bootstrap/js/dist/collapse.js` |
+
+## Contracts
+
+- **Schema-first:** templates use `$props`, `$state`, `$definitions`, `$data`.
+- **Dependencies:** every template component name is declared in
+  `static dependencies`.
+- **Events:** `eventHandler` contract (`ADR-004`): `<event>.<name>` with
+  `{ [name]: detail }`.
+- **Responsive:** container queries + shared breakpoints
+  (`xs 0, sm 576, md 768, lg 1024, xl 1280, 2xl 1536`) per `ADR-003`; no
+  `@import "~bootstrap"`.
+- **Compatibility:** `bs6Components` covers every key of `bs5Components`; see
+  `packages/bs6/src/__tests__/compatibility.test.ts`. Extra BS6 table names:
+  `AioTable`, `DataTable`.
+- **Legacy props:** BS5 responsive class props are accepted where practical,
+  but container-query `responsive`/`styleContract` is the recommended path.
 
 ## Development
 
-- Build: `yarn workspace @dblimp/bs6 run build`
-- Tests: `yarn vitest run`
-- Follow `docs/architecture/ADR-002-bs6-package.md` and
-  `docs/architecture/ADR-003-responsive-style-contract.md`.
+```bash
+NODE_ENV=development yarn vitest run packages/bs6/src
+NODE_ENV=development yarn workspace @dblimp/bs6 run build
+```
+
+See `docs/architecture/ADR-002-bs6-package.md`,
+`ADR-003-responsive-style-contract.md` and `ADR-004-event-contract.md`.

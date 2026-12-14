@@ -11,6 +11,31 @@
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.js",
       "source": "./src/index.ts"
+    },
+    "./actions/*": {
+      "types": "./dist/types/actions/*.d.ts",
+      "import": "./dist/esm/actions/*.js",
+      "require": "./dist/cjs/actions/*.js"
+    },
+    "./containers/*": {
+      "types": "./dist/types/containers/*.d.ts",
+      "import": "./dist/esm/containers/*.js",
+      "require": "./dist/cjs/containers/*.js"
+    },
+    "./fields/*": {
+      "types": "./dist/types/fields/*.d.ts",
+      "import": "./dist/esm/fields/*.js",
+      "require": "./dist/cjs/fields/*.js"
+    },
+    "./navigation/*": {
+      "types": "./dist/types/navigation/*.d.ts",
+      "import": "./dist/esm/navigation/*.js",
+      "require": "./dist/cjs/navigation/*.js"
+    },
+    "./tables/*": {
+      "types": "./dist/types/tables/*.d.ts",
+      "import": "./dist/esm/tables/*.js",
+      "require": "./dist/cjs/tables/*.js"
     }
   },
   "scripts": {
@@ -21,14 +46,15 @@
     "clean": "rm -rf dist"
   },
   "peerDependencies": {
-    "react": "^18.3.1 || ^19.0.0",
-    "react-dom": "^18.3.1 || ^19.0.0",
-    "bootstrap": "6.0.0-alpha.2",
     "@dblimp/core": "^1.0.0-dev",
+    "@dblimp/floating": "^1.0.0-dev",
     "@dblimp/icomoon": "^1.0.0-dev",
-    "@dblimp/floating": "^1.0.0-dev"
+    "bootstrap": "6.0.0-alpha.2",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0"
   },
   "devDependencies": {
+    "bootstrap": "6.0.0-alpha.2",
     "typescript": "^5.6.3"
   },
   "files": [

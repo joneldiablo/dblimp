@@ -1,0 +1,166 @@
+// Shared navigation family styles (Bootstrap 6 tokens / CSS custom properties).
+.Navigation,
+.BrandNavigation,
+.HeaderNavigation {
+  container-type: inline-size;
+
+  .nav-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dbl-nav-gap, 0.25rem);
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: var(--dbl-nav-link-padding-y, 0.375rem)
+      var(--dbl-nav-link-padding-x, 0.75rem);
+    color: var(--fg-2, var(--bs-body-color, #212529));
+    text-decoration: none;
+    border-radius: var(--radius-5, 0.375rem);
+
+    &.active,
+    &.has-an-active {
+      color: var(--fg-body, var(--bs-body-color, #212529));
+      background-color: var(--theme-bg-subtle, var(--bs-tertiary-bg, #f8f9fa));
+    }
+
+    &.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+  }
+
+  .caret-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .collapse {
+    padding-inline-start: 0.75rem;
+  }
+}
+
+.CardListNavigation {
+  container-type: inline-size;
+
+  .card {
+    position: relative;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .card-body {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.CardsNavigation {
+  container-type: inline-size;
+
+  .nav-card-body {
+    backdrop-filter: blur(2px);
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .card {
+    transition: box-shadow 0.15s ease-in-out;
+  }
+}
+
+.Navbar {
+  .navbar-brand .navbar-brand {
+    margin-inline-end: 0;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .navbar-toggler {
+    border: 0;
+    background: transparent;
+  }
+}
+
+.SideNavigation {
+  container-type: inline-size;
+  max-height: 100%;
+  overflow-y: auto;
+
+  * {
+    transition: 0.3s;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    color: var(--fg-2, var(--bs-secondary-color, #6c757d));
+    text-decoration: none;
+  }
+
+  .nav-link:hover {
+    background-color: color-mix(
+      in oklch,
+      var(--fg-2, #6c757d) 8%,
+      transparent
+    );
+  }
+
+  .nav-link.active {
+    background-color: var(--primary-bg, var(--bs-primary, #0d6efd));
+    color: var(--primary-contrast, #fff);
+  }
+
+  .text-collapse {
+    max-width: 0;
+    overflow: hidden;
+    vertical-align: middle;
+    display: inline-block;
+  }
+
+  .wrap-collapse-arrow {
+    border-top-left-radius: 100%;
+    border-bottom-left-radius: 100%;
+    padding: 2px 3px 2px 7px;
+    background-color: var(--primary-bg, var(--bs-primary, #0d6efd));
+    color: var(--primary-contrast, #fff);
+  }
+
+  &:hover,
+  &.stick {
+    .wrap-collapse-arrow {
+      padding: 2px 5px;
+    }
+
+    .collapse-arrow {
+      transform: scaleX(-1);
+    }
+
+    .text-collapse {
+      max-width: 100%;
+      padding-left: 10px;
+    }
+  }
+}
+
+@container (width >= 768px) {
+  .SideNavigation:not(.stick) .text-collapse {
+    max-width: 100%;
+    padding-left: 10px;
+  }
+}
+
+@container (width < 576px) {
+  .CardListNavigation .nav-items,
+  .Navigation .nav-items {
+    width: 100%;
+  }
+}
