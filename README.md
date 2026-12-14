@@ -29,6 +29,41 @@ El núcleo del framework se basa en el motor de renderizado declarativo **Goat**
 
 ---
 
+## Registro de componentes (schema-first)
+
+Las librerías exportan **mapas de componentes planos** (`coreComponents`, `bs5Components`, `cmsComponents`, `icomoonComponents`, `floatingComponents`, `splideComponents`, `swiperComponents`, etc.) y no se registran por sí solas al importarse. El proyecto decide explícitamente qué incorpora en `appCtrl.init`:
+
+```ts
+import { appCtrl, coreComponents } from "@dblimp/core";
+import { bs5Components } from "@dblimp/bs5";
+import { cmsComponents } from "@dblimp/cms";
+import { icomoonComponents } from "@dblimp/icomoon";
+import { floatingComponents } from "@dblimp/floating";
+import { splideComponents } from "@dblimp/splide";
+import { swiperComponents } from "@dblimp/swiper";
+import { projectComponents } from "./components";
+
+appCtrl.init({
+  components: {
+    ...coreComponents,
+    ...bs5Components,
+    ...cmsComponents,
+    ...icomoonComponents,
+    ...floatingComponents,
+    ...splideComponents,
+    ...swiperComponents,
+    ...projectComponents,
+  },
+  // ...controllers, schema, routes, definitions
+});
+```
+
+- Si el proyecto usa `appCtrl`, no necesita llamar a `addComponents`: `appCtrl.init` registra el mapa recibido.
+- Cada componente schema-driven declara sus dependencias internas con `static dependencies = { ... }`; al registrar el componente, sus dependencias faltantes se registran automáticamente. Un registro explícito del proyecto siempre tiene prioridad.
+- Se pueden importar y registrar componentes individuales para árboles mínimos: `import GridContainer from "@dblimp/core/containers/grid-container"` y agregarlo al mapa de `components`.
+- Los nombres canónicos de contenedores genéricos viven en `@dblimp/core` (`Container`, `GridContainer`, `ScrollContainer`) y `@dblimp/splide` (`SlideContainer`); `bs5Components` no los sobrescribe.
+- En desarrollo, `JsonRender` muestra un placeholder y un error si un schema referencia un componente no registrado.
+
 ## Instalación y Desarrollo
 
 ### Prerrequisitos

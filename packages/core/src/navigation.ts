@@ -13,8 +13,6 @@ const NAVIGATION_COMPONENTS: NavigationComponents = {
   NavLink,
 };
 
-addComponents(NAVIGATION_COMPONENTS);
-
 export const addNavigationComponents = (
   navigationComponents: NavigationComponents
 ) => {

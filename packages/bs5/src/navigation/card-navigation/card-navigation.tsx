@@ -4,6 +4,10 @@ import {
   JsonRenderComponentProps,
   JsonRenderComponentState,
 } from "@dblimp/core";
+import CardContainer from "../../containers/card-container";
+import GridContainer from "@dblimp/core/containers/grid-container";
+import { Icons } from "@dblimp/icomoon";
+import Link from "@dblimp/core/navigation/react-router-link";
 import "./style.scss";
 
 import schema from "./card-navigation.json";
@@ -29,6 +33,7 @@ export default class CardNavigation extends JsonRenderComponent<
 > {
   static jsClass = "CardNavigation";
   static template = schema;
+  static dependencies = { CardContainer, GridContainer, Icons, Link };
   static slots = [];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,

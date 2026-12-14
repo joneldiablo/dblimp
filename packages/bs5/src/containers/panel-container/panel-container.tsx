@@ -7,6 +7,11 @@ import Component, {
   ComplexComponentState,
 } from "@dblimp/core/complex-component";
 
+import Action from "../../actions/action";
+import MenuItem from "../../navigation/menu-item/menu-item";
+import Link from "@dblimp/core/navigation/react-router-link";
+import ListContainer from "@dblimp/core/containers/list-container";
+
 import schema from "./panel-schema.json";
 
 export interface PanelContainerProps extends ComplexComponentProps {
@@ -34,6 +39,7 @@ export default class PanelContainer extends Component<
   PanelContainerState
 > {
   static jsClass = "PanelContainer";
+  static dependencies = { Action, Link, ListContainer, MenuItem };
   static defaultProps: Partial<PanelContainerProps> = {
     ...Component.defaultProps,
     schema,

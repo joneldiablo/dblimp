@@ -43,6 +43,4 @@ export const addContainers = (containers: Record<string, typeof Container> | Rea
   addComponents(containers as Record<string, typeof Component<any, any>>);
 }
 
-addComponents(CONTAINERS as Record<string, React.FC<any> | typeof Component<any, any>>);
-
 export default CONTAINERS;

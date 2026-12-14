@@ -4,6 +4,9 @@ import { resolveRefs } from "@dblimp/core";
 import JsonRenderComponent, {
   JsonRenderComponentProps,
 } from "@dblimp/core/json-render-component";
+import GridContainer from "@dblimp/core/containers/grid-container";
+import { SlideContainer } from "@dblimp/splide";
+import Image from "../image";
 
 import { resolveSrc } from "../../utils/assets";
 
@@ -21,6 +24,7 @@ export interface HeaderBlogProps extends JsonRenderComponentProps {
 export default class HeaderBlog extends JsonRenderComponent<HeaderBlogProps> {
   static jsClass = "HeaderBlog";
   static template = schema;
+  static dependencies = { GridContainer, Image, SlideContainer };
   static slots = ["title", "description"];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,

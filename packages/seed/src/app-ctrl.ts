@@ -2,8 +2,9 @@
 import "moment/locale/es-mx";
 
 //dbl
-import { eventHandler, appCtrl, Image } from "@dblimp/core";
-import { addIcons, Icons } from "@dblimp/icomoon";
+import { eventHandler, appCtrl, coreComponents } from "@dblimp/core";
+import { bs5Components } from "@dblimp/bs5";
+import { addIcons, icomoonComponents } from "@dblimp/icomoon";
 
 //schemas - definitions
 import globalDefinitions from "./schemas/definitions/global-definitions.json";
@@ -71,11 +72,12 @@ const normalizeApiPath = (url: string) => {
 const buildInitOptions = (definitions: any[]) => ({
   definitions,
   components: {
+    ...coreComponents,
+    ...bs5Components,
+    ...icomoonComponents,
     ScreenSelector,
     InlineSvg,
     HeroBanner,
-    Icons,
-    Image,
   },
   controllers: {
     RootController,

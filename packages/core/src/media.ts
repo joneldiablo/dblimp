@@ -43,8 +43,6 @@ export const addMediaComponents = (mediaComponents: MediaComponents): void => {
   addComponents(mediaComponents as Record<string, typeof Component<any, any>>);
 };
 
-addComponents(MEDIA_COMPONENTS as Record<string, React.FC<any> | typeof Component<any, any>>);
-
 /**
  * Default export exposing all registered media components.
  *

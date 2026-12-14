@@ -2,6 +2,9 @@ import { eventHandler } from "@dblimp/core";
 import JsonRenderComponent, {
   JsonRenderComponentProps,
 } from "@dblimp/core/json-render-component";
+import Action from "@dblimp/bs5/actions/action";
+import DetailsContainer from "@dblimp/core/containers/details-container";
+import { Icons } from "@dblimp/icomoon";
 
 import schema from "./notifications.json";
 
@@ -28,6 +31,7 @@ export interface NotificationsProps extends JsonRenderComponentProps {
 export default class Notifications extends JsonRenderComponent<NotificationsProps> {
   static jsClass = "Notifications";
   static template = schema;
+  static dependencies = { Action, DetailsContainer, Icons };
   static slots: string[] = [];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,

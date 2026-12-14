@@ -5,6 +5,9 @@ import JsonRenderComponent, {
   JsonRenderComponentProps,
 } from "@dblimp/core/json-render-component";
 import { deepMerge, resolveRefs, eventHandler } from "@dblimp/core";
+import Action from "@dblimp/bs5/actions/action";
+import GridContainer from "@dblimp/core/containers/grid-container";
+import FormContainer from "@dblimp/core/containers/form-container";
 
 import schema from "./articles-list.json";
 import "./style.scss";
@@ -28,6 +31,7 @@ export interface ArticlesListProps extends JsonRenderComponentProps {
 export default class ArticlesList extends JsonRenderComponent<ArticlesListProps> {
   static jsClass = "ArticlesList";
   static template = schema;
+  static dependencies = { Action, GridContainer, FormContainer };
   static slots: string[] = [];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,

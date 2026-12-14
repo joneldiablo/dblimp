@@ -3,6 +3,10 @@ import { Location } from "react-router";
 import JsonRenderComponent, {
   JsonRenderComponentProps,
 } from "@dblimp/core/json-render-component";
+import Container from "@dblimp/core/containers/container";
+import GridContainer from "@dblimp/core/containers/grid-container";
+import Navigation from "@dblimp/bs5/navigation/navigation";
+import CardNavigation from "../card-navigation/card-navigation";
 
 import { findScrollableParent } from "../../utils/find-scrollable-parent";
 import schema from "./card-panel-navigation.json";
@@ -16,6 +20,7 @@ export interface CardPanelNavigationProps extends JsonRenderComponentProps {
 export default class CardPanelNavigation extends JsonRenderComponent<CardPanelNavigationProps> {
   static jsClass = "CardPanelNavigation";
   static template = schema;
+  static dependencies = { CardNavigation, Container, GridContainer, Navigation };
   static slots: string[] = [];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,

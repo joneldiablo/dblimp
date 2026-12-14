@@ -5,6 +5,7 @@ import JsonRenderComponent, {
   JsonRenderComponentState,
 } from "@dblimp/core/json-render-component";
 import { deepMerge, resolveRefs } from "@dblimp/core";
+import { Icons } from "@dblimp/icomoon";
 
 import schema from "./opening-hours.json";
 import "./opening-hours.scss";
@@ -28,6 +29,7 @@ export default class OpeningHours<
 > extends JsonRenderComponent<OpeningHoursProps, OpeningHoursState> {
   static jsClass = "OpeningHours";
   static template = schema;
+  static dependencies = { Icons };
   static slots: string[] = [];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,

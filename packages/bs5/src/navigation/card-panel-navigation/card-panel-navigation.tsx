@@ -4,6 +4,10 @@ import {
   JsonRenderComponentState,
 } from "@dblimp/core";
 
+import CardNavigation from "../card-navigation/card-navigation";
+import Container from "@dblimp/core/containers/container";
+import GridContainer from "@dblimp/core/containers/grid-container";
+import Navigation from "../navigation";
 import schema from "./card-panel-navigation.json";
 import "./style.scss";
 
@@ -25,6 +29,7 @@ export default class CardPanelNavigation extends JsonRenderComponent<
 > {
   static override jsClass = "CardPanelNavigation";
   static override template = schema as any;
+  static dependencies = { CardNavigation, Container, GridContainer, Navigation };
   static slots = [];
   static override defaultProps: Partial<CardPanelNavigationProps> = {
     ...JsonRenderComponent.defaultProps,

@@ -61,6 +61,11 @@ export default class Component<
   static slots?: string[];
   static dontBuildContent?: boolean;
   static wrapper?: string | boolean;
+  /**
+   * Components referenced by this component's JSON template(s).
+   * Registered automatically (when missing) by `addComponent`.
+   */
+  static dependencies?: Record<string, any>;
 
   protected tag:
     | keyof JSX.IntrinsicElements

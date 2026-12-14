@@ -9,6 +9,8 @@ import JsonRenderComponent, {
   JsonRenderComponentState,
 } from "@dblimp/core/json-render-component";
 import { eventHandler } from "@dblimp/core";
+import { FloatingContainer } from "@dblimp/floating";
+import RadioField from "@dblimp/bs5/fields/radio-field";
 
 import schema from "./calendar-field.json";
 
@@ -26,6 +28,7 @@ export default class CalendarField extends JsonRenderComponent<
 > {
   static jsClass = "CalendarField";
   static template = schema;
+  static dependencies = { FloatingContainer, RadioField };
   static slots: string[] = [];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,

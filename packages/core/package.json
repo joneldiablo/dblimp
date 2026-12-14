@@ -31,6 +31,44 @@
       "types": "./dist/types/containers/json-render-container.d.ts",
       "source": "./src/containers/json-render-container.tsx"
     },
+    "./app-controller": {
+      "import": "./dist/esm/app-controller.js",
+      "types": "./dist/types/app-controller.d.ts",
+      "source": "./src/app-controller.ts"
+    },
+    "./complex-component": {
+      "import": "./dist/esm/complex-component.js",
+      "types": "./dist/types/complex-component.d.ts",
+      "source": "./src/complex-component.tsx"
+    },
+    "./containers/*": {
+      "import": "./dist/esm/containers/*.js",
+      "types": "./dist/types/containers/*.d.ts"
+    },
+    "./controllers/*": {
+      "import": "./dist/esm/controllers/*.js",
+      "types": "./dist/types/controllers/*.d.ts"
+    },
+    "./forms/*": {
+      "import": "./dist/esm/forms/*.js",
+      "types": "./dist/types/forms/*.d.ts"
+    },
+    "./hooks/*": {
+      "import": "./dist/esm/hooks/*.js",
+      "types": "./dist/types/hooks/*.d.ts"
+    },
+    "./media/*": {
+      "import": "./dist/esm/media/*.js",
+      "types": "./dist/types/media/*.d.ts"
+    },
+    "./navigation/*": {
+      "import": "./dist/esm/navigation/*.js",
+      "types": "./dist/types/navigation/*.d.ts"
+    },
+    "./react-router-schema/*": {
+      "import": "./dist/esm/react-router-schema/*.js",
+      "types": "./dist/types/react-router-schema/*.d.ts"
+    },
     "./components": {
       "import": "./dist/esm/components.js",
       "types": "./dist/types/components.d.ts",

@@ -32,4 +32,6 @@ Object.keys(reactKonva).forEach((k) => {
   }
 });
 
+export const konvaComponents = kComponents;
+
 export default kComponents;

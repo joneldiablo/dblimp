@@ -10,7 +10,7 @@ export { PdfView, PdfText, PdfImage, PdfLink } from "./pdf-elements";
 export type { PdfDocumentProps, PdfDocumentState } from "./pdf-document";
 export type { PdfViewProps, PdfTextProps, PdfImageProps, PdfLinkProps } from "./pdf-elements";
 
-const pdfComponents = {
+export const pdfComponents = {
   PdfDocument,
   PdfView,
   PdfText,
@@ -23,7 +23,7 @@ export const addPdfComponents = (
 ) => {
   if (!components) return false;
   Object.assign(pdfComponents, components);
-  addComponents(pdfComponents);
+  addComponents(components);
   return true;
 };
 
