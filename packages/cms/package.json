@@ -92,7 +92,7 @@
     "build:cjs": "tsc -p tsconfig.build.json",
     "build:esm": "tsc -p tsconfig.esm.json",
     "build": "rm -rf dist/* && npm run build:cjs && npm run build:esm && node ../../scripts/copy-styles.mjs",
-    "test": "jest --config ./jest.config.ts",
+    "test": "vitest run --config ../../vitest.config.ts --passWithNoTests packages/cms/src",
     "clean": "rm -rf dist"
   },
   "peerDependencies": {

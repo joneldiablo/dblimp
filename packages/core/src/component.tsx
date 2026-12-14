@@ -1,6 +1,15 @@
 import React, { createElement, createRef, ReactNode, JSX, ExoticComponent } from "react";
 import eventHandler from "dbl-utils/event-handler";
 
+import {
+  ComponentEventsContract,
+  EventCallback,
+  emitComponentEvent,
+  offEvent,
+  onEvent,
+} from "./events";
+import type { StyleContract } from "./responsive/style-contract";
+
 /**
  * Accepted class value formats.
  */
@@ -66,6 +75,13 @@ export default class Component<
    * Registered automatically (when missing) by `addComponent`.
    */
   static dependencies?: Record<string, any>;
+  /**
+   * Public event surface metadata for docs/agents.
+   * Example: `static events = { change: { description: "...", payload: {} } }`
+   */
+  static events?: ComponentEventsContract;
+  /** Responsive/style contract declared by the component. */
+  static styleContract?: StyleContract;
 
   protected tag:
     | keyof JSX.IntrinsicElements
@@ -78,6 +94,7 @@ export default class Component<
   protected ref = createRef<any>();
   protected ready?: NodeJS.Timeout;
   protected eventHandlers: Record<string, (...args: any[]) => void>;
+  protected trackedEvents: Array<{ eventName: string; owner: string }> = [];
 
   state: TState;
 
@@ -99,6 +116,50 @@ export default class Component<
       onKeyDown: this.onEvent,
       onLoad: this.onEvent,
     };
+  }
+
+  /**
+   * Emits `event.<componentName>` with the canonical envelope
+   * `{ [componentName]: detail }` through the shared event handler.
+   */
+  protected emit(event: string, detail?: any): boolean {
+    return emitComponentEvent(event, this.props.name, detail);
+  }
+
+  /**
+   * Subscribes to an event channel tracked for automatic cleanup.
+   * Short names (`"change"`) resolve to `change.<componentName>`;
+   * full names containing a dot are subscribed as-is.
+   */
+  protected on(
+    event: string,
+    callback: EventCallback,
+    owner: string = this.name
+  ): string {
+    const eventName = event.includes(".")
+      ? event
+      : `${event}.${this.props.name}`;
+    onEvent(eventName, callback, owner);
+    this.trackedEvents.push({ eventName, owner });
+    return eventName;
+  }
+
+  /** Unsubscribes a tracked channel (matching `on`). */
+  protected off(event: string, owner: string = this.name): void {
+    const eventName = event.includes(".")
+      ? event
+      : `${event}.${this.props.name}`;
+    offEvent(eventName, owner);
+    this.trackedEvents = this.trackedEvents.filter(
+      (entry) => !(entry.eventName === eventName && entry.owner === owner)
+    );
+  }
+
+  componentWillUnmount(): void {
+    this.trackedEvents.forEach(({ eventName, owner }) =>
+      offEvent(eventName, owner)
+    );
+    this.trackedEvents = [];
   }
 
   protected setClasses(

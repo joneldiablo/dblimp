@@ -99,6 +99,7 @@ export default class JsonRenderComponent<
   }
 
   componentWillUnmount(): void {
+    super.componentWillUnmount();
     this.events.forEach(([eName]) => eventHandler.unsubscribe(eName, this.name));
   }
 

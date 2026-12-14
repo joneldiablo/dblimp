@@ -1,41 +1,64 @@
 # DBLimp Monorepo
 
-Monorepo de componentes y utilidades desacopladas en TypeScript para interfaces web guiadas por esquemas JSON (Goat Engine), Bootstrap 5 y bibliotecas complementarias del ecosistema React.
+Schema-first React component framework and utilities for declarative web
+applications. This file is written for **AI agents and developers** who need to
+understand and extend the repository quickly. **Schemas are the primary UI
+contract.**
 
-## Visión General
+## Agent quick rules (read first)
 
-`imp-ts` es la evolución modular y tipada en TypeScript del framework `dbl-components`. Está estructurado como un monorepo administrado con **Yarn Workspaces**, permitiendo la publicación y consumo independiente de cada paquete bajo el scope `@dblimp/*`.
+1. **Describe UI with JSON schemas first.** Components are composed with
+   `view`, `definitions`, `rules` and bindings (`$props`, `$state`,
+   `$definitions`, `$data`). Use JSX only for imperative internals or
+   non-schema widgets.
+2. **Schema-driven components** extend `JsonRenderComponent` (template-based
+   component) or `JsonRenderContainer` (layout/controller-driven). Controllers
+   handle state/logic and expose it to the schema via `mutations()`.
+3. **Register explicitly.** Packages export plain component maps; apps spread
+   them into `appCtrl.init({ components })`. There is no auto-registration on
+   import.
+4. **Declare template dependencies.** Components whose template references
+   other component names must declare `static dependencies = { Name: Ctor }`.
+   `addComponent` registers missing dependencies recursively; explicit project
+   registrations always win.
+5. **Events go through `eventHandler`.** Use `@dblimp/core/events` helpers
+   (`emitComponentEvent`, `onComponentEvent`, `Component.emit/on/off`).
+   Channels are `<event>.<componentName>` with payload `{ [name]: detail }`.
+6. **Responsive layout is CSS-first.** Use native container queries,
+   `styleContract`, tokens and shared breakpoints. Do not measure DOM width in
+   JS to drive layout.
+7. **Bootstrap 5 is legacy; Bootstrap 6 is the fresh path.**
+   `@dblimp/bs5` will eventually be deprecated. `@dblimp/bs6` is a fresh copy
+   pinned to `bootstrap@6.0.0-alpha.2` and keeps public names compatible so
+   apps can swap `bs5Components` → `bs6Components`.
+8. **Keep files under 1000 lines, tests with Vitest, docs in English.**
+   Architecture decisions live in [`docs/architecture/`](./docs/architecture/README.md).
 
-El núcleo del framework se basa en el motor de renderizado declarativo **Goat** (anteriormente `JsonRender`), el cual interpreta esquemas JSON para construir árboles de componentes interactivos de React, enlaces a enrutadores y controladores de estado.
+## Package map
 
----
-
-## Paquetes en este Monorepo
-
-| Paquete | Versión | Descripción |
+| Package | Status | Description |
 | :--- | :--- | :--- |
-| [`@dblimp/core`](packages/core/README.md) | `0.0.1` | Motor central Goat, componentes base, controladores, esquema de rutas y utilidades de configuración. |
-| [`@dblimp/bs5`](packages/bs5/README.md) | `0.0.1` | Componentes visuales, contenedores, campos y navegación estilizados con Bootstrap 5. |
-| [`@dblimp/chartjs`](packages/chartjs/README.md) | `0.0.1` | Componentes declarativos para gráficos basados en Chart.js (Line, Bar, Doughnut, Scatter). |
-| [`@dblimp/dnd`](packages/dnd/README.md) | `0.0.1` | Contenedor de listas reordenables Drag and Drop con `react-beautiful-dnd`. |
-| [`@dblimp/floating`](packages/floating/README.md) | `0.0.1` | Contenedores flotantes y menús desplegables con `@floating-ui/react`. |
-| [`@dblimp/icomoon`](packages/icomoon/README.md) | `0.0.1` | Conjunto tipográfico e iconos vectoriales SVG con Icomoon. |
-| [`@dblimp/konva`](packages/konva/README.md) | `0.0.1` | Integración con Konva y React-Konva para lienzo 2D y formas dinámicas. |
-| [`@dblimp/react-pdf`](packages/react-pdf/README.md) | `0.0.1` | Generación de documentos PDF basados en esquemas con `@react-pdf/renderer`. |
-| [`@dblimp/splide`](packages/splide/README.md) | `0.0.1` | Carruseles y sliders basados en Splide.js. |
-| [`@dblimp/swiper`](packages/swiper/README.md) | `0.0.1` | Sliders y Hero banners basados en Swiper. |
-| [`@dblimp/tabulator`](packages/tabulator/README.md) | `0.0.1` | Tablas de datos interactivas y avanzadas basadas en Tabulator. |
-| [`@dblimp/youtube`](packages/youtube/README.md) | `0.0.1` | Reproductor interactivo de videos de YouTube con YouTube Player API. |
+| [`@dblimp/core`](packages/core/README.md) | stable | Engine (`JsonRender`, `JsonRenderComponent`, `JsonRenderContainer`, `appCtrl`), registry, controllers, routing, forms base, events/style contracts, responsive helpers. |
+| [`@dblimp/bs5`](packages/bs5/README.md) | legacy | Bootstrap 5 components: actions, containers, fields, navigation, table. Export map `bs5Components`. |
+| [`@dblimp/bs6`](packages/bs6/README.md) | alpha | Bootstrap 6 alpha fresh implementation. Mirrors bs5 public surface; export map `bs6Components`. |
+| [`@dblimp/cms`](packages/cms/README.md) | stable | High-level CMS components with JSON templates (`HeaderBlog`, `ArticlesList`, `BlogPost`, cards, notifications, `OpeningHours`, `CalendarField`, ...). Export map `cmsComponents`. |
+| [`@dblimp/icomoon`](packages/icomoon/README.md) | stable | Vector icon component (`Icons`) and icon registration. Export map `icomoonComponents`. |
+| [`@dblimp/floating`](packages/floating/README.md) | stable | Floating UI containers (`FloatingContainer`). Export map `floatingComponents`. |
+| [`@dblimp/splide`](packages/splide/README.md) | stable | Splide slider container (`SlideContainer`). Export map `splideComponents`. |
+| [`@dblimp/swiper`](packages/swiper/README.md) | stable | Swiper hero/slider (`HeroContainer`, `Hero`). Export map `swiperComponents`. |
+| [`@dblimp/dnd`](packages/dnd/README.md) | stable | Drag-and-drop list container (`DndListContainer`). Export map `dndComponents`. |
+| [`@dblimp/chartjs`](packages/chartjs/README.md) | stable | Declarative Chart.js wrappers. Export map `chartjsComponents`. |
+| [`@dblimp/konva`](packages/konva/README.md) | stable | Konva/react-konva canvas components. Export map `konvaComponents`. |
+| [`@dblimp/react-pdf`](packages/react-pdf/README.md) | stable | PDF components via `@react-pdf/renderer`. Export map `pdfComponents`. |
+| [`@dblimp/tabulator`](packages/tabulator/README.md) | stable | Tabulator table wrapper. Export map `tabulatorComponents`. |
+| [`@dblimp/youtube`](packages/youtube/README.md) | stable | YouTube player component. Export map `youtubeComponents`. |
+| `dbl-seed` | starter | Vite + React 19 demo app showing appCtrl, schemas, registry maps and preview screens. |
 
----
-
-## Registro de componentes (schema-first)
-
-Las librerías exportan **mapas de componentes planos** (`coreComponents`, `bs5Components`, `cmsComponents`, `icomoonComponents`, `floatingComponents`, `splideComponents`, `swiperComponents`, etc.) y no se registran por sí solas al importarse. El proyecto decide explícitamente qué incorpora en `appCtrl.init`:
+## Registration contract (explicit, no side effects)
 
 ```ts
 import { appCtrl, coreComponents } from "@dblimp/core";
-import { bs5Components } from "@dblimp/bs5";
+import { bs6Components } from "@dblimp/bs6";
 import { cmsComponents } from "@dblimp/cms";
 import { icomoonComponents } from "@dblimp/icomoon";
 import { floatingComponents } from "@dblimp/floating";
@@ -46,75 +69,191 @@ import { projectComponents } from "./components";
 appCtrl.init({
   components: {
     ...coreComponents,
-    ...bs5Components,
+    ...bs6Components,
     ...cmsComponents,
     ...icomoonComponents,
     ...floatingComponents,
     ...splideComponents,
     ...swiperComponents,
-    ...projectComponents,
+    ...projectComponents, // project entries win
   },
-  // ...controllers, schema, routes, definitions
+  // controllers, schema, routes, definitions, api, ...
 });
 ```
 
-- Si el proyecto usa `appCtrl`, no necesita llamar a `addComponents`: `appCtrl.init` registra el mapa recibido.
-- Cada componente schema-driven declara sus dependencias internas con `static dependencies = { ... }`; al registrar el componente, sus dependencias faltantes se registran automáticamente. Un registro explícito del proyecto siempre tiene prioridad.
-- Se pueden importar y registrar componentes individuales para árboles mínimos: `import GridContainer from "@dblimp/core/containers/grid-container"` y agregarlo al mapa de `components`.
-- Los nombres canónicos de contenedores genéricos viven en `@dblimp/core` (`Container`, `GridContainer`, `ScrollContainer`) y `@dblimp/splide` (`SlideContainer`); `bs5Components` no los sobrescribe.
-- En desarrollo, `JsonRender` muestra un placeholder y un error si un schema referencia un componente no registrado.
+- **Using `appCtrl`?** Do not call `addComponents` manually; `appCtrl.init`
+  registers the map.
+- **Dependencies:** if `HeaderBlog` uses `GridContainer`, `Image`,
+  `SlideContainer` in its template, it declares:
+  ```ts
+  static dependencies = { GridContainer, Image, SlideContainer };
+  ```
+  Registering `HeaderBlog` registers missing dependencies automatically.
+- **Selective imports:** import only what you need from subpaths:
+  ```ts
+  import GridContainer from "@dblimp/core/containers/grid-container";
+  import Action from "@dblimp/bs5/actions/action";
+  ```
+- **Missing component in development:** `JsonRender` logs an error and renders
+  `Missing component: <Name>` instead of silently falling back.
+- **Validation:** `validateSchemaComponents(schema, registeredMap)` from
+  `@dblimp/core/schema-utils` reports unregistered component references.
 
-## Instalación y Desarrollo
+## Schema model
 
-### Prerrequisitos
-- Node.js >= 18.0.0
-- Yarn Classic (v1.22+)
+A route schema is a JSON object with `view`, optional `definitions` and
+`routes`:
 
-### Instalación de dependencias
-```bash
-yarn install
+```json
+{
+  "view": {
+    "name": "home",
+    "path": "/",
+    "component": "HomeController",
+    "content": {
+      "hero": {
+        "name": "hero",
+        "component": "HeaderBlog",
+        "title": "$state/hero/title",
+        "imageSrc": "$props/imageSrc"
+      }
+    }
+  },
+  "definitions": {
+    "path": "/"
+  }
+}
 ```
 
-### Compilar todos los paquetes
-```bash
-yarn build
+Common binding conventions:
+
+| Syntax | Source |
+| :--- | :--- |
+| `$props/name` | Component props (including values injected by mutations) |
+| `$state/key` | Controller/component state |
+| `$definitions/key` | Reusable definitions from global/route/component templates |
+| `$data/key` | Iteration/item data (`$data/...`) |
+| `$eval/...` | Values computed during `resolveRefs` |
+| `rules` | `resolveRefs` rules (join, iterate, if, ignore, ...) |
+
+Component contracts:
+
+- `static template = schema` → `{ view, definitions }` JSON for
+  `JsonRenderComponent`.
+- `static slots = ["title", "description"]` → slots built by `JsonRender` and
+  passed as React nodes.
+- `mutations(name, conf)` → returns reactive overrides for schema sections
+  (bind state/props, toggle `active`, replace `content`, merge `style`/`_props`).
+- `childrenIn` → match a section name to inject React children in that spot.
+- `static dependencies` → component names used inside the template JSON.
+
+See `packages/cms/src/components/header-blog/` and
+`packages/seed/src/app-ctrl.ts` for canonical examples.
+
+## Events contract
+
+`eventHandler` is the single bus for cross-component/app communication.
+
+```ts
+// inside a Component subclass
+this.emit("change", { value: "hello" });
+// dispatches "change.<componentName>" with { [componentName]: detail }
+
+this.on("update", (payload) => { /* ... */ }); // auto-cleaned on unmount
 ```
 
-También puedes compilar un paquete individualmente:
-```bash
-yarn build:core
-yarn build:bs5
-yarn workspace @dblimp/chartjs run build
+- Channel format: `<event>.<componentName>` (`ready.x`, `change.x`,
+  `update.x`, `open.x`, `close.x`, `select.x`, `submit.x`, `invalid.x`).
+- Raw/global channels: `location`, `global.<key>` via `emitEvent`/`onEvent`.
+- Declare metadata with `static events = { change: { description, payload } }`.
+- Bridge third-party plugins (Bootstrap, Swiper, Splide, Konva) into the bus;
+  do not add a parallel event system.
+- Full contract: [`ADR-004`](./docs/architecture/ADR-004-event-contract.md).
+
+## Responsive styles contract
+
+Layout responsiveness is CSS-native (container queries), replacing JS
+`ResizeSensor`/breakpoint logic.
+
+| Breakpoint | px |
+| :--- | ---: |
+| `xs` | 0 |
+| `sm` | 576 |
+| `md` | 768 |
+| `lg` | 1024 |
+| `xl` | 1280 |
+| `2xl` | 1536 |
+
+```tsx
+import {
+  defineStyleContract,
+  containerStyle,
+  tokenStyle,
+  responsiveCss,
+} from "@dblimp/core";
+
+class Card extends JsonRenderComponent<CardProps> {
+  static styleContract = defineStyleContract({
+    container: "inline-size",
+    tokens: { "card-pad": "1rem" },
+    slots: ["root", "header", "body"],
+  });
+}
 ```
 
-### Ejecutar pruebas
-```bash
-yarn test
-```
+SCSS mixins live in `@dblimp/core/styles/responsive`
+(`dbl-container`, `dbl-container-up`, `dbl-container-below`,
+`dbl-container-between`); TS breakpoint helpers live in
+`@dblimp/core/responsive/breakpoints`. Full contract:
+[`ADR-003`](./docs/architecture/ADR-003-responsive-style-contract.md).
 
-### Limpiar artefactos de compilación
+## Installation and development
+
+> In environments where `NODE_ENV=production` is exported globally (e.g., the
+> Inmortal server), prefix installs/builds with `NODE_ENV=development` so dev
+> dependencies (TypeScript, Vitest) are installed.
+
 ```bash
+NODE_ENV=development yarn install
+yarn build          # ordered build: core -> plugins -> bs5 -> bs6 -> cms -> apps
+yarn test           # Vitest + jsdom
+yarn test:watch
 yarn clean
+yarn start          # dbl-seed Vite dev server
 ```
 
----
-
-## Flujo de Publicación (Release)
-
-El proyecto incluye un script de automatización [`release.sh`](./release.sh) para versionar y publicar en NPM de forma individual únicamente los paquetes que sufrieron modificaciones:
+Package-level scripts:
 
 ```bash
-# Asegúrate de trabajar en una rama de desarrollo (ej. dev o feature/*)
-git checkout dev
-
-# Ejecutar el script de liberación
-./release.sh
+yarn workspace @dblimp/core run build
+yarn workspace @dblimp/bs6 run build
+yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 ```
 
-El script detectará los paquetes modificados respecto a `master`, incrementará sus versiones, ejecutará los builds y los publicará en el registro público de NPM.
+## Bootstrap 6 package (`@dblimp/bs6`)
 
----
+- Version: `0.1.0-alpha.x`, peer `bootstrap@6.0.0-alpha.2`.
+- Fresh independent copy of `@dblimp/bs5`; BS5 will be deprecated later.
+- Swap compatibility goal: replace `bs5Components` with `bs6Components` in
+  `appCtrl.init` without touching schemas; component names remain stable.
+- Uses Bootstrap 6 Sass module system (`@use`/`@forward`), token maps/CSS
+  variables, prefix utilities (`md:d-none`), ESM JS plugins, CSS Grid and
+  container queries.
+- Details and migration checklist:
+  [`ADR-002`](./docs/architecture/ADR-002-bs6-package.md).
 
-## Licencia
+## Roadmap and contributing
+
+- Multi-agent plan, epics and waves:
+  [`docs/architecture/ROADMAP.md`](./docs/architecture/ROADMAP.md).
+- Accepted decisions:
+  [`docs/architecture/README.md`](./docs/architecture/README.md).
+- Legacy `Group`, `CardGroup`, `GridGroup` were removed; `GroupField` stays.
+- `static dependencies`, `static events`, `static styleContract` are the
+  metadata triple every schema component should expose where applicable.
+- Keep PRs/commits focused, add Vitest tests, update English docs, and do not
+  exceed 1000 lines per file.
+
+## License
 
 ISC

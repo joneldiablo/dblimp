@@ -85,6 +85,7 @@ export default class ComplexComponent<
   }
 
   componentWillUnmount(): void {
+    super.componentWillUnmount();
     this.events.forEach(([eName]) =>
       eventHandler.unsubscribe(eName, this.name)
     );

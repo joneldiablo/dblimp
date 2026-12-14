@@ -180,9 +180,9 @@ echo "Release version: $RELEASE_VER"
 
 if [ "$ADMIN_ONLY" = false ]; then
   echo "Running tests..."
-  yarn workspaces run test 2>/dev/null || echo "(tests skipped)"
+  yarn test
   echo "Building..."
-  yarn workspaces run build 2>/dev/null || echo "(build skipped)"
+  yarn build
 fi
 
 # Step 7 – commit release on master

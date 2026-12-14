@@ -25,6 +25,12 @@
       "@dblimp/bs5/*": [
         "packages/bs5/src/*"
       ],
+      "@dblimp/bs6": [
+        "packages/bs6/src"
+      ],
+      "@dblimp/bs6/*": [
+        "packages/bs6/src/*"
+      ],
       "@dblimp/cms": [
         "packages/cms/src"
       ],
