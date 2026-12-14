@@ -1,0 +1,39 @@
+{
+  "view": {
+    "name": "root",
+    "path": "/",
+    "tag": "div",
+    "classes": "seed-bs6-root",
+    "childrenIn": "rootOutlet",
+    "content": {
+      "primaryNavbar": {
+        "name": "primaryNavbar",
+        "component": "Navbar",
+        "site": "dbl-seed-bs6",
+        "expand": "md",
+        "shadow": true,
+        "menu": [
+          {
+            "path": "/",
+            "label": "Home",
+            "icon": "home",
+            "exact": true
+          },
+          {
+            "path": "/#controls",
+            "label": "Controls",
+            "icon": "bars"
+          }
+        ]
+      },
+      "rootOutlet": {
+        "name": "rootOutlet",
+        "tag": "main",
+        "classes": "seed-bs6-main"
+      }
+    }
+  },
+  "routes": [
+    "$routes/home"
+  ]
+}

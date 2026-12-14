@@ -7,7 +7,8 @@
   ],
   "scripts": {
     "start": "yarn workspace dbl-seed start",
-    "build": "yarn workspace @dblimp/core run build && yarn workspace @dblimp/icomoon run build && yarn workspace @dblimp/floating run build && yarn workspace @dblimp/splide run build && yarn workspace @dblimp/swiper run build && yarn workspace @dblimp/bs5 run build && yarn workspace @dblimp/bs6 run build && yarn workspace @dblimp/cms run build && yarn workspace @dblimp/chartjs run build && yarn workspace @dblimp/dnd run build && yarn workspace @dblimp/konva run build && yarn workspace @dblimp/react-pdf run build && yarn workspace @dblimp/tabulator run build && yarn workspace @dblimp/youtube run build && yarn workspace dbl-seed build",
+    "start:bs6": "yarn workspace dbl-seed-bs6 start",
+    "build": "yarn workspace @dblimp/core run build && yarn workspace @dblimp/icomoon run build && yarn workspace @dblimp/floating run build && yarn workspace @dblimp/splide run build && yarn workspace @dblimp/swiper run build && yarn workspace @dblimp/bs5 run build && yarn workspace @dblimp/bs6 run build && yarn workspace @dblimp/cms run build && yarn workspace @dblimp/chartjs run build && yarn workspace @dblimp/dnd run build && yarn workspace @dblimp/konva run build && yarn workspace @dblimp/react-pdf run build && yarn workspace @dblimp/tabulator run build && yarn workspace @dblimp/youtube run build && yarn workspace dbl-seed build && yarn workspace dbl-seed-bs6 build",
     "build:core": "yarn workspace @dblimp/core run build",
     "build:bs5": "yarn workspace @dblimp/bs5 run build",
     "test": "vitest run",

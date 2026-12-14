@@ -1,0 +1,31 @@
+{
+  "name": "dbl-seed-bs6",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Schema-first Vite + React 19 demo validating @dblimp/bs6 with Bootstrap 6 alpha",
+  "node": ">=20.18.1",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@dblimp/bs6": "0.1.0-alpha.0",
+    "@dblimp/core": "1.0.3",
+    "@dblimp/floating": "1.0.3",
+    "@dblimp/icomoon": "1.0.3",
+    "bootstrap": "6.0.0-alpha.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.18.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "sass": "^1.104.0",
+    "typescript": "^5.6.3",
+    "vite": "^7.0.0"
+  }
+}

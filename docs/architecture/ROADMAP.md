@@ -10,9 +10,19 @@
   `@dblimp/bs6` by 4 legions with Vitest coverage, eventHandler contract,
   container-query/tokens styles and `static dependencies`; `bs6Components`
   covers every `bs5Components` key.
-- **Remaining:** E9 integration polish — bs6 demo/schema examples in the seed
-  app, external pilot migration (diablitodevops/atlauhtli), and eventual BS5
-  deprecation/cleanup.
+- **E9 seed/demo — done:** `packages/seed-bs6` Vite + React 19 + Bootstrap 6
+  demo with schema-driven `Navbar`, `GridContainer`/`CardContainer`,
+  `Field`/`SelectField`/`CheckboxField`, `Action`, `AioTable` (static data via
+  controller) and project schema component `DemoBadge`; integration tests cover
+  registration, schema validation, contracts and render/event flow.
+- **E9 compatibility guide — done:** `docs/architecture/BS5_TO_BS6_COMPATIBILITY.md`
+  documents the swap mapping, behavioural differences, reference pilot in
+  `dbl-seed-bs6` and external migration checklist.
+All roadmap epics E0–E9 are complete for this monorepo branch (tests and build
+passing, committed). Post-roadmap follow-ups outside this repository are tracked
+in `BS5_TO_BS6_COMPATIBILITY.md` and require explicit project-owner approval:
+external app migration (diablitodevops/atlauhtli) and eventual BS5 deprecation
+/ cleanup.
 
 ## Epics
 

@@ -1,0 +1,37 @@
+{
+  "view": {
+    "root": {
+      "name": ["$props/name", "root"],
+      "tag": "span",
+      "classes": "DemoBadge",
+      "content": {
+        "body": {
+          "name": ["$props/name", "body"],
+          "tag": "span",
+          "classes": "DemoBadge-body",
+          "content": {
+            "icon": {
+              "name": ["$props/name", "icon"],
+              "component": "Icons",
+              "icon": "$props/icon",
+              "classes": "DemoBadge-icon"
+            },
+            "label": {
+              "name": ["$props/name", "label"],
+              "tag": "span",
+              "classes": "DemoBadge-label",
+              "content": "$props/label"
+            },
+            "count": {
+              "name": ["$props/name", "count"],
+              "tag": "span",
+              "classes": "DemoBadge-count",
+              "content": "$props/count"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {}
+}

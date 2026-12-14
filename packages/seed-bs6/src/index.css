@@ -1,0 +1,176 @@
+:root {
+  --dbl-seed-bg: linear-gradient(135deg, #f4f7fb 0%, #fdfefe 55%, #eef4f8 100%);
+  --dbl-seed-surface: #ffffff;
+  --dbl-seed-surface-muted: #f8f9fa;
+  --dbl-seed-text: #1f2933;
+  --dbl-seed-muted: #5c6b7a;
+  --dbl-seed-border: rgba(31, 41, 51, 0.12);
+  --dbl-seed-accent: #0d6efd;
+  --dbl-seed-max-width: 1120px;
+  --dbl-seed-space: 1.25rem;
+  --dbl-seed-gap: 1.25rem;
+  --dbl-seed-radius: 0.85rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100vh;
+}
+
+body {
+  margin: 0;
+  color: var(--dbl-seed-text);
+  background: var(--dbl-seed-bg);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Root layout is a container-query context; no JS resize measurement. */
+.seed-bs6-root {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.seed-bs6-root > .Navbar {
+  background: color-mix(in oklch, var(--dbl-seed-surface) 92%, transparent);
+  border-bottom: 1px solid var(--dbl-seed-border);
+  backdrop-filter: blur(10px);
+}
+
+.seed-bs6-root .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.seed-bs6-main {
+  display: grid;
+  gap: var(--dbl-seed-gap);
+  flex: 1;
+  width: 100%;
+  max-inline-size: var(--dbl-seed-max-width);
+  margin-inline: auto;
+  padding: var(--dbl-seed-space);
+}
+
+.seed-bs6-card {
+  border: 1px solid var(--dbl-seed-border);
+  border-radius: var(--dbl-seed-radius);
+  background: var(--dbl-seed-surface);
+  box-shadow: 0 0.75rem 2rem rgba(31, 41, 51, 0.06);
+  overflow: hidden;
+}
+
+.seed-bs6-card > .card-header,
+.seed-bs6-card .card-header {
+  background: var(--dbl-seed-surface-muted);
+  border-bottom: 1px solid var(--dbl-seed-border);
+}
+
+.seed-bs6-hero .seed-bs6-hero-body {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.seed-bs6-shell {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--dbl-seed-space);
+}
+
+.seed-bs6-loading {
+  padding: 2rem;
+  border: 1px solid var(--dbl-seed-border);
+  border-radius: var(--dbl-seed-radius);
+  background: var(--dbl-seed-surface);
+}
+
+.seed-bs6-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--dbl-seed-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Project component DemoBadge: tokens + container queries. */
+.DemoBadge {
+  container-type: inline-size;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dbl-badge-gap, 0.4rem);
+  padding: var(--dbl-badge-pad-y, 0.3rem) var(--dbl-badge-pad-x, 0.65rem);
+  border: 1px solid var(--dbl-seed-border);
+  border-radius: var(--dbl-badge-radius, 999px);
+  background: var(--dbl-seed-surface-muted);
+  color: var(--dbl-seed-text);
+  font-size: var(--dbl-badge-font-size, 0.85rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.DemoBadge-body {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.DemoBadge--success {
+  background: color-mix(in oklch, #198754 14%, white);
+  border-color: color-mix(in oklch, #198754 35%, white);
+  color: #0f5132;
+}
+
+.DemoBadge--info {
+  background: color-mix(in oklch, var(--dbl-seed-accent) 12%, white);
+  border-color: color-mix(in oklch, var(--dbl-seed-accent) 32%, white);
+  color: #084298;
+}
+
+.DemoBadge--secondary {
+  background: color-mix(in oklch, #6c757d 12%, white);
+  color: #41464b;
+}
+
+.DemoBadge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.5rem;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  font-variant-numeric: tabular-nums;
+}
+
+@container (width >= 420px) {
+  .DemoBadge .DemoBadge-count {
+    min-inline-size: 1.75rem;
+  }
+}
+
+@container (width >= 768px) {
+  .seed-bs6-main {
+    padding: calc(var(--dbl-seed-space) * 1.5);
+  }
+
+  .seed-bs6-hero .seed-bs6-hero-body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seed-bs6-card,
+  .DemoBadge {
+    transition: none !important;
+  }
+}

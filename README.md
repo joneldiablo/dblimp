@@ -52,7 +52,8 @@ contract.**
 | [`@dblimp/react-pdf`](packages/react-pdf/README.md) | stable | PDF components via `@react-pdf/renderer`. Export map `pdfComponents`. |
 | [`@dblimp/tabulator`](packages/tabulator/README.md) | stable | Tabulator table wrapper. Export map `tabulatorComponents`. |
 | [`@dblimp/youtube`](packages/youtube/README.md) | stable | YouTube player component. Export map `youtubeComponents`. |
-| `dbl-seed` | starter | Vite + React 19 demo app showing appCtrl, schemas, registry maps and preview screens. |
+| `dbl-seed` | starter | Vite + React 19 demo app showing appCtrl, schemas, registry maps and preview screens (Bootstrap 5 legacy). |
+| `dbl-seed-bs6` | starter | Vite + React 19 + Bootstrap 6 demo app exercising `bs6Components` with schemas: Navbar, Grid/Card containers, Field/Select/Checkbox, Action, AioTable and a project schema component (`DemoBadge`). |
 
 ## Registration contract (explicit, no side effects)
 
