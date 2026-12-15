@@ -4,7 +4,7 @@ Bootstrap 6 alpha component package for DBLimp schema-first applications.
 
 ## Status
 
-Alpha (`0.1.0-alpha.x`), pinned to `bootstrap@6.0.0-alpha.2`. This package is a
+Alpha (`0.1.0-alpha.0`), pinned to `bootstrap@6.0.0-alpha.2`. This package is a
 fresh, independent implementation of the `@dblimp/bs5` component surface so it
 can evolve with Bootstrap 6 tokens, prefixes (`md:d-none`), CSS Grid and
 container queries without carrying Bootstrap 5 constraints.

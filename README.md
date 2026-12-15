@@ -5,6 +5,13 @@ applications. This file is written for **AI agents and developers** who need to
 understand and extend the repository quickly. **Schemas are the primary UI
 contract.**
 
+> **Release v2.0.0:** published packages are `2.0.0`; the new Bootstrap 6
+> package is `@dblimp/bs6@0.1.0-alpha.0`. See the upgrade guide:
+> [`docs/architecture/MIGRATION_2.0.md`](./docs/architecture/MIGRATION_2.0.md).
+> **Agent skill:** [`SKILL.md`](./SKILL.md) (usage, architecture, contracts,
+> commands and live demo link).
+> **Live component showcase:** <https://dblimp.diablitodevops.com/>
+
 ## Agent quick rules (read first)
 
 1. **Describe UI with JSON schemas first.** Components are composed with
@@ -247,7 +254,7 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
   side by side without style collisions.
 - Toolbar width presets (`360/480/768/1024/full`) exercise container queries;
   the event bus panel mirrors `eventHandler` dispatches from the preview.
-- The **Atributos** button opens a live property editor modal built from each
+- The **Atributos** (Attributes) button opens a live property editor modal built from each
   story's exported `attributes` metadata (string, textarea, number, range,
   boolean, select, json, color) and sends edits back to the preview as props
   (`attributes-button`, `attributes-modal`, `attribute-<name>`,
@@ -261,7 +268,7 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 
 ## Bootstrap 6 package (`@dblimp/bs6`)
 
-- Version: `0.1.0-alpha.x`, peer `bootstrap@6.0.0-alpha.2`.
+- Version: `0.1.0-alpha.0`, peer `bootstrap@6.0.0-alpha.2`.
 - Fresh independent copy of `@dblimp/bs5`; BS5 will be deprecated later.
 - Complete families: **Actions**, **Containers**, **Forms/controls**
   (`bs6Fields`), **Navigation** (`bs6Navigation`) and **Tables**

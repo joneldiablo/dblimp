@@ -14,15 +14,33 @@ const reactAliases = [
   { find: /^react-dom\/test-utils$/, replacement: src("./node_modules/react-dom/test-utils.js") },
 ];
 
-const packageAliases = [
-  { find: /^@dblimp\/core$/, replacement: src("./packages/core/src/index.ts") },
-  { find: /^@dblimp\/bs5$/, replacement: src("./packages/bs5/src/index.ts") },
-  { find: /^@dblimp\/cms$/, replacement: src("./packages/cms/src/index.ts") },
-  { find: /^@dblimp\/icomoon$/, replacement: src("./packages/icomoon/src/index.ts") },
-  { find: /^@dblimp\/floating$/, replacement: src("./packages/floating/src/index.ts") },
-  { find: /^@dblimp\/splide$/, replacement: src("./packages/splide/src/index.ts") },
-  { find: /^@dblimp\/swiper$/, replacement: src("./packages/swiper/src/index.ts") },
+const packageDirs = [
+  "core",
+  "bs5",
+  "bs6",
+  "cms",
+  "icomoon",
+  "floating",
+  "splide",
+  "swiper",
+  "chartjs",
+  "dnd",
+  "konva",
+  "react-pdf",
+  "tabulator",
+  "youtube",
 ];
+
+const packageAliases = packageDirs.flatMap((name) => [
+  {
+    find: new RegExp(`^@dblimp/${name}$`),
+    replacement: src(`./packages/${name}/src/index.ts`),
+  },
+  {
+    find: new RegExp(`^@dblimp/${name}/(.*)$`),
+    replacement: src(`./packages/${name}/src/$1`),
+  },
+]);
 
 export default defineConfig({
   root: src("."),

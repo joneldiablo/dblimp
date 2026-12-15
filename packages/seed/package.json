@@ -11,10 +11,10 @@
     "serve": "serve -s dist"
   },
   "dependencies": {
-    "@dblimp/bs5": "1.0.3",
-    "@dblimp/cms": "1.0.3",
-    "@dblimp/core": "1.0.3",
-    "@dblimp/icomoon": "1.0.3",
+    "@dblimp/bs5": "2.0.0",
+    "@dblimp/cms": "2.0.0",
+    "@dblimp/core": "2.0.0",
+    "@dblimp/icomoon": "2.0.0",
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.3",
     "bootswatch": "^5.3.3",

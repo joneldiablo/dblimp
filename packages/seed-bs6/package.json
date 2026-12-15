@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@dblimp/bs6": "0.1.0-alpha.0",
-    "@dblimp/core": "1.0.3",
-    "@dblimp/floating": "1.0.3",
-    "@dblimp/icomoon": "1.0.3",
+    "@dblimp/core": "2.0.0",
+    "@dblimp/floating": "2.0.0",
+    "@dblimp/icomoon": "2.0.0",
     "bootstrap": "6.0.0-alpha.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

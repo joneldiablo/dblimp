@@ -3,6 +3,8 @@
 Storybook-like schema-first workbench for browsing and e2e-testing components
 from every `@dblimp/*` package and `@dblimp/core`, organized by package folders.
 
+**Live demo/documentation:** <https://dblimp.diablitodevops.com/>
+
 ## Structure
 
 - **Shell** (`index.html` → `src/main.tsx`): sidebar with package → folder →
@@ -73,7 +75,7 @@ export default function SelectStory(props: Record<string, any> = {}) {
 
 ### Editable attributes modal
 
-The shell toolbar has an **Atributos** button (test id `attributes-button`).
+The shell toolbar has an **Atributos** (Attributes) button (test id `attributes-button`).
 It opens a modal (`attributes-modal`) that renders a live form from the
 story's exported `attributes` metadata and sends changed values to the preview
 iframe as props. Supported field types: `string`, `textarea`, `number`,

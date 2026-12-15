@@ -1,6 +1,6 @@
 {
   "name": "@dblimp/cms",
-  "version": "1.0.3",
+  "version": "2.0.0",
   "description": "High-level CMS/composition components for the @dbl framework, built on JSON templates",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
@@ -102,11 +102,11 @@
     "moment": "^2.30.1",
     "object-hash": "^3.0.0",
     "react-calendar": "^6.0.0",
-    "@dblimp/core": "^1.0.0-dev",
-    "@dblimp/bs5": "^1.0.0-dev",
-    "@dblimp/icomoon": "^1.0.0-dev",
-    "@dblimp/floating": "^1.0.0-dev",
-    "@dblimp/splide": "^1.0.0-dev"
+    "@dblimp/core": "^2.0.0",
+    "@dblimp/bs5": "^2.0.0",
+    "@dblimp/icomoon": "^2.0.0",
+    "@dblimp/floating": "^2.0.0",
+    "@dblimp/splide": "^2.0.0"
   },
   "devDependencies": {
     "typescript": "^5.6.3"

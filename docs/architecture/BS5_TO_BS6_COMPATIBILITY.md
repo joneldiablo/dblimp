@@ -7,7 +7,8 @@ schemas and app code.
 ## 1. Install and load styles
 
 ```bash
-yarn add @dblimp/bs6 @dblimp/core @dblimp/icomoon @dblimp/floating \
+yarn add @dblimp/bs6@0.1.0-alpha.0 @dblimp/core@^2.0.0 \
+  @dblimp/icomoon@^2.0.0 @dblimp/floating@^2.0.0 \
   bootstrap@6.0.0-alpha.2
 ```
 
@@ -125,7 +126,7 @@ schema-first component. Build and 6 integration tests pass.
 
 ## 6. External project pilot checklist (requires project approval)
 
-1. Install/fetch `@dblimp/bs6@0.1.0-alpha.x` + `bootstrap@6.0.0-alpha.2` in the
+1. Install/fetch `@dblimp/bs6@0.1.0-alpha.0`, `@dblimp/core@^2.0.0` + `bootstrap@6.0.0-alpha.2` in the
    target app and import Bootstrap 6 CSS.
 2. Replace `bs5Components` with `bs6Components` in `app-ctrl.ts`.
 3. Run `validateSchemaComponents` for all route/root schemas against apps'
