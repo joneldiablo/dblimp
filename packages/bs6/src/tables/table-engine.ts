@@ -10,6 +10,15 @@ import type {
   TableParams,
 } from "./types";
 
+/** Stable JSON serialization used for prop-change comparisons. */
+export const serialize = (value: any): string => {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
+};
+
 const isPlainObject = (value: any): value is Record<string, any> =>
   !!value &&
   typeof value === "object" &&

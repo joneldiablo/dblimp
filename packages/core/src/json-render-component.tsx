@@ -78,6 +78,12 @@ export default class JsonRenderComponent<
     this.evalTemplate();
   }
 
+  protected syncJsonRender(): void {
+    if (!this.jsonRender) return;
+    this.jsonRender.props = this.fixedProps;
+    this.jsonRender.childrenIn = this.childrenIn;
+  }
+
   evalTemplate() {
     const definitions = deepMerge(
       this.theTemplate?.definitions || {},
@@ -96,6 +102,12 @@ export default class JsonRenderComponent<
           props: this.props,
           state: this.state
         });
+    this.syncJsonRender();
+  }
+
+  override render() {
+    this.evalTemplate();
+    return super.render();
   }
 
   componentWillUnmount(): void {

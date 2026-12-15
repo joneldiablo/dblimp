@@ -42,9 +42,4 @@ export default class Bs6SchemaComponent<
   protected detail<T = any>(payload: any): T {
     return extractEventDetail<T>(payload, this.props.name);
   }
-
-  override render() {
-    this.evalTemplate();
-    return super.render();
-  }
 }

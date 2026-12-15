@@ -49,6 +49,7 @@ import {
   normalizeColumns,
   normalizeTableResponse,
   resolveVertical,
+  serialize,
   type ColumnOption,
 } from "./table-engine";
 import type {
@@ -122,14 +123,6 @@ const sectionKey = (sectionName: string, componentName: string): string => {
   return sectionName.startsWith(prefix)
     ? sectionName.slice(prefix.length)
     : sectionName;
-};
-
-const serialize = (value: any): string => {
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
 };
 
 /**

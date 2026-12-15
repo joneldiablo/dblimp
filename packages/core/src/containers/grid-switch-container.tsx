@@ -40,12 +40,16 @@ export default class GridSwitchContainer extends GridContainer<
     while (leftChildren.length) {
       const lc = leftChildren.shift();
       const rc = rightChildren.shift();
-      if (lc) lc.key = count++;
-      if (rc) rc.key = count++;
+      const lcKeyed = lc
+        ? React.cloneElement(lc, { key: count++ })
+        : lc;
+      const rcKeyed = rc
+        ? React.cloneElement(rc, { key: count++ })
+        : rc;
 
-      if (toggler && rc) original.push(rc);
-      if (lc) original.push(lc);
-      if (!toggler && rc) original.push(rc);
+      if (toggler && rcKeyed) original.push(rcKeyed);
+      if (lcKeyed) original.push(lcKeyed);
+      if (!toggler && rcKeyed) original.push(rcKeyed);
 
       toggler = !toggler;
     }
