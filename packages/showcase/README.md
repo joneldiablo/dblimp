@@ -58,6 +58,25 @@ Story selection is hash-addressable for e2e tests:
 `http://127.0.0.1:4399/#bs6/fields/select` (shell) or
 `/preview.html?story=bs6/fields/select` (raw preview).
 
+## Deployment (Extensa docs subdomain)
+
+The showcase is published at **https://dblimp.diablitodevops.com/**:
+
+- Extensa static root: `/home/diablo/dblimp-docs/build/` (synced from `packages/showcase/dist/`).
+- Extensa `seo-ctrl` (PM2, port 3001) serves the `dblimp` frontend entry in
+  `/home/diablo/seo-ctrl/tmp/multisite.json` with metadata from
+  `/home/diablo/dblimp-docs/src/schemas/definitions/navigation-schema.json`.
+- Extensa Cloudflare tunnel (`dbldevops`) ingress maps
+  `dblimp.diablitodevops.com` → `http://localhost:3001`; DNS resolves via the
+  existing `*.diablitodevops.com` wildcard CNAME to the tunnel.
+
+Publish a new build:
+
+```bash
+NODE_ENV=development yarn workspace dbl-showcase build
+rsync -az --delete packages/showcase/dist/ diablo@192.168.0.98:/home/diablo/dblimp-docs/build/
+```
+
 ## E2E hooks
 
 Stable test attributes:
