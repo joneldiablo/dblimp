@@ -43,7 +43,7 @@ export const attributes: StoryAttribute[] = [
     name: "btnClasses",
     label: "Btn classes",
     type: "string",
-    default: "btn btn-outline-primary btn-sm",
+    default: "btn btn-outline theme-primary btn-sm",
     group: "Estilos",
     description: "Clases Bootstrap 6 del trigger.",
   },
@@ -78,7 +78,7 @@ export default function DropdownStory(props: Record<string, any> = {}) {
     menu: menuProp = DEFAULT_MENU,
     label = "Inline menu",
     value = "",
-    btnClasses = "btn btn-outline-primary btn-sm",
+    btnClasses = "btn btn-outline theme-primary btn-sm",
     dropdownClass = true,
     disabled = false,
     dropdownOptions: dropdownOptionsProp = DEFAULT_DROPDOWN_OPTIONS,
@@ -127,7 +127,7 @@ export default function DropdownStory(props: Record<string, any> = {}) {
         <ControlBar>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="toggle-dropdown"
             onClick={(event) => {
               event.stopPropagation();
@@ -136,7 +136,7 @@ export default function DropdownStory(props: Record<string, any> = {}) {
           >
             Toggle menu
           </button>
-          <span className="badge text-bg-light" data-testid="dropdown-selected">
+          <span className="badge bg-body-tertiary text-body" data-testid="dropdown-selected">
             selected: {selected}
           </span>
         </ControlBar>
@@ -154,7 +154,7 @@ export default function DropdownStory(props: Record<string, any> = {}) {
           />
         </div>
 
-        <p className="small text-muted mb-0" data-testid="dropdown-hint">
+        <p className="small text-body-secondary mb-0" data-testid="dropdown-hint">
           Selecting an item emits <code>select.dropdownDemo</code>; the menu
           bridge emits open/close lifecycle events.
         </p>

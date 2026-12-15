@@ -102,7 +102,7 @@ export default function ScrollStory(props: Record<string, any> = {}) {
         <ControlBar>
           <button
             type="button"
-            className="btn btn-sm btn-outline-primary"
+            className="btn btn-sm btn-outline theme-primary"
             data-testid="scroll-append"
             onClick={() =>
               setItems((current) => [
@@ -115,7 +115,7 @@ export default function ScrollStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="scroll-top"
             onClick={() => scrollTo("top")}
           >
@@ -123,13 +123,13 @@ export default function ScrollStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="scroll-bottom"
             onClick={() => scrollTo("bottom")}
           >
             Scroll bottom
           </button>
-          <span className="badge text-bg-light" data-testid="scroll-count">
+          <span className="badge bg-body-tertiary text-body" data-testid="scroll-count">
             {items.length} items
           </span>
         </ControlBar>

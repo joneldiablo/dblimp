@@ -154,13 +154,4 @@ export default [
     tags: ["field", "pagination", "navigation"],
     load: () => import("./pagination.story"),
   },
-  {
-    id: "bs5/fields/json-editor",
-    package: "bs5",
-    folder: "Fields & Controls",
-    title: "JsonEditorField",
-    description: "Placeholder JSON editor field rendering stub content.",
-    tags: ["field", "json", "editor"],
-    load: () => import("./json-editor.story"),
-  },
 ] satisfies StoryDescriptor[];

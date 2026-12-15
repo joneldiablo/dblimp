@@ -46,7 +46,7 @@ export const aioTableTemplate: ComponentTemplateSchema = {
               component: "Action",
               wrapper: false,
               icon: "loop",
-              classes: "btn-link",
+              classes: "btn-sm btn-link",
               _props: { title: "Refrescar", "aria-label": "Refrescar" },
             },
             sizePagination: {
@@ -100,7 +100,7 @@ export const aioTableTemplate: ComponentTemplateSchema = {
                 columnsSelectorSummary: {
                   name: name("columnsSelectorSummary"),
                   tag: "summary",
-                  classes: "btn btn-info",
+                  classes: "btn btn-sm btn-outline theme-secondary",
                   content: "Columnas",
                 },
                 columnsSelector: {
@@ -178,7 +178,7 @@ export const aioTableTemplate: ComponentTemplateSchema = {
               component: "Action",
               wrapper: false,
               icon: "loop",
-              classes: "btn btn-sm btn-danger",
+              classes: "btn btn-sm btn-solid theme-danger",
               _props: { title: "Reintentar", "aria-label": "Reintentar" },
             },
           },

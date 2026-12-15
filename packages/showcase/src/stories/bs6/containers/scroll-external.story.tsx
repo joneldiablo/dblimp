@@ -108,7 +108,7 @@ export default function ScrollExternalStory(props: Record<string, any> = {}) {
         <ControlBar>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="scroll-external-prev"
             onClick={() => moveViewport("prev")}
           >
@@ -116,7 +116,7 @@ export default function ScrollExternalStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-primary"
+            className="btn btn-sm btn-outline theme-primary"
             data-testid="scroll-external-next"
             onClick={() => moveViewport("next")}
           >
@@ -124,13 +124,13 @@ export default function ScrollExternalStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="scroll-external-reset"
             onClick={() => moveViewport("reset")}
           >
             Reset
           </button>
-          <span className="badge text-bg-light" data-testid="scroll-external-count">
+          <span className="badge bg-body-tertiary text-body" data-testid="scroll-external-count">
             {cards.length} tarjetas
           </span>
         </ControlBar>
@@ -161,7 +161,7 @@ export default function ScrollExternalStory(props: Record<string, any> = {}) {
                 data-testid={`scroll-external-card-${card.id}`}
               >
                 <strong>{card.title}</strong>
-                <p className="small text-muted mb-0">{cardText}</p>
+                <p className="small text-body-secondary mb-0">{cardText}</p>
               </div>
             ))}
           </div>

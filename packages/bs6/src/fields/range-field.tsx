@@ -12,6 +12,7 @@ const rangeTemplate: ComponentTemplateSchema = {
     root: {
       name: ["$props/name", "root"],
       tag: "div",
+      wrapper: false,
       classes: "dbl-field-root",
       content: {
         label: {
@@ -285,7 +286,6 @@ export default class RangeField<
     const controlSet = new Set(controlBase);
     if (readOnly) controlSet.add("form-control-plaintext");
     else controlSet.delete("form-control-plaintext");
-    controlSet.add(index === 0 ? "border-end-0" : "border-start-0");
     const limitName = index === 0 ? "max" : "min";
     const limitValue =
       index === 0
@@ -318,6 +318,7 @@ export default class RangeField<
         [limitName]: limitValue,
         controlClasses: Array.from(controlSet).join(" "),
         wrapper: false,
+        floating: false,
         label: extra.label,
         placeholder: extra.placeholder,
       }

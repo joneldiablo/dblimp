@@ -105,7 +105,7 @@ export default function DateRangeFieldStory(props: Record<string, any> = {}) {
       />
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm mt-3"
+        className="btn btn-outline theme-secondary btn-sm mt-3"
         data-testid="update-date-range"
         onClick={() =>
           emitUpdate("range", { value: ["2026-02-01", "2026-02-28"] })

@@ -144,13 +144,13 @@ export default function SlideStory(props: Record<string, any> = {}) {
       <ControlBar>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="toggle-slide"
           onClick={() => setShowExtra((value) => !value)}
         >
           {showExtra ? "Remove extra slide" : "Add extra slide"}
         </button>
-        <span className="badge text-bg-light" data-testid="slide-count">
+        <span className="badge bg-body-tertiary text-body" data-testid="slide-count">
           {slides.length} slides
         </span>
       </ControlBar>
@@ -170,7 +170,7 @@ export default function SlideStory(props: Record<string, any> = {}) {
               data-testid={`slide-${index + 1}`}
             >
               <h3 className="h6">{slide.title}</h3>
-              <p className="mb-0 small text-muted">{slide.text}</p>
+              <p className="mb-0 small text-body-secondary">{slide.text}</p>
             </div>
           ))}
         </SlideContainer>

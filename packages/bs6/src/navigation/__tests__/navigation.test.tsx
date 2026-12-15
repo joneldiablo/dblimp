@@ -597,7 +597,7 @@ describe("SideNavigation and MenuItem", () => {
     expect(wrapper.className).toContain("stick");
     expect(changed).toHaveBeenCalled();
     expect(changed.mock.calls[0][0]).toMatchObject({
-      side: { stick: true, icon: "thumb-tack" },
+      side: { stick: true, icon: "lock" },
     });
 
     fireEvent.click(screen.getByText("Home"));

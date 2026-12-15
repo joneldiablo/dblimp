@@ -16,7 +16,7 @@ export const attributes: StoryAttribute[] = [
   {
     name: "icon",
     type: "string",
-    default: "user",
+    default: "info",
     group: "Item principal",
     description: "Icono IcoMoon del primer MenuItem.",
   },
@@ -55,7 +55,7 @@ export const attributes: StoryAttribute[] = [
 function MenuItemDemo(props: Record<string, any>) {
   const {
     label = "Profile",
-    icon = "user",
+    icon = "info",
     badge = "3",
     to = "/profile",
     href = "/help",

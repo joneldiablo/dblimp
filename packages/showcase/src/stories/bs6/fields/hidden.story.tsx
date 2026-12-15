@@ -86,7 +86,7 @@ export default function HiddenFieldStory(props: Record<string, any> = {}) {
       </p>
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm"
+        className="btn btn-outline theme-secondary btn-sm"
         data-testid="update-hidden"
         onClick={() => {
           const next = `rotated-token-${Date.now() % 1000}`;

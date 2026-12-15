@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** requires `@dblimp/core@^2.0.0`; register via the component map.
 - Rewrote README for agent-oriented usage.
 
+### Fixed
+
+- `FloatingContainer` binds its reference element after commit so popovers
+  position correctly when the reference ref is initially null.
+
 ## [0.0.2] - 2026-09-03
 
 ### Changed

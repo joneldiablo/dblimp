@@ -22,9 +22,10 @@ export const attributes: StoryAttribute[] = [
     name: "classes",
     label: "Clases del botón",
     type: "string",
-    default: "btn-primary",
+    default: "btn-solid theme-primary",
     group: "Estilos",
-    description: "Clases Bootstrap 6 del botón (btn-primary, btn-outline-secondary…).",
+    description:
+      "Clases Bootstrap 6 del botón (btn-solid theme-primary, btn-outline theme-secondary…).",
   },
   {
     name: "multiple",
@@ -67,7 +68,7 @@ export default function FileButtonFieldStory(
   const {
     label = "Upload avatar",
     accept = "image/*",
-    classes = "btn-primary",
+    classes = "btn-solid theme-primary",
     multiple = false,
     required = false,
     disabled = false,

@@ -178,9 +178,9 @@ export const attributes: StoryAttribute[] = [
 ];
 
 const statusBadge: Record<string, string> = {
-  activo: "text-bg-success",
-  pausado: "text-bg-warning",
-  agotado: "text-bg-secondary",
+  activo: "bg-success-subtle text-success-emphasis",
+  pausado: "bg-warning-subtle text-warning-emphasis",
+  agotado: "bg-secondary-subtle text-secondary-emphasis",
 };
 
 const unwrap = <T,>(payload: any, name: string): T =>
@@ -196,7 +196,7 @@ const compareValues = (a: any, b: any): number => {
 const leftHeaderSlot = {
   name: "aio-left-header-slot",
   tag: "span",
-  classes: "badge text-bg-primary",
+  classes: "badge bg-primary-subtle text-primary-emphasis",
   content: "AioTable demo",
   _props: { "data-testid": "aio-left-header-slot" },
 };
@@ -204,7 +204,7 @@ const leftHeaderSlot = {
 const rightHeaderSlot = {
   name: "aio-right-header-slot",
   tag: "span",
-  classes: "badge text-bg-light border",
+  classes: "badge bg-body-tertiary text-body border",
   content: "Datos mock locales",
   _props: { "data-testid": "aio-right-header-slot" },
 };
@@ -212,6 +212,7 @@ const rightHeaderSlot = {
 const searchFieldSchema = {
   name: "aio-search",
   component: "Field",
+  wrapper: false,
   type: "search",
   floating: false,
   label: "",
@@ -226,7 +227,7 @@ const searchFieldSchema = {
 const leftFooterSlot = {
   name: "aio-left-footer-slot",
   tag: "span",
-  classes: "small text-muted",
+  classes: "small text-body-secondary",
   content: "Footer izquierdo (slot)",
   _props: { "data-testid": "aio-left-footer-slot" },
 };
@@ -234,7 +235,7 @@ const leftFooterSlot = {
 const centerFooterSlot = {
   name: "aio-center-footer-slot",
   tag: "span",
-  classes: "badge text-bg-secondary",
+  classes: "badge bg-secondary-subtle text-secondary-emphasis",
   content: "Centro (slot)",
   _props: { "data-testid": "aio-center-footer-slot" },
 };
@@ -242,7 +243,7 @@ const centerFooterSlot = {
 const rightFooterSlot = {
   name: "aio-right-footer-slot",
   tag: "span",
-  classes: "small text-muted",
+  classes: "small text-body-secondary",
   content: "Footer derecho (slot)",
   _props: { "data-testid": "aio-right-footer-slot" },
 };
@@ -513,7 +514,7 @@ export default function AioTableStory(props: Record<string, any> = {}) {
         },
         format: (raw: any) => (
           <span
-            className={`badge ${statusBadge[String(raw)] ?? "text-bg-light"}`}
+            className={`badge ${statusBadge[String(raw)] ?? "bg-body-tertiary text-body"}`}
             data-testid="aio-status-badge"
           >
             {String(raw)}
@@ -544,7 +545,7 @@ export default function AioTableStory(props: Record<string, any> = {}) {
         format: (_raw: any, _opts: any, row: Record<string, any>) => (
           <button
             type="button"
-            className="btn btn-sm btn-outline-primary"
+            className="btn btn-sm btn-outline theme-primary"
             data-testid="aio-row-action"
             data-row-id={row.id}
             onClick={(event) => {
@@ -675,10 +676,10 @@ export default function AioTableStory(props: Record<string, any> = {}) {
   return (
     <div data-testid="story-aio-table" className="p-2">
       <TableIconStyles />
-      <div className="d-flex flex-wrap items-start justify-content-between gap-2 mb-3">
+      <div className="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
         <div>
           <h2 className="h4 mb-1">AioTable (BS6)</h2>
-          <p className="text-muted small mb-0">
+          <p className="text-body-secondary small mb-0">
             Mock local con fetchQueue/fetcher (sin red): toolbar, búsqueda,
             filtros por header, orden, paginación, selector de columnas,
             selección, acciones por fila, estados y slots.
@@ -689,7 +690,7 @@ export default function AioTableStory(props: Record<string, any> = {}) {
             Peticiones mock: {requestCount}
           </div>
           <div
-            className="badge text-bg-light"
+            className="badge bg-body-tertiary text-body"
             data-testid="aio-mock-mode"
             data-mode={mode}
           >
@@ -702,11 +703,11 @@ export default function AioTableStory(props: Record<string, any> = {}) {
         className="card mb-3"
         data-testid="aio-demo-controls"
       >
-        <div className="card-body py-2 d-flex flex-wrap align-items-center gap-2">
+        <div className="card-body py-2 d-flex flex-row flex-wrap align-items-center gap-2">
           <strong className="small me-1">Controles:</strong>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="aio-page-prev"
             disabled={info.loading || info.page <= 1}
             onClick={() => goToPage(Math.max(1, info.page - 1))}
@@ -719,7 +720,7 @@ export default function AioTableStory(props: Record<string, any> = {}) {
           </span>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="aio-page-next"
             disabled={info.loading || info.page >= info.totalPages}
             onClick={() => goToPage(info.page + 1)}
@@ -729,7 +730,7 @@ export default function AioTableStory(props: Record<string, any> = {}) {
           <span className="vr d-none d-md-block" />
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="aio-select-all"
             onClick={() => selectAll(true)}
           >
@@ -737,18 +738,18 @@ export default function AioTableStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="aio-select-clear"
             onClick={() => selectAll(false)}
           >
             Limpiar selección
           </button>
-          <span className="badge text-bg-light" data-testid="aio-selected-count">
+          <span className="badge bg-body-tertiary text-body" data-testid="aio-selected-count">
             Seleccionados: {info.selected}
           </span>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="aio-columns-reset"
             onClick={() =>
               tableRef.current?.onChangeColumns(ALL_COLUMN_NAMES)
@@ -759,7 +760,7 @@ export default function AioTableStory(props: Record<string, any> = {}) {
           <span className="vr d-none d-md-block" />
           <button
             type="button"
-            className="btn btn-sm btn-outline-primary"
+            className="btn btn-sm btn-outline theme-primary"
             data-testid="aio-mode-normal"
             onClick={() => changeMode("normal")}
           >
@@ -767,7 +768,7 @@ export default function AioTableStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-warning"
+            className="btn btn-sm btn-outline theme-warning"
             data-testid="aio-mode-empty"
             onClick={() => changeMode("empty")}
           >
@@ -775,7 +776,7 @@ export default function AioTableStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-danger"
+            className="btn btn-sm btn-outline theme-danger"
             data-testid="aio-mode-error"
             onClick={() => changeMode("error")}
           >
@@ -783,14 +784,14 @@ export default function AioTableStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-info"
+            className="btn btn-sm btn-outline theme-info"
             data-testid="aio-mode-loading"
             onClick={() => changeMode("loading")}
           >
             Loading
           </button>
         </div>
-        <div className="card-footer small text-muted d-flex flex-wrap gap-3">
+        <div className="card-footer small text-body-secondary d-flex flex-wrap gap-3">
           <span data-testid="aio-last-action">Última acción: {lastAction}</span>
           <span data-testid="aio-last-request" className="text-break">
             Última petición: {lastRequest}
@@ -827,7 +828,7 @@ export default function AioTableStory(props: Record<string, any> = {}) {
         }
         footerCustom={
           <tr data-testid="aio-footer-custom">
-            <td colSpan={12} className="small text-muted">
+            <td colSpan={12} className="small text-body-secondary">
               Slot footerCustom (React node) — todos los datos son locales.
             </td>
           </tr>

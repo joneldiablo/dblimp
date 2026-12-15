@@ -116,7 +116,7 @@ export const attributes: StoryAttribute[] = [
     name: "iconClasses",
     label: "Clases del icono",
     type: "string",
-    default: "mx-2",
+    default: "me-2",
     group: "Estilos",
   },
 ];
@@ -130,7 +130,7 @@ function NavigationDemo(props: Record<string, any>) {
     inactiveClasses = "",
     linkClasses = "",
     itemClasses = "",
-    iconClasses = "mx-2",
+    iconClasses = "me-2",
   } = props;
   const normalizedMenu =
     Array.isArray(menu) || (menu && typeof menu === "object") ? menu : MENU;
@@ -146,7 +146,7 @@ function NavigationDemo(props: Record<string, any>) {
     <div data-testid="story-navigation" className="p-2">
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm mb-2"
+        className="btn btn-outline theme-secondary btn-sm mb-2"
         data-testid="nav-toggle"
         onClick={() => {
           if (toggleProp) emitEvent(`${toggleProp}.navDemo`, {});

@@ -1,33 +1,53 @@
 {
   "view": {
     "root": {
-      "name": ["$props/name", "root"],
+      "name": [
+        "$props/name",
+        "root"
+      ],
       "tag": "ul",
       "classes": "nav flex-column",
       "content": {
         "toggleItem": {
-          "name": ["$props/name", "toggleItem"],
+          "name": [
+            "$props/name",
+            "toggleItem"
+          ],
           "tag": "li",
           "classes": "nav-item",
           "content": {
             "toggleLink": {
-              "name": ["$props/name", "toggleLink"],
+              "name": [
+                "$props/name",
+                "toggleLink"
+              ],
               "tag": "div",
-              "classes": "nav-link clearfix px-0",
+              "classes": "nav-link clearfix px-0 toggle-link",
               "content": {
                 "toggleWrap": {
-                  "name": ["$props/name", "toggleWrap"],
+                  "name": [
+                    "$props/name",
+                    "toggleWrap"
+                  ],
                   "tag": "div",
-                  "classes": "d-flex justify-content-end align-items-center float-end",
+                  "classes": "d-flex justify-content-end align-items-center float-end toggle-wrap",
                   "content": {
                     "toggle": {
-                      "name": ["$props/name", "toggle"],
+                      "name": [
+                        "$props/name",
+                        "toggle"
+                      ],
                       "tag": "span",
                       "classes": "wrap-collapse-arrow",
-                      "style": { "cursor": "pointer" },
+                      "style": {
+                        "cursor": "pointer"
+                      },
                       "content": {
                         "toggleIcon": {
-                          "name": ["$props/name", "toggleIcon"],
+                          "name": [
+                            "$props/name",
+                            "toggleIcon"
+                          ],
                           "component": "Icons",
                           "classes": "collapse-arrow"
                         }
@@ -40,9 +60,13 @@
           }
         },
         "items": {
-          "name": ["$props/name", "items"],
+          "name": [
+            "$props/name",
+            "items"
+          ],
           "tag": false,
-          "content": []
+          "content": [],
+          "wrapper": false
         }
       }
     }

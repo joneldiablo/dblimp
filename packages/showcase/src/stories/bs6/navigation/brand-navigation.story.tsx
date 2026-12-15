@@ -121,7 +121,7 @@ function BrandNavigationDemo(props: Record<string, any>) {
     <div data-testid="story-brand-navigation" className="p-2">
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm mb-2"
+        className="btn btn-outline theme-secondary btn-sm mb-2"
         data-testid="brand-nav-toggle"
         onClick={() => {
           if (toggleProp) emitEvent(`${toggleProp}.brandDemo`, {});

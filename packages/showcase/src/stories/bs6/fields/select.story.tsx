@@ -112,7 +112,7 @@ export default function SelectFieldStory(props: Record<string, any> = {}) {
       />
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm mt-3"
+        className="btn btn-outline theme-secondary btn-sm mt-3"
         data-testid="update-select"
         onClick={() => emitUpdate("role", { value: "admin" })}
       >

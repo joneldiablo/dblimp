@@ -562,4 +562,175 @@ test.describe("DBLimp showcase workbench", () => {
     await frame.getByTestId("aio-mode-normal").click();
     await expect(frame.getByTestId("aio-status-badge").first()).toBeVisible();
   });
+
+  test("bs6 field primitives keep joins, single addons, button states and JSON editing", async ({
+    page,
+  }) => {
+    let frame = await openStory(page, "bs6/fields/range");
+    const range = await frame.locator(".dbl-field-range").evaluate((group) => {
+      const children = Array.from(group.children).map((child) => {
+        const el = child as HTMLElement;
+        const style = getComputedStyle(el);
+        return {
+          tag: el.tagName,
+          cls: el.className,
+          radius: [
+            style.borderStartStartRadius,
+            style.borderStartEndRadius,
+            style.borderEndStartRadius,
+            style.borderEndEndRadius,
+          ],
+          height: Math.round(el.getBoundingClientRect().height),
+        };
+      });
+      return { children };
+    });
+    expect(range.children.map((c) => c.tag)).toEqual(["INPUT", "SPAN", "INPUT"]);
+    expect(range.children[0].radius[1]).toBe("0px");
+    expect(range.children[1].height).toBe(range.children[0].height);
+    expect(range.children[2].radius[0]).toBe("0px");
+    await expect(frame.locator(".dbl-field-range label")).toHaveCount(0);
+
+    frame = await openStory(page, "bs6/fields/group");
+    await expect(frame.locator(".input-group .input-group-text")).toHaveCount(2);
+    await expect(frame.locator(".dbl-field-extra")).toHaveCount(0);
+
+    frame = await openStory(page, "bs6/fields/file-button");
+    const outerButton = await frame
+      .locator(".FileButtonField")
+      .evaluate((el) => ({ hasBtn: el.classList.contains("btn") }));
+    expect(outerButton.hasBtn).toBe(false);
+    const innerButton = frame.locator(".dbl-field-filebutton");
+    await expect(innerButton).toHaveClass(/\bbtn\b/);
+    await expect(innerButton).toHaveClass(/theme-primary/);
+    await frame.locator('input[type="file"]').setInputFiles({
+      name: "avatar.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("png"),
+    });
+    await expect(frame.locator(".dbl-field-filebutton-content")).toContainText("Change file");
+    await expect(frame.getByTestId("file-button-value-code")).toContainText("avatar.png");
+
+    frame = await openStory(page, "bs6/fields/radio");
+    await expect(frame.locator("input.btn-check")).toHaveCount(0);
+    const buttonOptions = frame.locator("label.btn-check");
+    await expect(buttonOptions).toHaveCount(3);
+    const hiddenInput = await buttonOptions
+      .first()
+      .locator('input[type="radio"]')
+      .evaluate((input) => {
+        const rect = input.getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      });
+    expect(hiddenInput.width).toBeLessThanOrEqual(1);
+    expect(hiddenInput.height).toBeLessThanOrEqual(1);
+    const alignment = await frame
+      .locator(".RadioField .dbl-field-options-inline .dbl-field-option")
+      .first()
+      .evaluate((option) => {
+        const input = option.querySelector("input")!.getBoundingClientRect();
+        const label = option.querySelector("label")!.getBoundingClientRect();
+        return {
+          inputCenter: input.top + input.height / 2,
+          labelCenter: label.top + label.height / 2,
+        };
+      });
+    expect(Math.abs(alignment.inputCenter - alignment.labelCenter)).toBeLessThan(3);
+
+    frame = await openStory(page, "bs6/fields/json-editor");
+    const jsonInput = frame.getByTestId("json-editor-input");
+    await jsonInput.fill('{"broken":');
+    await expect(frame.locator(".dbl-json-editor-status")).toHaveText("JSON inválido");
+    await expect(jsonInput).toHaveClass(/is-invalid/);
+    await jsonInput.fill('{"b":2,"a":1}');
+    await expect(frame.locator(".dbl-json-editor-status")).toHaveText("JSON válido");
+    await frame.getByRole("button", { name: "Formatear" }).click();
+    await expect(jsonInput).toHaveValue('{\n  "b": 2,\n  "a": 1\n}');
+    await frame.getByTestId("update-json").click();
+    await expect(jsonInput).toHaveValue(/"updated":/);
+    await expect(frame.getByTestId("json-editor-value-code")).toContainText("updated");
+  });
+
+  test("bs6 navigation, panel and table filters render and interact", async ({ page }) => {
+    let frame = await openStory(page, "bs6/navigation/navigation");
+    const navIcons = await frame.locator(".Navigation svg.Icons").evaluateAll((icons) =>
+      icons
+        .filter((icon) => {
+          const el = icon as Element;
+          return (
+            el.closest(".nav-link") &&
+            !el.closest(".collapse:not(.show)")
+          );
+        })
+        .map((icon) => {
+          const rect = icon.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        })
+    );
+    expect(navIcons.length).toBeGreaterThan(0);
+    navIcons.forEach((icon) => {
+      expect(icon.width).toBeGreaterThan(4);
+      expect(icon.width).toBeLessThan(24);
+      expect(icon.height).toBeLessThan(24);
+    });
+
+    frame = await openStory(page, "bs6/navigation/card-list-navigation");
+    await expect(frame.locator(".CardListNavigation .Icons.src-error")).toHaveCount(0);
+    const chevron = await frame
+      .locator(".CardListNavigation .list-group-item-action .Icons")
+      .last()
+      .evaluate((icon) => icon.getBoundingClientRect().width);
+    expect(chevron).toBeGreaterThan(4);
+    expect(chevron).toBeLessThan(24);
+
+    frame = await openStory(page, "bs6/navigation/menu-item");
+    const widths = await frame
+      .locator('[data-testid^="menu-item-"]')
+      .evaluateAll((nodes) =>
+        nodes
+          .filter((node) => node.querySelector(".MenuItem"))
+          .map((node) => node.getBoundingClientRect().width)
+      );
+    expect(widths.length).toBe(3);
+    widths.forEach((width) => expect(width).toBeGreaterThan(30));
+
+    frame = await openStory(page, "bs6/containers/panel");
+    const panel = frame.locator(".PanelContainer");
+    await expect(panel).toHaveClass(/close/);
+    await panel.hover();
+    await expect(panel).toHaveClass(/expanded/);
+    await expect(frame.locator(".panel-menu-label").first()).toBeVisible();
+    const expandedWidth = await panel.evaluate((el) => el.getBoundingClientRect().width);
+    expect(expandedWidth).toBeGreaterThanOrEqual(200);
+    const box = await panel.boundingBox();
+    expect(box).toBeTruthy();
+    for (let i = 0; i < 6; i += 1) {
+      await page.mouse.move(box!.x + box!.width - 4 - (i % 2), box!.y + 120 + (i % 3));
+      await page.waitForTimeout(40);
+    }
+    await expect(panel).toHaveClass(/expanded/);
+    await page.mouse.move(10, 500);
+    await expect(panel).toHaveClass(/close/, { timeout: 2000 });
+
+    frame = await openStory(page, "bs6/tables/table");
+    await frame.locator(".Action.search").first().click();
+    const tableFilter = frame.locator(".dbl-table-filter-floating");
+    await expect(tableFilter).toBeVisible();
+    const tableFilterBox = await tableFilter.boundingBox();
+    expect(tableFilterBox!.width).toBeGreaterThanOrEqual(220);
+    expect(tableFilterBox!.x).toBeGreaterThan(40);
+    await tableFilter.locator('input[name="filters.name"]').fill("Ana");
+    await expect(frame.locator("tbody tr")).toHaveCount(1);
+
+    frame = await openStory(page, "bs6/tables/aio-table");
+    const aioSearchBox = await frame.getByTestId("aio-search").boundingBox();
+    expect(aioSearchBox!.width).toBeGreaterThan(200);
+    await frame.locator(".Action.search").first().click();
+    const aioFilter = frame.locator(".dbl-table-filter-floating");
+    await expect(aioFilter).toBeVisible();
+    const aioFilterBox = await aioFilter.boundingBox();
+    expect(aioFilterBox!.width).toBeGreaterThanOrEqual(220);
+    await aioFilter.locator('input[name="filters.name"]').fill("Monitor");
+    await expect(frame.getByTestId("aio-last-request")).toContainText("Monitor");
+  });
 });

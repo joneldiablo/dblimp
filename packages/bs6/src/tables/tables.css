@@ -8,6 +8,16 @@
   min-width: 0;
 }
 
+.dbl-table-container .Icons,
+.dbl-aio-table .Icons {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  fill: currentColor;
+}
+
 .dbl-table-container .table {
   margin-bottom: 0;
   font-size: var(--dbl-table-font-size);
@@ -21,11 +31,57 @@
 }
 
 .dbl-table-container .header .search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
+  cursor: pointer;
+  border-radius: 0.25rem;
+}
+
+.dbl-table-container .header .search:hover,
+.dbl-table-container .header .search.active {
+  color: var(--bs-primary, #0d6efd);
+  opacity: 1 !important;
 }
 
 .dbl-table-container .filter-order-container {
   white-space: nowrap;
+}
+
+.dbl-table-container .filter-order-container [role="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dbl-table-filter-floating {
+  min-width: 16rem;
+  max-width: min(22rem, calc(100vw - 1rem));
+  padding: 0.75rem;
+  background-color: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: var(--bs-border-radius, 0.5rem);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.dbl-table-filter-floating .dbl-field,
+.dbl-table-filter-floating .dbl-field-root {
+  width: 100%;
+  min-width: 0;
+}
+
+.dbl-table-filter-floating .dbl-field {
+  container-type: normal;
+}
+
+.dbl-table-filter-floating .dbl-field-root {
+  gap: 0.5rem;
+}
+
+.dbl-table-filter-floating .form-label {
+  margin-bottom: 0;
 }
 
 .dbl-table-disabled {
@@ -43,6 +99,73 @@
   min-width: 0;
 }
 
+.dbl-aio-table [id$="gridTableHeadControls"] {
+  max-width: 100%;
+  background-color: var(--bs-bg-2, var(--bs-tertiary-bg, #f8f9fa));
+}
+
+.dbl-aio-table [id$="gridTableFooterControls"] {
+  max-width: 100%;
+  z-index: 2;
+  background-color: var(--bs-bg-2, var(--bs-tertiary-bg, #f8f9fa));
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.dbl-aio-table [id$="gridTableHeadControls"] .row > [class*="col-"],
+.dbl-aio-table [id$="gridTableFooterControls"] .row > [class*="col-"] {
+  min-width: 0;
+}
+
+.dbl-aio-table [id$="gridTableHeadControls"] .row > [class*="col-"] > section {
+  width: 100%;
+  min-width: 0;
+}
+
+.dbl-aio-table [id$="gridTableHeadControls"] .row > [class*="col-"] > section > .dbl-field {
+  flex: 0 1 10rem;
+  width: auto;
+  min-width: 8rem;
+}
+
+.dbl-aio-table [id$="gridTableHeadControls"] .row > [class*="col-"] > section > .dbl-field .dbl-field-root {
+  width: 100%;
+}
+
+.dbl-aio-table [id$="gridTableHeadControls"] [class*="-centerHeaderTable"],
+.dbl-aio-table [id$="gridTableHeadControls"] [class*="-centerHeaderSlot"] {
+  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dbl-aio-table [id$="gridTableHeadControls"] [class*="-centerHeaderSlot"] > section {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.dbl-aio-table [id$="gridTableHeadControls"] [class*="-centerHeaderSlot"] section .dbl-field {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 8rem;
+}
+
+.dbl-aio-table [id$="gridTableHeadControls"] [class*="-centerHeaderSlot"] .dbl-field {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 8rem;
+}
+
+.dbl-aio-table [id$="gridTableHeadControls"] [class*="-centerHeaderSlot"] .dbl-field-root {
+  width: 100%;
+}
+
+.dbl-aio-table .dropdown-menu,
+.dbl-aio-table .menu {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
 .dbl-table-columns-selector {
   position: relative;
 }
@@ -56,26 +179,39 @@
   display: none;
 }
 
-.dbl-table-columns-selector[open] > .dbl-field-root,
 .dbl-table-columns-selector[open] > .dbl-field {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: calc(100% + 0.25rem);
   z-index: 1021;
-  min-width: 180px;
-  max-height: var(--dbl-table-columns-max-height);
+  width: max-content;
+  min-width: 190px;
+  max-width: min(280px, calc(100vw - 2rem));
+  max-height: var(--dbl-table-columns-max-height, 200px);
+  padding: 0.75rem;
   overflow-y: auto;
+  background-color: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: var(--bs-border-radius, 0.5rem);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 }
 
-/* Ported from Kreditor aio-table.scss (BS6 `.menu` + legacy `.dropdown-menu`). */
-.AioTable .menu,
-.AioTable .dropdown-menu {
-  max-height: 200px;
-  overflow-y: auto;
+.dbl-table-columns-selector[open] > .dbl-field .dbl-field-root {
+  width: 100%;
+}
+
+.dbl-table-columns-selector .dbl-field-options {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
 }
 
 @container (max-width: 576px) {
-  .dbl-aio-table .dbl-table-toolbar {
-    grid-template-columns: 1fr;
+  .dbl-aio-table [id$="gridTableHeadControls"] .row > [class*="col-"] > section {
+    justify-content: flex-start !important;
+  }
+
+  .dbl-aio-table [id$="gridTableHeadControls"] .row > [class*="col-"] > section > .dbl-field {
+    flex: 1 1 8rem;
   }
 }

@@ -66,10 +66,14 @@ queries (`ADR-003`).
 ### Forms & controls (`bs6Fields`)
 All BS5 fields are present with the same names: `AutocompleteField`,
 `CheckboxField`, `DateRangeField`, `DropFileField`, `Field`, `FileButtonField`,
-`FileField`, `GroupField`, `HiddenField`, `JsonEditorField`,
-`NewPasswordField`, `NoWrapField`, `PaginationField`, `RadioField`,
-`RangeField`, `SelectField`, `SwitchField`, `TextareaField`, plus aliases
-`checkbox`, `radio`, `select`, `hidden`.
+`FileField`, `GroupField`, `HiddenField`, `NewPasswordField`, `NoWrapField`,
+`PaginationField`, `RadioField`, `RangeField`, `SelectField`, `SwitchField`,
+`TextareaField`, plus aliases `checkbox`, `radio`, `select`, `hidden`.
+
+`JsonEditorField` is BS6-only: it was removed from BS5 where it was only an
+unimplemented placeholder. In BS6 it is a working native textarea JSON editor
+with live validation, Format/Minify actions and `change`/`update`/`invalid`
+events.
 
 - Every field is schema-first on `FieldBase` (`JsonRenderComponent`), emits
   `change.<name>`, `update.<name>`, `invalid.<name>`, `focus.<name>`,

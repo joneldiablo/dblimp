@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import React from "react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import {
   addComponents,
@@ -309,7 +309,7 @@ describe("bs6 eventHandler contract", () => {
     offComponentEvent("click", "openBtn", "test-modal-btn");
   });
 
-  it("PanelContainer exposes labels on hover and emits update.<name> on toggle", () => {
+  it("PanelContainer exposes labels on hover and emits update.<name> on toggle", async () => {
     const updateListener = vi.fn();
     onComponentEvent("update", "panel", updateListener, "test-panel");
     const { container } = render(
@@ -329,7 +329,9 @@ describe("bs6 eventHandler contract", () => {
     fireEvent.mouseEnter(root);
     expect(screen.getByText("Home")).toBeInTheDocument();
     fireEvent.mouseLeave(root);
-    expect(screen.queryByText("Home")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("Home")).not.toBeInTheDocument()
+    );
 
     const toggle = container.querySelector(".im-toggle-fixed") as HTMLElement;
     fireEvent.click(toggle);

@@ -103,7 +103,7 @@ export default function TextareaFieldStory(
       />
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm mt-3"
+        className="btn btn-outline theme-secondary btn-sm mt-3"
         data-testid="update-textarea"
         onClick={() => emitUpdate("notes", { value: "Updated from outside" })}
       >

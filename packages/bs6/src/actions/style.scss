@@ -1,0 +1,10 @@
+@use "../styles/icons";
+
+.Action {
+  gap: var(--dbl-action-gap, 0.5rem);
+
+  > .Icons {
+    width: var(--dbl-action-icon-size, 1rem);
+    height: var(--dbl-action-icon-size, 1rem);
+  }
+}

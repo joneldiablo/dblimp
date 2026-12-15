@@ -145,7 +145,7 @@ export default class CardListNavigation extends JsonRenderComponent<
             hasIcon: !!item.icon,
             hasDescription: !!item.description,
             hasPath: !!item.path,
-            chevronIcon: "chevron-right",
+            chevronIcon: "angle-right",
             itemClasses:
               item.itemClasses || item.classes || this.props.itemClasses || "",
             cardClasses: item.cardClasses || this.props.cardClasses || "",

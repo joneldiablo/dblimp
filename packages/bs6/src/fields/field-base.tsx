@@ -141,6 +141,7 @@ export const createFieldTemplate = (
     root: {
       name: ["$props/name", "root"],
       tag: options.rootTag === undefined ? "div" : options.rootTag,
+      wrapper: false,
       classes: joinClasses("dbl-field-root", options.rootClasses),
       content: {
         label: {
@@ -231,6 +232,14 @@ export default class FieldBase<
     },
     slots: ["root", "label", "control", "error", "message", "extra"],
   });
+
+  /**
+   * Field templates render their own control/children sections; appending
+   * `props.children` outside the template duplicates addons/content.
+   */
+  override get childrenIn(): string | boolean {
+    return true;
+  }
 
   unique = Math.random().toString(36).slice(2, 10);
   input: React.RefObject<

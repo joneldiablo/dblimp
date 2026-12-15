@@ -213,6 +213,7 @@ export default class HeaderCell extends React.Component<
         name={this.floatingName}
         floatAround={this.thRef}
         active={false}
+        classes="dbl-table-filter-floating"
         placement="bottom-start"
         allowedPlacements={[
           "bottom-start",
@@ -224,7 +225,7 @@ export default class HeaderCell extends React.Component<
         {showClear && this.state.searchActive && (
           <Action
             name={this.clearName}
-            classes="btn-link btn-sm p-0"
+            classes="btn btn-link btn-sm p-0"
             style={{ top: 5, position: "absolute", right: 8, zIndex: 4 }}
             icon={this.props.icons?.clear || "x"}
             iconClasses="text-danger"

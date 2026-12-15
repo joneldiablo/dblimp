@@ -45,9 +45,10 @@ Subpath imports are available for selective registration:
   `SlideContainer` for compatibility).
 - **Fields:** `AutocompleteField`, `CheckboxField`, `DateRangeField`,
   `DropFileField`, `Field`, `FileButtonField`, `FileField`, `GroupField`,
-  `HiddenField`, `JsonEditorField`, `NewPasswordField`, `NoWrapField`,
+  `HiddenField`, `NewPasswordField`, `NoWrapField`,
   `PaginationField`, `RadioField`, `RangeField`, `SelectField`, `SwitchField`,
-  `TextareaField`.
+  `TextareaField`. `JsonEditorField` was removed from BS5 (unimplemented
+  placeholder); use `@dblimp/bs6` for the working JSON editor.
 - **Navigation:** `BrandNavigation`, `CardListNavigation`, `CardsNavigation`,
   `CardNavigation`, `CardPanelNavigation`, `HeaderNavigation`, `Navbar`,
   `Navigation`, `SideNavigation`, `MenuItem`.

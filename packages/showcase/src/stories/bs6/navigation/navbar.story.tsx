@@ -55,7 +55,7 @@ export const attributes: StoryAttribute[] = [
   {
     name: "expand",
     type: "select",
-    default: "",
+    default: "md",
     options: [
       { label: "Sin expandir", value: "" },
       { label: "sm", value: "sm" },
@@ -112,7 +112,7 @@ function NavbarDemo(props: Record<string, any>) {
     site = "DBLimp",
     background = "dark",
     textOverColor = "light",
-    expand = "",
+    expand = "md",
     shadow = "sm",
     centeredLogo = false,
     menuPosition = "right",

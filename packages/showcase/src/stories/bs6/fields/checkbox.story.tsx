@@ -123,7 +123,7 @@ export default function CheckboxFieldStory(props: Record<string, any> = {}) {
           />
           <button
             type="button"
-            className="btn btn-outline-secondary btn-sm mt-2"
+            className="btn btn-outline theme-secondary btn-sm mt-2"
             data-testid="update-agree"
             onClick={() => {
               setSingleAgree(true);

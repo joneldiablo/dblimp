@@ -11,8 +11,9 @@ import COMPONENTS from "./component-registry";
 
 /** Components that should not be wrapped in a `<section>` by default. */
 const excludeSectionWrapper: string[] = [
-  "NavLink", "Image", "Link", "Icons", "SvgImports", "Action",
-  "DropdownButtonContainer", "ModalButtonContainer", "DropdownItem",
+  "NavLink", "NavigationNavLink", "NavigationLink", "Image", "Link", "Icons",
+  "SvgImports", "Action", "DropdownButtonContainer", "ModalButtonContainer",
+  "DropdownItem",
 ];
 
 /**

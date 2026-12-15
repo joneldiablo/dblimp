@@ -103,7 +103,7 @@ export default function AlertStory(props: Record<string, any> = {}) {
         <ControlBar>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="cycle-alert-color"
             onClick={() =>
               setColorIndex((i) => (i + 1) % COLORS.length)
@@ -113,7 +113,7 @@ export default function AlertStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-danger"
+            className="btn btn-sm btn-outline theme-danger"
             data-testid="dismiss-alert"
             onClick={dismiss}
           >
@@ -121,7 +121,7 @@ export default function AlertStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-primary"
+            className="btn btn-sm btn-outline theme-primary"
             data-testid="reset-alert"
             onClick={() => setInstanceKey((k) => k + 1)}
           >
@@ -140,7 +140,7 @@ export default function AlertStory(props: Record<string, any> = {}) {
           _props={{ "data-testid": "alert-box" }}
         />
 
-        <p className="small text-muted mb-0" data-testid="alert-hint">
+        <p className="small text-body-secondary mb-0" data-testid="alert-hint">
           Use Reset after dismissing to mount a fresh alert instance.
         </p>
       </StoryFrame>

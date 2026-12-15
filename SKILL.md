@@ -40,7 +40,7 @@ skill is the fast entry point for agents; detailed contracts live in
 | `packages/{icomoon,floating,splide,swiper,dnd,chartjs,konva,react-pdf,tabulator,youtube}` | Focused component packages with explicit component maps. |
 | `packages/seed` | Private Bootstrap 5 Vite/React 19 starter. |
 | `packages/seed-bs6` | Private Bootstrap 6 schema-first pilot app. |
-| `packages/showcase` | Storybook-like workbench with 159 stories, editable attributes modal, event log, isolated BS5/BS6 iframes. |
+| `packages/showcase` | Storybook-like workbench with 158 stories, editable attributes modal, event log, isolated BS5/BS6 iframes. |
 | `e2e/` | Playwright suite for all stories and workbench interactions. |
 | `docs/architecture/` | ADRs, roadmap, migration guides. |
 | `release.sh` | Release/publish script (private packages skipped; `VERSION_BUMP=major\|minor\|patch`; `--continue` resumes npm publishing). |
@@ -225,7 +225,8 @@ layout. `onResize` on BS6 containers is a notification adapter only.
 - **Core forms:** `Form`, `Field`, `SelectField`, `CheckboxField`, `RadioField`,
   `TextareaField`, `RangeField`, `AutocompleteField`, `DateRangeField`,
   `DropFileField`, `FileField`, `FileButtonField`, `GroupField`, `HiddenField`,
-  `JsonEditorField`, `NewPasswordField`, `NoWrapField`, `PaginationField`,
+  `JsonEditorField` (legacy placeholder in core), `NewPasswordField`,
+  `NoWrapField`, `PaginationField`,
   `SwitchField` + aliases `checkbox`, `radio`, `select`, `hidden`.
 - **BS6 containers:** `AlertContainer`, `CardContainer`, `Container`,
   `DropdownButtonContainer`, `DropdownContainer`, `FooterContainer`,
@@ -360,8 +361,10 @@ thumb dragging stays exact even when the target has CSS
 
 ## Known limitations / gotchas
 
-- `JsonEditorField` (core/bs5/bs6) is still a placeholder rendering
-  `"SIN TERMINAR XP"` (documented legacy wrapper under D-05).
+- `JsonEditorField`: implemented in `@dblimp/bs6` as a native textarea JSON
+  editor with parse/validation, Format/Minify and `change`/`update`/`invalid`
+  events. Removed from `@dblimp/bs5` (it was an unimplemented placeholder);
+  core keeps the legacy placeholder wrapper for compatibility.
 - `@dblimp/bs5` is legacy; prefer `@dblimp/bs6` for new work.
 - BS5 container examples (`bs5/containers/scroll`, `bs5/tables/table`) use
   Bootstrap 5 CSS; keep BS5/BS6 stories isolated by package.

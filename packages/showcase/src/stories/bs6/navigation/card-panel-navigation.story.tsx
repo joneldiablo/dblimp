@@ -103,7 +103,7 @@ function CardPanelNavigationDemo(props: Record<string, any>) {
           </h5>
           <button
             type="button"
-            className="btn btn-outline-secondary btn-sm"
+            className="btn btn-outline theme-secondary btn-sm"
             data-testid="card-panel-back"
             onClick={() => navigate(basePath || "/docs")}
           >

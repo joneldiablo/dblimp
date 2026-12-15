@@ -166,9 +166,9 @@ export const attributes: StoryAttribute[] = [
 ];
 
 const statusClasses: Record<string, string> = {
-  Activo: "text-bg-success",
-  Vacaciones: "text-bg-warning",
-  Inactivo: "text-bg-secondary",
+  Activo: "bg-success-subtle text-success-emphasis",
+  Vacaciones: "bg-warning-subtle text-warning-emphasis",
+  Inactivo: "bg-secondary-subtle text-secondary-emphasis",
 };
 
 const BASE_COLUMNS: NonNullable<TableProps["columns"]> = {
@@ -226,7 +226,7 @@ const BASE_COLUMNS: NonNullable<TableProps["columns"]> = {
       const value = String(raw ?? "");
       return (
         <span
-          className={`badge ${statusClasses[value] ?? "text-bg-light"}`}
+          className={`badge ${statusClasses[value] ?? "bg-body-tertiary text-body"}`}
           data-testid="table-status-badge"
           data-status={value}
         >
@@ -383,21 +383,21 @@ export default function TableStory(props: Record<string, any> = {}) {
       <div className="d-flex flex-wrap items-center justify-content-between gap-2 mb-3">
         <div>
           <h2 className="h4 mb-1">Table (BS6)</h2>
-          <p className="text-muted small mb-0">
+          <p className="text-body-secondary small mb-0">
             Columnas con formatos text/date/currency/boolean/component/función,
             orden local, filtros por header, selección y slots.
           </p>
         </div>
         <div className="d-flex flex-wrap items-center gap-2">
-          <span className="badge text-bg-light" data-testid="table-selected-count">
+          <span className="badge bg-body-tertiary text-body" data-testid="table-selected-count">
             Seleccionados: {selectedIds.length}
           </span>
-          <span className="badge text-bg-light" data-testid="table-refresh-count">
+          <span className="badge bg-body-tertiary text-body" data-testid="table-refresh-count">
             Refrescos: {refreshCount}
           </span>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="table-clear-filters"
             onClick={() => {
               setFilters({});
@@ -408,7 +408,7 @@ export default function TableStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-primary"
+            className="btn btn-sm btn-solid theme-primary"
             data-testid="table-refresh"
             onClick={refresh}
           >
@@ -470,7 +470,7 @@ export default function TableStory(props: Record<string, any> = {}) {
         }
         footerCustom={
           <tr data-testid="table-footer-slot">
-            <td colSpan={8} className="small text-muted">
+            <td colSpan={8} className="small text-body-secondary">
               {footerSlotText}
             </td>
           </tr>

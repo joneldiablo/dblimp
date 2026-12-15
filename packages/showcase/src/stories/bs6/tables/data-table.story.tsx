@@ -109,7 +109,7 @@ const unwrap = <T,>(payload: any, name: string): T =>
 const headerSlot = {
   name: "data-table-header-slot",
   tag: "span",
-  classes: "badge text-bg-info",
+  classes: "badge bg-info-subtle text-info-emphasis",
   content: "DataTable = alias de AioTable",
   _props: { "data-testid": "data-table-header-slot" },
 };
@@ -117,7 +117,7 @@ const headerSlot = {
 const footerSlot = {
   name: "data-table-footer-slot",
   tag: "span",
-  classes: "small text-muted",
+  classes: "small text-body-secondary",
   content: "data estático, sin apiService ni red",
   _props: { "data-testid": "data-table-footer-slot" },
 };
@@ -214,7 +214,7 @@ export default function DataTableStory(props: Record<string, any> = {}) {
         format: (_raw: any, _opts: any, row: Record<string, any>) => (
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="data-table-row-action"
             data-row-id={row.id}
             onClick={(event) => {
@@ -293,18 +293,18 @@ export default function DataTableStory(props: Record<string, any> = {}) {
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
           <h2 className="h4 mb-1">DataTable (alias de AioTable)</h2>
-          <p className="text-muted small mb-0">
+          <p className="text-body-secondary small mb-0">
             `DataTable === AioTable`: {String(DataTable === AioTable)}. Filas
             estáticas con `data` y sin `apiService`.
           </p>
         </div>
         <div className="d-flex flex-wrap align-items-center gap-2">
-          <span className="badge text-bg-light" data-testid="data-table-selected-count">
+          <span className="badge bg-body-tertiary text-body" data-testid="data-table-selected-count">
             Seleccionados: {selected}
           </span>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="data-table-select-all"
             onClick={() =>
               tableRef.current?.onToggleSelectAll({
@@ -316,7 +316,7 @@ export default function DataTableStory(props: Record<string, any> = {}) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="data-table-select-clear"
             onClick={() =>
               tableRef.current?.onToggleSelectAll({
@@ -344,7 +344,7 @@ export default function DataTableStory(props: Record<string, any> = {}) {
         leftFooterTable={footerSlot}
         footerCustom={
           <tr data-testid="data-table-footer-custom">
-            <td colSpan={8} className="small text-muted">
+            <td colSpan={8} className="small text-body-secondary">
               Slot footerCustom — DataTable alias.
             </td>
           </tr>
@@ -355,7 +355,7 @@ export default function DataTableStory(props: Record<string, any> = {}) {
         }}
       />
 
-      <div className="small text-muted mt-2" data-testid="data-table-last-action">
+      <div className="small text-body-secondary mt-2" data-testid="data-table-last-action">
         Última acción: {lastAction}
       </div>
 

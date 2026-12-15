@@ -117,7 +117,7 @@ export default function RangeFieldStory(props: Record<string, any> = {}) {
       />
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm mt-3"
+        className="btn btn-outline theme-secondary btn-sm mt-3"
         data-testid="update-range"
         onClick={() => emitUpdate("amount", { value: [5, 15] })}
       >

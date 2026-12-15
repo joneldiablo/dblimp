@@ -106,7 +106,7 @@ export default function PaginationFieldStory(
       <div className="d-flex gap-2 mt-3">
         <button
           type="button"
-          className="btn btn-outline-secondary btn-sm"
+          className="btn btn-outline theme-secondary btn-sm"
           data-testid="update-page"
           onClick={() => emitUpdate("page", { value: 3 })}
         >
@@ -114,7 +114,7 @@ export default function PaginationFieldStory(
         </button>
         <button
           type="button"
-          className="btn btn-outline-secondary btn-sm"
+          className="btn btn-outline theme-secondary btn-sm"
           data-testid="update-pagination-total"
           onClick={() => emitUpdate("page", { total: 8 })}
         >

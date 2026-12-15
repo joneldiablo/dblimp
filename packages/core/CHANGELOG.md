@@ -34,6 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   scrollbar synchronization.
 - `GridSwitchContainer` no longer mutates read-only React element keys
   (React 19 compatibility).
+- `Component.rootClassesProp` hook lets components forward `classes` to inner
+  controls without leaking them onto the root element.
+- `JsonRender` no longer wraps `NavigationNavLink` / `NavigationLink` sections
+  in extra `<section>` elements.
 
 ## [0.0.2] - 2026-09-03
 

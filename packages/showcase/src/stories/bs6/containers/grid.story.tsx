@@ -102,7 +102,7 @@ export default function GridStory(props: Record<string, any> = {}) {
         <button
           type="button"
           className={`btn btn-sm ${
-            columns === 2 ? "btn-primary" : "btn-outline-secondary"
+            columns === 2 ? "btn-solid theme-primary" : "btn-outline theme-secondary"
           }`}
           data-testid="grid-cols-2"
           onClick={() => setColClasses("col-12 md:col-6")}
@@ -112,7 +112,7 @@ export default function GridStory(props: Record<string, any> = {}) {
         <button
           type="button"
           className={`btn btn-sm ${
-            columns === 3 ? "btn-primary" : "btn-outline-secondary"
+            columns === 3 ? "btn-solid theme-primary" : "btn-outline theme-secondary"
           }`}
           data-testid="grid-cols-3"
           onClick={() => setColClasses("col-12 md:col-4")}
@@ -121,7 +121,7 @@ export default function GridStory(props: Record<string, any> = {}) {
         </button>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="toggle-extra-column"
           onClick={toggleExtra}
         >
@@ -143,7 +143,7 @@ export default function GridStory(props: Record<string, any> = {}) {
             data-testid={`grid-item-${index + 1}`}
           >
             <strong>{item}</strong>
-            <div className="small text-muted">column cell</div>
+            <div className="small text-body-secondary">column cell</div>
           </div>
         ))}
       </GridContainer>

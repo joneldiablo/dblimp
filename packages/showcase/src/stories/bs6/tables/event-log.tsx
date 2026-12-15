@@ -73,7 +73,7 @@ export default function EventLog({
         <span className="fw-semibold small">{title}</span>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid={`${testId}-clear`}
           onClick={() => setEntries([])}
         >
@@ -85,7 +85,7 @@ export default function EventLog({
         style={{ maxHeight: 220, overflowY: "auto" }}
       >
         {entries.length === 0 && (
-          <li className="list-group-item text-muted small">
+          <li className="list-group-item text-body-secondary small">
             Sin eventos todavía.
           </li>
         )}

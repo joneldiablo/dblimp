@@ -28,7 +28,7 @@ export const attributes: StoryAttribute[] = [
     name: "buttonClasses",
     label: "Button classes",
     type: "string",
-    default: "btn btn-primary",
+    default: "btn btn-solid theme-primary",
     group: "Estilos",
     description: "Clases Bootstrap 6 del trigger principal.",
   },
@@ -44,7 +44,7 @@ export const attributes: StoryAttribute[] = [
     name: "secondaryClasses",
     label: "Secondary classes",
     type: "string",
-    default: "btn btn-outline-secondary",
+    default: "btn btn-outline theme-secondary",
     group: "Estilos",
     description: "Clases del trigger secundario.",
   },
@@ -78,9 +78,9 @@ export default function ModalButtonStory(props: Record<string, any> = {}) {
   const {
     label = "Open target modal",
     target = "modalButtonTarget",
-    buttonClasses = "btn btn-primary",
+    buttonClasses = "btn btn-solid theme-primary",
     secondaryLabel = "Secondary trigger",
-    secondaryClasses = "btn btn-outline-secondary",
+    secondaryClasses = "btn btn-outline theme-secondary",
     showClose = true,
     header = DEFAULT_HEADER,
     modalClasses = "",
@@ -112,7 +112,7 @@ export default function ModalButtonStory(props: Record<string, any> = {}) {
         <Action
           name="closeModalButtonTarget"
           close={target}
-          classes="btn-outline-danger"
+          classes="btn-outline theme-danger"
           _props={{ "data-testid": "close-modal-target-outside" }}
         >
           Close target
@@ -138,7 +138,7 @@ export default function ModalButtonStory(props: Record<string, any> = {}) {
           <Action
             name="modalButtonFooterClose"
             close="modalButtonTarget"
-            classes="btn-sm btn-outline-secondary"
+            classes="btn-sm btn-outline theme-secondary"
             _props={{ "data-testid": "close-modal-target" }}
           >
             Dismiss

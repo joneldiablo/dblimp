@@ -99,7 +99,7 @@ export default function ModalStory(props: Record<string, any> = {}) {
         <Action
           name="openModalAction"
           open="modalDemo"
-          classes="btn-primary"
+          classes="btn-solid theme-primary"
           _props={{ "data-testid": "open-modal" }}
         >
           Open modal
@@ -107,14 +107,14 @@ export default function ModalStory(props: Record<string, any> = {}) {
         <Action
           name="closeModalAction"
           close="modalDemo"
-          classes="btn-outline-secondary"
+          classes="btn-outline theme-secondary"
           _props={{ "data-testid": "close-modal-outside" }}
         >
           Close modal
         </Action>
       </ControlBar>
 
-      <p className="small text-muted mb-0" data-testid="modal-hint">
+      <p className="small text-body-secondary mb-0" data-testid="modal-hint">
         Actions emit <code>update.modalDemo</code>; the dialog bridge emits
         open/close lifecycle events.
       </p>
@@ -139,13 +139,13 @@ export default function ModalStory(props: Record<string, any> = {}) {
           ) : (
             <p className="mb-2">{body}</p>
           )}
-          <p className="mb-0 small text-muted">{hint}</p>
+          <p className="mb-0 small text-body-secondary">{hint}</p>
         </Slot>
         <Slot container="footer" className={footerClasses}>
           <Action
             name="modalFooterCloseAction"
             close="modalDemo"
-            classes="btn-sm btn-outline-secondary"
+            classes="btn-sm btn-outline theme-secondary"
             _props={{ "data-testid": "close-modal" }}
           >
             {closeLabel}

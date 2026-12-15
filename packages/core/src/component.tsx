@@ -214,6 +214,15 @@ export default class Component<
     return this.props._props;
   }
 
+  /**
+   * Classes applied to the component root. Subclasses that forward `classes`
+   * to an inner element (e.g. FileButtonField) can opt out by returning an
+   * empty value.
+   */
+  protected get rootClassesProp(): Classes | undefined {
+    return this.props.classes;
+  }
+
   protected content(children: ReactNode = this.props.children): ReactNode {
     return children;
   }
@@ -228,7 +237,8 @@ export default class Component<
   }
 
   render() {
-    const { classes, style, name, tag, active } = this.props;
+    const { style, name, tag, active } = this.props;
+    const classes = this.rootClassesProp;
     const { localClasses, localStyles } = this.state;
     if (!this.ready) {
       this.ready = setTimeout(() => eventHandler.dispatch(`ready.${name}`), 50);

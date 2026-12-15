@@ -103,14 +103,14 @@ export default function FieldStory(props: Record<string, any> = {}) {
       <div className="d-flex gap-2 mt-3">
         <button
           type="submit"
-          className="btn btn-outline-danger btn-sm"
+          className="btn btn-outline theme-danger btn-sm"
           data-testid="validate-field"
         >
           Validate
         </button>
         <button
           type="button"
-          className="btn btn-outline-secondary btn-sm"
+          className="btn btn-outline theme-secondary btn-sm"
           data-testid="update-field"
           onClick={() => emitUpdate("name", { value: "Grace Hopper" })}
         >
@@ -118,7 +118,7 @@ export default function FieldStory(props: Record<string, any> = {}) {
         </button>
         <button
           type="button"
-          className="btn btn-outline-secondary btn-sm"
+          className="btn btn-outline theme-secondary btn-sm"
           data-testid="reset-field"
           onClick={() => emitUpdate("name", { reset: true })}
         >

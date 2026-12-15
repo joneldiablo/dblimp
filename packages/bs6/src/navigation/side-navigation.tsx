@@ -84,7 +84,7 @@ export default class SideNavigation extends JsonRenderComponent<
     super(props);
     Object.assign(this.state, {
       stick: false,
-      icon: "chevron-right",
+      icon: "angle-right",
     });
     if (props.className) this.classes = props.className;
     const contract =
@@ -102,7 +102,7 @@ export default class SideNavigation extends JsonRenderComponent<
 
   stick = (): void => {
     const stick = !this.state.stick;
-    const icon = stick ? "thumb-tack" : "chevron-right";
+    const icon = stick ? "lock" : "angle-right";
     this.setState(
       { stick, icon, localClasses: stick ? "stick" : "" } as any,
       () => {

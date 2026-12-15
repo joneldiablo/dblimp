@@ -21,5 +21,23 @@ Initial alpha release aligned with `@dblimp/core@^2.0.0` and pinned to
 - Native dialog/drawer/menu adapters, external `ScrollBar` in the AioTable
   sticky footer, and CSS smooth programmatic scrolling.
 - Vitest suite, showcase stories and Playwright e2e coverage.
+- Complete native `JsonEditorField` with validation, Format/Minify and
+  `change`/`update`/`invalid` events.
+- IcoMoon base icon styles, `PanelContainer` component stylesheet and full
+  navigation/menu/card-list styling.
+
+### Fixed
+
+- `RangeField` input-group joins and compact divisor addon; `NoWrapField` root
+  no longer emits a wrapper section.
+- `GroupField` no longer duplicates addons/children; `FileButtonField` applies
+  button classes to the inner button with proper markup/styles.
+- `RadioField`/`CheckboxField` option alignment and BS6 `btn-check` button
+  format (inputs hidden inside the button label).
+- `PanelContainer` hover expansion stabilization and responsive width styles.
+- Navigation icon fallbacks/caret sizing, `MenuItem` intrinsic width and badge
+  layout, `CardListNavigation` chevron/icon fixes, `Navbar` expanded collapse.
+- Table/AioTable filter popovers are sized, positioned and visible; AioTable
+  toolbar/filters/footer layout uses BS6 theme button classes.
 
 [0.1.0-alpha.0]: https://github.com/joneldiablo/dblimp/releases/tag/v0.1.0-alpha.0

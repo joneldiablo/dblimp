@@ -82,7 +82,7 @@ export default function FooterStory(props: Record<string, any> = {}) {
       <ControlBar>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="footer-next-year"
           onClick={() => setYear((value) => value + 1)}
         >
@@ -100,11 +100,11 @@ export default function FooterStory(props: Record<string, any> = {}) {
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div>
             <strong>{brand}</strong>{" "}
-            <span className="text-muted small">
+            <span className="text-body-secondary small">
               {tagline}
             </span>
           </div>
-          <div className="small text-muted" data-testid="footer-year">
+          <div className="small text-body-secondary" data-testid="footer-year">
             © {year} DBLimp Showcase
           </div>
         </div>

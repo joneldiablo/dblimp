@@ -26,7 +26,7 @@ export default class CheckboxField<
 
   protected get controlInputClass(): string {
     const format = this.props.format;
-    if (format === "button") return "btn-check";
+    if (format === "button") return "dbl-field-option-input";
     if (format === "switch") return "dbl-field-switch-input";
     return "check";
   }

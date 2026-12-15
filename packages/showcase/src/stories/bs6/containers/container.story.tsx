@@ -85,7 +85,7 @@ export default function ContainerStory(props: Record<string, any> = {}) {
       <ControlBar>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="toggle-fluid"
           onClick={() => {
             setFullWidth(false);
@@ -96,13 +96,13 @@ export default function ContainerStory(props: Record<string, any> = {}) {
         </button>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="toggle-fullwidth"
           onClick={() => setFullWidth((value) => !value)}
         >
           Toggle fullWidth
         </button>
-        <span className="badge text-bg-light" data-testid="container-mode">
+        <span className="badge bg-body-tertiary text-body" data-testid="container-mode">
           mode: {mode}
         </span>
       </ControlBar>
@@ -127,9 +127,9 @@ export default function ContainerStory(props: Record<string, any> = {}) {
             styles change.
           </p>
           <div className="d-flex flex-wrap gap-2">
-            <span className="badge text-bg-primary">Container query</span>
-            <span className="badge text-bg-secondary">inline-size</span>
-            <span className="badge text-bg-success">responsive prop</span>
+            <span className="badge bg-primary-subtle text-primary-emphasis">Container query</span>
+            <span className="badge bg-secondary-subtle text-secondary-emphasis">inline-size</span>
+            <span className="badge bg-success-subtle text-success-emphasis">responsive prop</span>
           </div>
         </div>
       </Container>

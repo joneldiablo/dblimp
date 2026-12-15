@@ -60,7 +60,7 @@ export default class ModalButtonContainer extends Bs6SchemaComponent<
 
   static defaultProps: Partial<ModalButtonContainerProps> = {
     ...JsonRenderComponent.defaultProps,
-    buttonClasses: "btn btn-primary",
+    buttonClasses: "btn btn-solid theme-primary",
     target: "",
   };
 
@@ -91,7 +91,7 @@ export default class ModalButtonContainer extends Bs6SchemaComponent<
   };
 
   override render() {
-    this.classes = this.props.buttonClasses || "btn btn-primary";
+    this.classes = this.props.buttonClasses || "btn btn-solid theme-primary";
     return super.render();
   }
 

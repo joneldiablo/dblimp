@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   registration.
 - Aligned package exports and English agent-oriented README with the v2
   contracts; BS5 remains the legacy surface ahead of deprecation.
+- Removed the unimplemented `JsonEditorField` placeholder from BS5 exports and
+  showcase; the complete editor lives in `@dblimp/bs6`.
 
 ### Fixed
 

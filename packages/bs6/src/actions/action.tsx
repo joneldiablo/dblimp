@@ -12,6 +12,7 @@ import Icons from "@dblimp/icomoon";
 
 import Bs6SchemaComponent from "../containers/schema-base";
 import { joinClasses, sectionKey } from "../containers/utils";
+import "./style.scss";
 
 export interface ActionComponentProps extends JsonRenderComponentProps {
   classButton?: boolean;

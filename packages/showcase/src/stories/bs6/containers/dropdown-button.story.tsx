@@ -35,7 +35,7 @@ export const attributes: StoryAttribute[] = [
     name: "buttonClasses",
     label: "Button classes",
     type: "string",
-    default: "btn btn-secondary",
+    default: "btn btn-solid theme-secondary",
     group: "Estilos",
     description: "Clases Bootstrap 6 del botón trigger.",
   },
@@ -61,7 +61,7 @@ export default function DropdownButtonStory(props: Record<string, any> = {}) {
   const {
     menu: menuProp = DEFAULT_MENU,
     label = "Actions",
-    buttonClasses = "btn btn-secondary",
+    buttonClasses = "btn btn-solid theme-secondary",
     disabled = false,
     dropdownOptions: dropdownOptionsProp = DEFAULT_DROPDOWN_OPTIONS,
   } = props;
@@ -109,7 +109,7 @@ export default function DropdownButtonStory(props: Record<string, any> = {}) {
         <ControlBar>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="toggle-dropdown-button"
             onClick={(event) => {
               event.stopPropagation();
@@ -118,7 +118,7 @@ export default function DropdownButtonStory(props: Record<string, any> = {}) {
           >
             Toggle menu
           </button>
-          <span className="badge text-bg-light" data-testid="dropdown-button-selected">
+          <span className="badge bg-body-tertiary text-body" data-testid="dropdown-button-selected">
             selected: {selected}
           </span>
         </ControlBar>
@@ -135,7 +135,7 @@ export default function DropdownButtonStory(props: Record<string, any> = {}) {
           </DropdownButtonContainer>
         </div>
 
-        <p className="small text-muted mb-0" data-testid="dropdown-button-hint">
+        <p className="small text-body-secondary mb-0" data-testid="dropdown-button-hint">
           Selecting a menu item emits <code>select.dropdownButtonDemo</code>.
           The disabled item does not emit.
         </p>

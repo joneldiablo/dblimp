@@ -1,0 +1,20 @@
+// Shared IcoMoon SVG base rules for @dblimp/bs6.
+// IcoMoon's SVG has no intrinsic width/height; components size inline icons
+// with the current font size unless an explicit width/height is provided.
+.Icons,
+.Svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+  fill: currentColor;
+
+  &.icon-inline {
+    width: 1em;
+    height: 1em;
+  }
+
+  &.small {
+    width: 0.75em;
+    height: 0.75em;
+  }
+}

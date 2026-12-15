@@ -10,6 +10,7 @@ const groupTemplate: ComponentTemplateSchema = {
     root: {
       name: ["$props/name", "root"],
       tag: "div",
+      wrapper: false,
       classes: "dbl-field-root",
       content: {
         label: {
@@ -117,6 +118,9 @@ export default class GroupField<
         return { content: this.inputNode };
       case "end":
         return { content: this.splitChildren().end };
+      case "extra":
+        // Addons are already rendered inside the input-group.
+        return { active: false };
       default:
         return {};
     }

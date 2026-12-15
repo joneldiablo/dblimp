@@ -1,22 +1,32 @@
 {
   "view": {
     "root": {
-      "name": ["$props/name", "root"],
+      "name": [
+        "$props/name",
+        "root"
+      ],
       "tag": false,
       "content": {
         "items": {
-          "name": ["$props/name", "items"],
+          "name": [
+            "$props/name",
+            "items"
+          ],
           "tag": "div",
           "classes": "nav-items",
           "content": []
         },
         "children": {
-          "name": ["$props/name", "children"],
+          "name": [
+            "$props/name",
+            "children"
+          ],
           "tag": "div",
           "classes": "nav-children",
           "content": []
         }
-      }
+      },
+      "wrapper": false
     }
   },
   "definitions": {}

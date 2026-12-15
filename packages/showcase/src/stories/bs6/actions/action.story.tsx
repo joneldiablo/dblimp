@@ -34,9 +34,9 @@ export const attributes: StoryAttribute[] = [
     name: "classes",
     label: "Clases",
     type: "string",
-    default: "btn-primary",
+    default: "btn-solid theme-primary",
     group: "Estilos",
-    description: "Clases Bootstrap 6 del botón (btn-primary, btn-danger, btn-outline-success…).",
+    description: "Clases Bootstrap 6 del botón (btn-solid theme-primary, btn-solid theme-danger, btn-outline theme-success…).",
   },
   {
     name: "disabled",
@@ -95,7 +95,7 @@ export default function ActionStory(props: Record<string, any> = {}) {
     label = "Save changes",
     value = "save",
     icon = "check",
-    classes = "btn-primary",
+    classes = "btn-solid theme-primary",
     disabled = false,
     status: statusProp = "",
     open = "actionTarget",
@@ -130,7 +130,7 @@ export default function ActionStory(props: Record<string, any> = {}) {
         <Action
           name="openTargetAction"
           open="actionTarget"
-          classes="btn-outline-primary"
+          classes="btn-outline theme-primary"
           _props={{ "data-testid": "action-open" }}
         >
           Open target
@@ -138,7 +138,7 @@ export default function ActionStory(props: Record<string, any> = {}) {
         <Action
           name="closeTargetAction"
           close="actionTarget"
-          classes="btn-outline-secondary"
+          classes="btn-outline theme-secondary"
           _props={{ "data-testid": "action-close" }}
         >
           Close target
@@ -156,7 +156,7 @@ export default function ActionStory(props: Record<string, any> = {}) {
         <Action
           name="disabledAction"
           disabled
-          classes="btn-secondary"
+          classes="btn-solid theme-secondary"
           _props={{ "data-testid": "action-disabled" }}
         >
           Disabled
@@ -166,7 +166,7 @@ export default function ActionStory(props: Record<string, any> = {}) {
       <ControlBar>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="cycle-status"
           onClick={() => setStatusIndex((i) => (i + 1) % STATUSES.length)}
         >
@@ -179,12 +179,12 @@ export default function ActionStory(props: Record<string, any> = {}) {
           name="statusAction"
           status={status}
           value={status ?? "idle"}
-          classes="btn-outline-success"
+          classes="btn-outline theme-success"
           _props={{ "data-testid": "action-status" }}
         >
           Status action
         </Action>
-        <span className="small text-muted" data-testid="action-status-label">
+        <span className="small text-body-secondary" data-testid="action-status-label">
           Current status: {status ?? "none"}
         </span>
       </div>

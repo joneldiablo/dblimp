@@ -98,7 +98,7 @@ export default function NoWrapFieldStory(props: Record<string, any> = {}) {
       </div>
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm mt-3"
+        className="btn btn-outline theme-secondary btn-sm mt-3"
         data-testid="update-nowrap"
         onClick={() => emitUpdate("bare", { value: "updated bare" })}
       >

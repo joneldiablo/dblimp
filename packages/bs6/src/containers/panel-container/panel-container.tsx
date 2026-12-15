@@ -15,6 +15,7 @@ import ListContainer from "@dblimp/core/containers/list-container";
 import Bs6ContainerBase, { type Bs6ContainerProps } from "../container-base";
 import { contractStyle, joinClasses, sectionKey } from "../utils";
 import PanelMenuItem from "./panel-menu-item";
+import "./style.scss";
 
 export interface PanelMenuEntry {
   name?: string;
@@ -120,7 +121,7 @@ export default class PanelContainer extends Bs6ContainerBase<
           toggleIcon: {
             name: ["$props/name", "toggleIcon"],
             component: "Icons",
-            icon: "expand-locked",
+            icon: "lock",
           },
           toggleLabel: {
             name: ["$props/name", "toggleLabel"],
@@ -150,6 +151,8 @@ export default class PanelContainer extends Bs6ContainerBase<
   protected touchstartX = 0;
   protected touchendX = 0;
   protected emittingUpdate = false;
+  protected collapseTimer?: ReturnType<typeof setTimeout>;
+  protected pointerInside = false;
 
   constructor(props: PanelContainerProps) {
     super(props);
@@ -193,6 +196,12 @@ export default class PanelContainer extends Bs6ContainerBase<
     this.on("update", this.handleUpdateEvent);
   }
 
+  override componentWillUnmount(): void {
+    clearTimeout(this.collapseTimer);
+    this.collapseTimer = undefined;
+    super.componentWillUnmount();
+  }
+
   protected handleUpdateEvent = (payload: any): void => {
     if (this.emittingUpdate) return;
     const detail = this.detail<Record<string, any>>(payload);
@@ -233,17 +242,41 @@ export default class PanelContainer extends Bs6ContainerBase<
 
   protected onToggleFixed = (e?: React.MouseEvent): void => {
     e?.stopPropagation();
+    clearTimeout(this.collapseTimer);
+    this.collapseTimer = undefined;
     this.onUpdate({ fixed: !this.state.fixed }, true);
   };
 
   protected onMouseEnter = (): void => {
-    if (this.state.fixed) return;
+    clearTimeout(this.collapseTimer);
+    this.collapseTimer = undefined;
+    this.pointerInside = true;
+    if (this.state.fixed || this.state.expanded) return;
     this.onUpdate({ expanded: true }, false);
   };
 
-  protected onMouseLeave = (): void => {
-    if (this.state.fixed) return;
-    this.onUpdate({ expanded: false }, false);
+  protected onMouseLeave = (e?: React.MouseEvent): void => {
+    const related = (e?.relatedTarget as Node | null) ?? null;
+    const root = this.ref.current as HTMLElement | null;
+    if (
+      related &&
+      typeof Node !== "undefined" &&
+      related instanceof Node &&
+      root &&
+      root.contains(related)
+    ) {
+      return;
+    }
+    this.pointerInside = false;
+    clearTimeout(this.collapseTimer);
+    this.collapseTimer = setTimeout(() => {
+      this.collapseTimer = undefined;
+      if (this.pointerInside) return;
+      const currentRoot = this.ref.current as HTMLElement | null;
+      if (currentRoot && currentRoot.matches?.(":hover")) return;
+      if (this.state.fixed || !this.state.expanded) return;
+      this.onUpdate({ expanded: false }, false);
+    }, 120);
   };
 
   protected onTouchStart = (e: React.TouchEvent): void => {
@@ -353,10 +386,14 @@ export default class PanelContainer extends Bs6ContainerBase<
         };
       case "toggleIcon":
         return {
-          icon: fixed ? "expand-unlocked" : "expand-locked",
+          icon: fixed ? "unlocked" : "lock",
           width: this.props.iconSize,
           height: this.props.iconSize,
           classes: "align-middle",
+          style: {
+            width: this.props.iconSize,
+            height: this.props.iconSize,
+          },
         };
       case "toggleLabel":
         return {

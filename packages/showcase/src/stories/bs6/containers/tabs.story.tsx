@@ -179,7 +179,7 @@ export default function TabsStory(props: Record<string, any> = {}) {
       <ControlBar>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="activate-tab-overview"
           onClick={() => setActiveTab("overview")}
         >
@@ -187,13 +187,13 @@ export default function TabsStory(props: Record<string, any> = {}) {
         </button>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="activate-tab-details"
           onClick={() => setActiveTab("details")}
         >
           Activate Details
         </button>
-        <span className="badge text-bg-light" data-testid="tabs-active-prop">
+        <span className="badge bg-body-tertiary text-body" data-testid="tabs-active-prop">
           activeTab prop: {activeTab}
         </span>
       </ControlBar>

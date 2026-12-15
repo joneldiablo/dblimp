@@ -168,7 +168,7 @@ export default class Navigation<
     caretClasses: "",
     activeCaretClasses: "",
     floatingClasses: "",
-    iconClasses: "mx-2",
+    iconClasses: "me-2",
     iconProps: {},
     toggle: undefined,
     open: true,
@@ -769,12 +769,7 @@ export default class Navigation<
                 icon: "angle-right",
                 inline: false,
                 classes: "rounded-circle",
-                style: {
-                  fill: "currentColor",
-                  width: "1.8rem",
-                  padding: ".5rem",
-                  transform: "scale(.8)",
-                },
+                style: { fill: "currentColor" },
               },
             ],
           }
@@ -823,7 +818,10 @@ export default class Navigation<
             card: false,
             allowedPlacements: ["right", "bottom", "top"],
             classes: splitAndFlat(
-              [item.floatingClasses || this.props.floatingClasses],
+              [
+                "nav-floating-menu",
+                item.floatingClasses || this.props.floatingClasses,
+              ],
               " "
             ).join(" "),
           } as any,

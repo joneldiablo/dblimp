@@ -113,7 +113,7 @@ export default function CardStory(props: Record<string, any> = {}) {
       <ControlBar>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="toggle-card-header"
           onClick={() => setShowHeader((value) => !value)}
         >
@@ -121,7 +121,7 @@ export default function CardStory(props: Record<string, any> = {}) {
         </button>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
+          className="btn btn-sm btn-outline theme-secondary"
           data-testid="toggle-card-footer"
           onClick={() => setShowFooter((value) => !value)}
         >
@@ -129,7 +129,7 @@ export default function CardStory(props: Record<string, any> = {}) {
         </button>
         <button
           type="button"
-          className="btn btn-sm btn-outline-primary"
+          className="btn btn-sm btn-outline theme-primary"
           data-testid="swap-card-body"
           onClick={() =>
             setText((value) =>
@@ -154,22 +154,22 @@ export default function CardStory(props: Record<string, any> = {}) {
         {showHeader ? (
           <Slot container="header">
             <span>{headerText}</span>
-            <span className="badge text-bg-primary">header slot</span>
+            <span className="badge bg-primary-subtle text-primary-emphasis">header slot</span>
           </Slot>
         ) : null}
         <Slot container="body">
           <p className="mb-0" data-testid="card-body-text">
             {text}
           </p>
-          <span className="small text-muted">Body slot content</span>
+          <span className="small text-body-secondary">Body slot content</span>
         </Slot>
         {showFooter ? (
           <Slot container="footer">
-            <span className="small text-muted">{footerText}</span>
+            <span className="small text-body-secondary">{footerText}</span>
             <Action
               name="cardFooterAction"
               value="footer"
-              classes="btn-sm btn-outline-primary"
+              classes="btn-sm btn-outline theme-primary"
               _props={{ "data-testid": "card-footer-action" }}
             >
               Emit footer click

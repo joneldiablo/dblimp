@@ -6,29 +6,46 @@ import DropFileField, {
   DropFileFieldProps,
   DropFileFieldState,
 } from "./drop-file-field";
+import { joinClasses } from "./field-base";
 
 const fileButtonTemplate: ComponentTemplateSchema = {
   view: {
     root: {
       name: ["$props/name", "root"],
       tag: "div",
-      classes:
-        "dbl-field-root dbl-field-filebutton btn position-relative",
+      wrapper: false,
+      classes: "dbl-field-root",
       content: {
         label: {
           name: ["$props/name", "label"],
           tag: "label",
           classes: "form-label dbl-field-label",
         },
-        dropContent: {
-          name: ["$props/name", "dropContent"],
-          tag: "span",
-          classes: "dbl-field-filebutton-content",
-        },
         control: {
           name: ["$props/name", "control"],
-          tag: false,
+          tag: "div",
           wrapper: false,
+          classes: "dbl-field-filebutton-control",
+          content: {
+            dropButton: {
+              name: ["$props/name", "dropButton"],
+              tag: "span",
+              wrapper: false,
+              classes: "btn position-relative dbl-field-filebutton",
+              content: {
+                dropContent: {
+                  name: ["$props/name", "dropContent"],
+                  tag: "span",
+                  classes: "dbl-field-filebutton-content",
+                },
+                fileInput: {
+                  name: ["$props/name", "fileInput"],
+                  tag: false,
+                  wrapper: false,
+                },
+              },
+            },
+          },
         },
         error: {
           name: ["$props/name", "error"],
@@ -68,21 +85,43 @@ export default class FileButtonField<
     slots: ["root", "label", "control", "error", "message"],
   });
 
+  /** Button styling props belong to the inner button, not `.dbl-field`. */
+  protected override get rootClassesProp(): undefined {
+    return undefined;
+  }
+
   get labelVisible(): boolean {
     return !!this.props.label;
   }
 
   protected mutateSection(id: string, section: any): any {
-    if (id === "dropContent") {
-      const children = this.props.children as any;
-      const value = this.state.value;
-      let content: any = null;
-      if (children) {
-        if (!value) content = Array.isArray(children) ? children[0] : children;
-        else content = Array.isArray(children) ? children[1] : children;
+    switch (id) {
+      case "dropButton": {
+        return {
+          classes: joinClasses(
+            "btn position-relative dbl-field-filebutton",
+            this.props.classes,
+            this.props.disabled ? "disabled" : ""
+          ),
+          _props: {
+            "aria-disabled": this.props.disabled ? "true" : undefined,
+          },
+        };
       }
-      return { active: !!content, content };
+      case "fileInput":
+        return { content: this.inputNode };
+      case "dropContent": {
+        const children = this.props.children as any;
+        const value = this.state.value;
+        let content: any = null;
+        if (children) {
+          if (!value) content = Array.isArray(children) ? children[0] : children;
+          else content = Array.isArray(children) ? children[1] : children;
+        }
+        return { active: !!content, content };
+      }
+      default:
+        return super.mutateSection(id, section);
     }
-    return super.mutateSection(id, section);
   }
 }

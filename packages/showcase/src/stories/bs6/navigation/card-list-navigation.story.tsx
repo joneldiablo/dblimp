@@ -104,7 +104,7 @@ function CardListNavigationDemo(props: Record<string, any>) {
     <div data-testid="story-card-list-navigation" className="p-2">
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm mb-2"
+        className="btn btn-outline theme-secondary btn-sm mb-2"
         data-testid="card-list-toggle"
         onClick={() =>
           setViewType((current) => (current === "list" ? "cards" : "list"))

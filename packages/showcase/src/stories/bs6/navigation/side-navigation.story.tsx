@@ -81,7 +81,7 @@ function SideNavigationDemo({ name, ...props }: Record<string, any>) {
       </div>
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm"
+        className="btn btn-outline theme-secondary btn-sm"
         data-testid="side-nav-toggle"
         onClick={() => sideRef.current?.stick()}
       >

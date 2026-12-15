@@ -103,6 +103,11 @@ resolved with `-`):
 `RadioField`, `RangeField`, `SelectField`, `SwitchField`, `TextareaField`,
 plus aliases `checkbox`, `radio`, `select`, `hidden`.
 
+`JsonEditorField` is a complete native JSON editor (monospace textarea with
+live parsing/validation, Format/Minify actions and `change`/`update`/`invalid`
+events). Valid values are emitted as parsed JSON. It is BS6-only; BS5 removed
+its unimplemented placeholder.
+
 `Group`, `CardGroup` and `GridGroup` are intentionally removed (ADR-001);
 `GroupField` remains.
 

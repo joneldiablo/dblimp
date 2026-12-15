@@ -112,7 +112,7 @@ export default function OffcanvasStory(props: Record<string, any> = {}) {
         <Action
           name="openDrawerAction"
           open="drawerDemo"
-          classes="btn-primary"
+          classes="btn-solid theme-primary"
           _props={{ "data-testid": "open-drawer" }}
         >
           Open drawer
@@ -120,7 +120,7 @@ export default function OffcanvasStory(props: Record<string, any> = {}) {
         <Action
           name="closeDrawerAction"
           close="drawerDemo"
-          classes="btn-outline-secondary"
+          classes="btn-outline theme-secondary"
           _props={{ "data-testid": "close-drawer-outside" }}
         >
           Close drawer
@@ -133,7 +133,7 @@ export default function OffcanvasStory(props: Record<string, any> = {}) {
             key={item}
             type="button"
             className={`btn btn-sm ${
-              position === item ? "btn-primary" : "btn-outline-secondary"
+              position === item ? "btn-solid theme-primary" : "btn-outline theme-secondary"
             }`}
             data-testid={`drawer-position-${item}`}
             onClick={() => setPosition(item)}
@@ -141,7 +141,7 @@ export default function OffcanvasStory(props: Record<string, any> = {}) {
             {item}
           </button>
         ))}
-        <span className="badge text-bg-light" data-testid="drawer-position">
+        <span className="badge bg-body-tertiary text-body" data-testid="drawer-position">
           position: {position}
         </span>
       </ControlBar>
@@ -158,7 +158,7 @@ export default function OffcanvasStory(props: Record<string, any> = {}) {
       >
         <Slot container="body">
           <p className="mb-0">{bodyText}</p>
-          <p className="mb-0 small text-muted">
+          <p className="mb-0 small text-body-secondary">
             Current position: <span data-testid="drawer-position-body">{position}</span>
           </p>
         </Slot>
@@ -166,7 +166,7 @@ export default function OffcanvasStory(props: Record<string, any> = {}) {
           <Action
             name="drawerFooterCloseAction"
             close="drawerDemo"
-            classes="btn-sm btn-outline-secondary"
+            classes="btn-sm btn-outline theme-secondary"
             _props={{ "data-testid": "close-drawer" }}
           >
             {closeLabel}

@@ -467,10 +467,84 @@ describe("fields rendering and events", () => {
     expect(result).toBe(file);
   });
 
-  it("renders JsonEditorField as an imperative wrapper", () => {
-    render(<JsonEditorField name="json" label="JSON" />);
+  it("renders JsonEditorField with parsing, validation, format and events", () => {
+    const change = vi.fn();
+    const invalid = vi.fn();
+    const offChange = listen("change", "json", change);
+    const offInvalid = listen("invalid", "json", invalid);
+    const { container } = render(
+      <JsonEditorField
+        name="json"
+        label="JSON"
+        default={'{"hello":"world"}'}
+        errorMessage="Invalid JSON"
+      />
+    );
     expect(screen.getByText("JSON")).toBeTruthy();
-    expect(screen.getByText("SIN TERMINAR XP")).toBeTruthy();
+    const textarea = container.querySelector(
+      'textarea[name="json"]'
+    ) as HTMLTextAreaElement;
+    expect(textarea).toBeTruthy();
+    expect(textarea.value).toBe('{\n  "hello": "world"\n}');
+    expect(container.querySelector(".dbl-json-editor-status")?.textContent).toBe(
+      "JSON válido"
+    );
+
+    fireEvent.change(textarea, {
+      target: { value: '{"count": 2, "items": [1, 2]}' },
+    });
+    expect(change).toHaveBeenLastCalledWith({
+      json: { count: 2, items: [1, 2] },
+    });
+    expect(invalid).not.toHaveBeenCalled();
+
+    fireEvent.change(textarea, { target: { value: '{"count": ' } });
+    expect(invalid).toHaveBeenCalled();
+    expect(container.querySelector(".is-invalid")).toBeTruthy();
+    expect(container.querySelector(".dbl-json-editor-status")?.textContent).toBe(
+      "JSON inválido"
+    );
+
+    fireEvent.change(textarea, { target: { value: '{"b":2,"a":1}' } });
+    fireEvent.click(screen.getByRole("button", { name: "Formatear" }));
+    expect(textarea.value).toBe('{\n  "b": 2,\n  "a": 1\n}');
+    fireEvent.click(screen.getByRole("button", { name: "Minificar" }));
+    expect(textarea.value).toBe('{"b":2,"a":1}');
+
+    act(() => {
+      emitEvent("update.json", { value: { updated: 7 } });
+    });
+    expect(textarea.value).toBe('{\n  "updated": 7\n}');
+    offChange();
+    offInvalid();
+  });
+
+  it("hides radio inputs in button format and aligns option labels", () => {
+    const { container } = render(
+      <RadioField
+        name="plan"
+        label="Plan"
+        format="button"
+        default="free"
+        options={[
+          { value: "free", label: "Free" },
+          { value: "pro", label: "Pro" },
+        ]}
+      />
+    );
+    const buttons = container.querySelectorAll("label.btn-check");
+    expect(buttons.length).toBe(2);
+    buttons.forEach((button) => {
+      expect(button.querySelector('input[type="radio"]')).toBeTruthy();
+    });
+    expect(container.querySelector("input.btn-check")).toBeNull();
+
+    const single = render(
+      <CheckboxField name="agree" label="Agree" />
+    ).container;
+    const option = single.querySelector(".dbl-field-option");
+    expect(option?.firstElementChild?.tagName).toBe("INPUT");
+    expect(option?.querySelector("label")?.textContent).toBe("Agree");
   });
 
   it("applies container style contract to the field root", () => {

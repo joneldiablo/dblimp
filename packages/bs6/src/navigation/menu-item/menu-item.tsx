@@ -54,8 +54,8 @@ export default class MenuItem extends JsonRenderComponent<
     container: "inline-size",
     tokens: {
       "menu-item-pad": "0.5rem",
-      "menu-item-icon": "2.5rem",
-      "menu-item-badge": "1.375rem",
+      "menu-item-icon": "1.75rem",
+      "menu-item-badge": "1.25rem",
     },
     slots: ["root", "link", "icon", "label", "badge"],
   });
@@ -66,13 +66,13 @@ export default class MenuItem extends JsonRenderComponent<
     exact: false,
     activeClassName: "active",
     icon: "circle",
-    iconSize: 40,
+    iconSize: 28,
     activeLabel: true,
     iconInline: true,
     classes: {
       ".": "",
-      link: "d-block p-2",
-      badge: "bg-danger border-light",
+      link: "",
+      badge: "",
       icon: "align-middle",
       label: "",
     },
@@ -82,11 +82,17 @@ export default class MenuItem extends JsonRenderComponent<
 
   constructor(props: MenuItemProps) {
     super(props);
+    const contractStyle = styleFromContract(
+      (this.constructor as typeof MenuItem).styleContract!,
+      props.name || "menu-item"
+    );
+    // Inline-size containment on an inline menu item zeros its intrinsic
+    // width in shrink-to-fit parents; keep tokens but not the container.
+    delete (contractStyle as Record<string, any>).container;
+    delete (contractStyle as Record<string, any>).containerType;
+    delete (contractStyle as Record<string, any>).containerName;
     this.style = {
-      ...styleFromContract(
-        (this.constructor as typeof MenuItem).styleContract!,
-        props.name || "menu-item"
-      ),
+      ...contractStyle,
       ...this.style,
     };
   }
@@ -115,12 +121,13 @@ export default class MenuItem extends JsonRenderComponent<
     switch (sn) {
       case `${name}-badge`:
       case "badge": {
-        const badgeSize = !this.props.activeLabel ? 0.6 * iconSize : 22;
+        const badgeSize = !this.props.activeLabel
+          ? Math.max(12, Math.round(iconSize * 0.6))
+          : 20;
         const classes = splitAndFlat(
           [
-            "position-absolute translate-middle-y rounded-pill badge border d-flex justify-content-center align-items-center",
+            "position-absolute rounded-pill badge border d-flex justify-content-center align-items-center",
             badgeClasses,
-            this.props.activeLabel ? "top-0 end-0" : "top-0 start-0",
           ],
           " "
         ).join(" ");
@@ -131,12 +138,14 @@ export default class MenuItem extends JsonRenderComponent<
           style: {
             pointerEvents: "none",
             zIndex: 1,
+            minHeight: badgeSize,
+            minWidth: badgeSize,
             height: badgeSize,
-            width: badgeSize,
-            marginLeft: !this.props.activeLabel ? iconSize * 0.75 : 0,
-            marginTop: !this.props.activeLabel
-              ? iconSize
-              : (iconSize + badgeSize) * 0.41,
+            padding: "0 0.3rem",
+            fontSize: "0.68rem",
+            ...(this.props.activeLabel
+              ? { top: 0, right: 0, transform: "translate(35%, -35%)" }
+              : { top: 0, left: 0, transform: "translate(-30%, -30%)" }),
           },
         };
       }
@@ -146,7 +155,7 @@ export default class MenuItem extends JsonRenderComponent<
           ? {
               icon: this.props.icon,
               inline: this.props.iconInline,
-              classes: splitAndFlat(["me-2", iconClasses], " ").join(" "),
+              classes: splitAndFlat([iconClasses], " ").join(" "),
               style: {
                 pointerEvents: "none",
                 width: iconSize,

@@ -72,7 +72,7 @@ export function StoryFrame({
       <header>
         <h2 className="h5 mb-1">{title}</h2>
         {description ? (
-          <p className="text-muted mb-0 small">{description}</p>
+          <p className="text-body-secondary mb-0 small">{description}</p>
         ) : null}
       </header>
       {children}

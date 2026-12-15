@@ -101,9 +101,6 @@ export default function FloatingContainer({
   );
 
   const { refs, floatingStyles } = useFloating({
-    elements: {
-      reference,
-    },
     strategy: "fixed",
     placement,
     onOpenChange,
@@ -116,6 +113,15 @@ export default function FloatingContainer({
       }),
     ],
   });
+
+  // Bind the reference after commit. Passing an element created during the
+  // first render via `elements.reference` freezes floating-ui's internal
+  // positionReference state (often document.body while a ref is still null).
+  useLayoutEffect(() => {
+    if (reference && typeof Element !== "undefined" && reference instanceof Element) {
+      refs.setReference(reference);
+    }
+  }, [reference, refs]);
 
   useEventHandler(
     [[`update.${name}`, selfUpdate]],

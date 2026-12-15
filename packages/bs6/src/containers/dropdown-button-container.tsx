@@ -64,7 +64,7 @@ export default class DropdownButtonContainer extends DropdownBase<
       trigger: {
         name: ["$props/name", "trigger"],
         tag: "button",
-        classes: "btn btn-secondary",
+        classes: "btn btn-solid theme-secondary",
         _props: {
           type: "button",
           "data-bs-toggle": "menu",
@@ -83,7 +83,7 @@ export default class DropdownButtonContainer extends DropdownBase<
 
   static defaultProps: Partial<DropdownButtonContainerProps> = {
     ...JsonRenderComponent.defaultProps,
-    buttonClasses: "btn btn-secondary",
+    buttonClasses: "btn btn-solid theme-secondary",
     menu: [],
     dropdownOptions: {},
     disabled: false,
@@ -106,7 +106,7 @@ export default class DropdownButtonContainer extends DropdownBase<
         return {
           ...super.mutations(sectionName, section),
           classes: joinClasses(
-            "btn btn-secondary",
+            "btn btn-solid theme-secondary",
             this.props.buttonClasses,
             this.props.disabled ? "disabled" : ""
           ),

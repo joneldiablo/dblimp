@@ -121,7 +121,7 @@ export default function GroupFieldStory(props: Record<string, any> = {}) {
       </GroupField>
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm mt-3"
+        className="btn btn-outline theme-secondary btn-sm mt-3"
         data-testid="update-group"
         onClick={() => emitUpdate("price", { value: "123" })}
       >

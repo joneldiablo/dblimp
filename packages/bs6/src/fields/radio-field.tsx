@@ -16,6 +16,7 @@ export default class RadioField<
     ...Field.defaultProps,
     inline: false,
     labelInline: true,
+    first: "control",
   };
   static events = {
     ...Field.events,
@@ -39,7 +40,7 @@ export default class RadioField<
 
   protected get controlInputClass(): string {
     const format = this.props.format;
-    if (format === "button") return "btn-check";
+    if (format === "button") return "dbl-field-option-input";
     if (format === "switch") return "dbl-field-switch-input";
     return this.type === "radio" ? "radio" : "check";
   }
@@ -112,11 +113,11 @@ export default class RadioField<
   nodeOption = (itemRaw: FieldOption | undefined, i: number): any => {
     if (!itemRaw) return false;
     const {
-      inline,
       name,
       labels: las,
       optionClasses,
       format,
+      inline,
       labelClasses,
     } = this.props;
     let { first } = this.props;
@@ -131,7 +132,7 @@ export default class RadioField<
     if (item.active === false) return false;
 
     const id = `${name}-${item.value}`;
-    const labels = (item as any).labels || las;
+    const labels = item.labels || las;
     const value = this.state.value;
     const checked = this.isOptionChecked(value, item.value);
     const baseInputProps = this.inputProps as Record<string, any>;
@@ -143,6 +144,8 @@ export default class RadioField<
       typeof item.readOnly !== "undefined"
         ? item.readOnly
         : baseInputProps.readOnly;
+    const isButton = format === "button";
+    const isSwitch = format === "switch";
 
     const inputProps = {
       ...baseInputProps,
@@ -161,10 +164,59 @@ export default class RadioField<
     const labelStyle: React.CSSProperties = {};
     if (disabled) labelStyle.opacity = 0.5;
 
+    const contentFor = (labelIn: any) =>
+      this.jsonRender.buildContent(labelIn);
+    const inputEl = React.createElement("input", inputProps);
+    const renderedInput = isSwitch
+      ? React.createElement("div", { className: "switch" }, inputEl)
+      : inputEl;
+
+    if (isButton) {
+      const buttonClasses = joinClasses(
+        "btn btn-outline theme-primary btn-check dbl-field-option dbl-field-option-button",
+        inline ? "dbl-field-option-inline" : "",
+        optionClasses,
+        item.classes,
+        labelClasses,
+        item.labelClasses
+      );
+      const buttonStyle: React.CSSProperties = {
+        ...labelStyle,
+        ...(readOnly ? { pointerEvents: "none" } : {}),
+      };
+      const textContent = Array.isArray(labels)
+        ? [
+            React.createElement(
+              "span",
+              { key: "label-start", className: "dbl-field-option-text" },
+              contentFor(labels[0])
+            ),
+            React.createElement(
+              "span",
+              { key: "label-end", className: "dbl-field-option-text" },
+              contentFor(labels[1])
+            ),
+          ]
+        : React.createElement(
+            "span",
+            { className: "dbl-field-option-text" },
+            contentFor(item.label)
+          );
+      return React.createElement(
+        "label",
+        {
+          key: `${i}-${item.value}`,
+          className: buttonClasses,
+          htmlFor: id,
+          style: buttonStyle,
+        },
+        inputEl,
+        textContent
+      );
+    }
+
     const labelClass = joinClasses(
-      format === "button"
-        ? "btn"
-        : "dbl-field-option-label form-check-label",
+      "dbl-field-option-label form-check-label",
       labelClasses,
       item.labelClasses
     );
@@ -177,22 +229,14 @@ export default class RadioField<
           htmlFor: id,
           style: labelStyle,
         },
-        this.jsonRender.buildContent(labelIn)
+        contentFor(labelIn)
       );
-
-    const inputEl = React.createElement("input", inputProps);
-    const isSwitch = format === "switch";
-    const renderedInput = isSwitch
-      ? React.createElement("div", { className: "switch" }, inputEl)
-      : inputEl;
 
     const wrapperStyle: React.CSSProperties = readOnly
       ? { pointerEvents: "none" }
       : {};
     const wrapperClasses = joinClasses(
-      format === "button"
-        ? "dbl-field-option dbl-field-option-button"
-        : "form-field dbl-field-option",
+      "dbl-field-option",
       inline ? "dbl-field-option-inline" : "",
       isSwitch ? "dbl-field-option-switch" : "",
       optionClasses,
@@ -213,7 +257,7 @@ export default class RadioField<
       );
     }
 
-    if (format === "button") first = "control";
+    const order = first ?? "control";
     return React.createElement(
       "div",
       {
@@ -221,9 +265,9 @@ export default class RadioField<
         className: wrapperClasses,
         style: wrapperStyle,
       },
-      first === "label" && renderLabel(item.label, "label"),
+      order === "label" && renderLabel(item.label, "label"),
       renderedInput,
-      first !== "label" && renderLabel(item.label, "label")
+      order !== "label" && renderLabel(item.label, "label")
     );
   };
 

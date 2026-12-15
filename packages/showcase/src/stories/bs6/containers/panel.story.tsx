@@ -38,70 +38,6 @@ const DEFAULT_MENU = [
   },
 ];
 
-const PANEL_CSS = `
-.PanelContainer {
-  width: var(--dbl-panel-width, 220px);
-  min-height: 320px;
-  height: 320px;
-  overflow-y: auto;
-  background: var(--dbl-panel-bg, #0d6efd);
-  color: var(--dbl-panel-color, #fff);
-  border-radius: 0.5rem;
-  padding: 0.5rem;
-  transition: width 0.15s ease;
-}
-.PanelContainer.close {
-  width: 64px;
-}
-.PanelContainer .panel-logo-link {
-  display: flex;
-  justify-content: center;
-  padding: 0.25rem 0;
-  color: inherit;
-  text-decoration: none;
-}
-.PanelContainer .logo {
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
-}
-.PanelContainer .panel-menu-item {
-  color: inherit;
-  text-decoration: none;
-  border-radius: 0.375rem;
-}
-.PanelContainer .panel-menu-item:hover,
-.PanelContainer .panel-menu-item.active {
-  background: rgba(255, 255, 255, 0.18);
-}
-.PanelContainer .panel-menu-label {
-  margin-left: 0.5rem;
-}
-.PanelContainer .im-toggle-fixed {
-  width: 100%;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
-  padding: 0.5rem 0.25rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-}
-.PanelContainer .panel-menu-badge {
-  margin-left: auto;
-}
-.panel-slide2open {
-  width: 48px;
-  height: 320px;
-  background: linear-gradient(180deg, #e7f1ff, #ffffff);
-  border: 1px dashed #0d6efd;
-  border-radius: 0.5rem;
-  cursor: pointer;
-}
-`;
-
 const normalizeMenu = (value: unknown): Record<string, any>[] => {
   if (!Array.isArray(value)) return DEFAULT_MENU.map((item) => ({ ...item }));
   return value.map((item, index) => {
@@ -242,7 +178,6 @@ export default function PanelStory(props: Record<string, any> = {}) {
 
   return (
     <div ref={rootRef}>
-      <style>{PANEL_CSS}</style>
       <StoryFrame
         testId="story-panel"
         title="PanelContainer"
@@ -252,7 +187,7 @@ export default function PanelStory(props: Record<string, any> = {}) {
           <Action
             name="closePanelAction"
             close="panelDemo"
-            classes="btn-sm btn-outline-danger"
+            classes="btn-sm btn-outline theme-danger"
             _props={{ "data-testid": "close-panel" }}
           >
             Close panel
@@ -260,14 +195,14 @@ export default function PanelStory(props: Record<string, any> = {}) {
           <Action
             name="openPanelAction"
             open="panelDemo"
-            classes="btn-sm btn-outline-primary"
+            classes="btn-sm btn-outline theme-primary"
             _props={{ "data-testid": "open-panel" }}
           >
             Open panel
           </Action>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline theme-secondary"
             data-testid="toggle-panel-fixed"
             onClick={toggleFixed}
           >
