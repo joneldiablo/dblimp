@@ -251,6 +251,7 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
   `data-testid` hooks. Playwright e2e (`e2e/`) covers every story load plus
   interactive workbench flows (modal, drawer, dropdown, tabs, fields,
   navigation, AioTable pagination/filters/selection/states, responsive width).
+- Live documentation: **https://dblimp.diablitodevops.com/** (static `packages/showcase/dist` build served from Extensa via `seo-ctrl` on port 3001 and the `dbldevops` Cloudflare tunnel; DNS is covered by the existing `*.diablitodevops.com` wildcard CNAME to the tunnel).
 - See [`packages/showcase/README.md`](packages/showcase/README.md).
 
 ## Bootstrap 6 package (`@dblimp/bs6`)
