@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `FloatingContainer` binds its reference element after commit so popovers
   position correctly when the reference ref is initially null.
+- `FloatingContainer` `open: "toggle"` now uses the latest open state, so a
+  second toggle closes the panel instead of only opening it.
 
 ## [0.0.2] - 2026-09-03
 

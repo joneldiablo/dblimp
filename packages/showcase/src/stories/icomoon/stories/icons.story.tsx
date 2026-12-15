@@ -1,18 +1,13 @@
 import { useEffect, useState } from "react";
 
-import { Icons } from "@dblimp/icomoon";
+import { Icons, getList } from "@dblimp/icomoon";
 
 import type { StoryAttribute } from "../../../types";
 import "../register";
 
-const DEFAULT_ICONS = [
-  "support",
-  "check-circle",
-  "x-circle",
-  "search",
-  "bell",
-  "circle-info",
-];
+// Catálogo completo del set default (incluye todos los iconos importados de
+// dbl-components; `addIcons` deduplica por nombre).
+const DEFAULT_ICONS = getList();
 
 export const attributes: StoryAttribute[] = [
   {
@@ -99,7 +94,8 @@ export default function IconsStory(props: Record<string, any> = {}) {
     <div data-testid="story-icomoon" className="p-3">
       <h5>Icons</h5>
       <p className="text-body-secondary small">
-        Iconos del set por defecto, con control de tamaño e inline.
+        Catálogo completo del set por defecto ({iconNames.length} iconos), con
+        control de tamaño e inline.
       </p>
 
       <div className="d-flex flex-wrap gap-2 mb-3">

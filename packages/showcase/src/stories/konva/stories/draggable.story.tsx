@@ -105,6 +105,12 @@ export default function DraggableStory(props: Record<string, any> = {}) {
   } = props;
   const size = Math.max(48, Number(shapeSize) || 84);
   const snapStep = Math.max(0, Number(snap) || 0);
+  const initialPositions = {
+    rect: { x: 48, y: 54 },
+    circle: { x: 240, y: 120 },
+    star: { x: 430, y: 120 },
+  };
+  const [positions, setPositions] = useState(initialPositions);
   const [lastEvent, setLastEvent] = useState("Drag a shape to see its position.");
 
   const makeBound = (radius: number) => (pos: { x: number; y: number }) => {
@@ -132,12 +138,14 @@ export default function DraggableStory(props: Record<string, any> = {}) {
     eventHandler.dispatch("konvaDrag", { [label]: { x, y } });
   };
 
-  const rectX = 48;
-  const rectY = 54;
-  const circleX = 240;
-  const circleY = 120;
-  const starX = 430;
-  const starY = 120;
+  const commitPosition = (label: keyof typeof initialPositions, event: any) => {
+    const position = event.target.position();
+    setPositions((prev) => ({
+      ...prev,
+      [label]: { x: position.x, y: position.y },
+    }));
+    report(label, event);
+  };
 
   return (
     <KonvaStoryFrame
@@ -177,8 +185,8 @@ export default function DraggableStory(props: Record<string, any> = {}) {
             />
           ))}
           <RectKonva
-            x={rectX}
-            y={rectY}
+            x={positions.rect.x}
+            y={positions.rect.y}
             width={size}
             height={size * 0.72}
             fill={rectFill}
@@ -188,11 +196,11 @@ export default function DraggableStory(props: Record<string, any> = {}) {
             draggable
             dragBoundFunc={makeBound(0)}
             onDragStart={(event: any) => report("rect", event)}
-            onDragEnd={(event: any) => report("rect", event)}
+            onDragEnd={(event: any) => commitPosition("rect", event)}
           />
           <CircleKonva
-            x={circleX}
-            y={circleY}
+            x={positions.circle.x}
+            y={positions.circle.y}
             radius={size / 2}
             fill={circleFill}
             stroke="#212529"
@@ -200,11 +208,11 @@ export default function DraggableStory(props: Record<string, any> = {}) {
             draggable
             dragBoundFunc={makeBound(size / 2)}
             onDragStart={(event: any) => report("circle", event)}
-            onDragEnd={(event: any) => report("circle", event)}
+            onDragEnd={(event: any) => commitPosition("circle", event)}
           />
           <StarKonva
-            x={starX}
-            y={starY}
+            x={positions.star.x}
+            y={positions.star.y}
             numPoints={5}
             innerRadius={size * 0.22}
             outerRadius={size / 2}
@@ -214,7 +222,7 @@ export default function DraggableStory(props: Record<string, any> = {}) {
             draggable
             dragBoundFunc={makeBound(size / 2)}
             onDragStart={(event: any) => report("star", event)}
-            onDragEnd={(event: any) => report("star", event)}
+            onDragEnd={(event: any) => commitPosition("star", event)}
           />
         </LayerKonva>
       </StageKonva>

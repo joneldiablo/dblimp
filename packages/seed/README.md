@@ -21,6 +21,8 @@ yarn build     # production build (root ordered build also builds this app)
 
 - Explicit component registration via `appCtrl.init({ components })` using
   `coreComponents`, `bs5Components`, `cmsComponents` and `icomoonComponents`.
+- Default icons come from the single bundled `@dblimp/icomoon` catalog
+  (`getList()`), so the starter no longer fetches a duplicate `selection.json`.
 - Schema/route/controller architecture (`packages/seed/src/app-ctrl.ts`).
 - JSON templates, bindings, `mutations()` and `eventHandler` events.
 - Bootstrap 5 legacy styling. For the fresh Bootstrap 6 path use

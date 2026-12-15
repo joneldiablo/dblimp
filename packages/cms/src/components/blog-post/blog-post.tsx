@@ -51,7 +51,7 @@ export default class BlogPost extends JsonRenderComponent<BlogPostProps> {
   }
 
   get childrenIn() {
-    return null;
+    return [this.props.name, "children"].join("-");
   }
 
   componentDidMount() {
@@ -153,9 +153,6 @@ export default class BlogPost extends JsonRenderComponent<BlogPostProps> {
           },
           content: this.state.slides || [],
         };
-      }
-      case "children": {
-        return { content: this.props.children };
       }
       default:
         break;

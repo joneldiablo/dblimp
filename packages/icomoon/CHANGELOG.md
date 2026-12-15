@@ -10,7 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Explicit `icomoonComponents` map.
-- Bundled default icon set usable without `addIcons`.
+- Bundled default icon set usable without `addIcons`; verified identical to
+  the 95-icon `dbl-components`/`@farm-js/react-goat` default catalog.
+- `getList()` export and name-deduplicated `addIcons()` merging.
 
 ### Changed
 

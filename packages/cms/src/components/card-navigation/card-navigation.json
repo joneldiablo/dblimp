@@ -8,7 +8,7 @@
       "tag": "div",
       "component": "GridContainer",
       "classes": [
-        "justify-content-center",
+        "row justify-content-center",
         "$props/containerClasses"
       ],
       "colClasses": "$props/colClasses",

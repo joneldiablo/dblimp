@@ -50,7 +50,7 @@ skill is the fast entry point for agents; detailed contracts live in
 ```bash
 export NODE_ENV=development   # required on servers where NODE_ENV=production is global
 yarn install
-yarn test                     # Vitest + jsdom (31 files / 212 tests)
+yarn test                     # Vitest + jsdom (32 files / 214 tests)
 yarn build                    # ordered build: core -> packages -> seeds -> showcase
 yarn e2e                      # Playwright; builds + previews showcase on :4399
 yarn start                    # dbl-seed (Bootstrap 5 starter)

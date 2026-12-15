@@ -22,3 +22,5 @@ appCtrl.init({ components: { ...youtubeComponents } });
 - `YoutubeVideo` (map key in `youtubeComponents`); the class is exported as
   `YoutubeVideoComponent` and as default.
 - Uses schema component name `YoutubeVideo`.
+- `ratio` sizes both the proportional container and the rendered iframe (the
+  player wrapper is forced to 100% width/height).

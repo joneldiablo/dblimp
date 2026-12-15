@@ -113,6 +113,15 @@ function ArticlesListDemo(props: Record<string, any>) {
   const filterFieldsKey = JSON.stringify(filterFields);
   const [articles, setArticles] = useState<any[]>(() => [...articlesSource]);
   const [refreshKey, setRefreshKey] = useState(0);
+  const slug = decodeURIComponent(
+    location.pathname.split("/").filter(Boolean).pop() ?? ""
+  );
+  const selectedIndex = articlesSource.findIndex((article: any, index: number) => {
+    const key = String(article?.name ?? article?.id ?? index);
+    return key === slug || String(index) === slug;
+  });
+  const selectedArticle =
+    selectedIndex >= 0 ? articlesSource[selectedIndex] : null;
 
   // ArticlesList builds its cards on componentDidUpdate, so trigger one
   // fixture update after mount / attribute changes.
@@ -149,7 +158,16 @@ function ArticlesListDemo(props: Record<string, any>) {
           submitColor={submitColor}
           linkColor={linkColor}
           activeColor={activeColor}
-        />
+        >
+          {selectedArticle ? (
+            <div className="p-2" data-testid="article-view-content">
+              <h4 className="mb-2">{selectedArticle.label}</h4>
+              <p className="mb-0 text-body-secondary">
+                {selectedArticle.description}
+              </p>
+            </div>
+          ) : null}
+        </ArticlesList>
       </div>
     </div>
   );

@@ -733,4 +733,153 @@ test.describe("DBLimp showcase workbench", () => {
     await aioFilter.locator('input[name="filters.name"]').fill("Monitor");
     await expect(frame.getByTestId("aio-last-request")).toContainText("Monitor");
   });
+
+  test("cms components navigate, render children once, style calendar hours and gap cards", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    const onPageError = (error: Error) => pageErrors.push(error.message);
+    page.on("pageerror", onPageError);
+
+    let frame = await openStory(page, "cms/components/articles-list");
+    await frame.locator(".stretched-link").first().click();
+    await expect(frame.getByTestId("article-view-content")).toContainText(
+      "Primer artículo"
+    );
+    await frame.getByText("Regresar").click();
+    await expect(frame.getByTestId("article-view-content")).toHaveCount(0);
+
+    frame = await openStory(page, "cms/components/blog-post");
+    await expect(
+      frame.getByText("Contenido inyectado como children dentro del artículo.")
+    ).toHaveCount(1);
+
+    frame = await openStory(page, "cms/components/calendar-field");
+    await frame.locator(".react-calendar__tile:not(:disabled)").nth(2).click();
+    const hours = frame.locator(".calendarField-hours");
+    await expect(hours).toBeVisible();
+    const hoursStyle = await hours.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return {
+        backgroundColor: style.backgroundColor,
+        borderStyle: style.borderTopStyle,
+        width: rect.width,
+      };
+    });
+    expect(hoursStyle.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    expect(hoursStyle.borderStyle).not.toBe("none");
+    expect(hoursStyle.width).toBeGreaterThanOrEqual(220);
+
+    frame = await openStory(page, "cms/components/card-navigation");
+    const cards = await frame
+      .locator(".card-navigation-item")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const rect = node.getBoundingClientRect();
+          return {
+            x: rect.x,
+            y: rect.y,
+            width: rect.width,
+            height: rect.height,
+            className: node.className,
+          };
+        })
+      );
+    expect(cards.length).toBe(3);
+    expect(cards[1].x).toBeGreaterThan(cards[0].x + cards[0].width + 4);
+    expect(
+      await frame.locator(".GridContainer").first().evaluate((el) =>
+        el.className.includes("$props/")
+      )
+    ).toBe(false);
+
+    frame = await openStory(page, "cms/components/cms-template");
+    const templateRoot = frame.locator(".CmsTemplate");
+    await expect(templateRoot.locator(".alert.alert-secondary")).toContainText(
+      "CmsTemplate con view personalizada"
+    );
+    await expect(templateRoot).toContainText("Slot de children.");
+    await expect(templateRoot).not.toContainText("divalert");
+
+    page.off("pageerror", onPageError);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("floating toggle closes, youtube ratio sizes the iframe and konva drag persists", async ({
+    page,
+  }) => {
+    let frame = await openStory(page, "floating/components/floating-container");
+    const floatingContent = frame.getByTestId("floating-content");
+    await expect(floatingContent).toHaveCount(0);
+    await frame.getByTestId("floating-toggle").click();
+    await expect(floatingContent).toBeVisible();
+    await frame.getByTestId("floating-toggle").click();
+    await expect(floatingContent).toHaveCount(0);
+    await frame.getByTestId("floating-toggle").click();
+    await expect(floatingContent).toBeVisible();
+
+    frame = await openStory(page, "youtube/components/youtube-video");
+    const readDimensions = () =>
+      frame.locator(".ProportionalContainer").evaluate((el) => {
+        const container = el.getBoundingClientRect();
+        const iframeNode = el.querySelector("iframe");
+        if (!iframeNode) return null;
+        const iframe = iframeNode.getBoundingClientRect();
+        return {
+          containerWidth: container.width,
+          containerHeight: container.height,
+          iframeWidth: iframe.width,
+          iframeHeight: iframe.height,
+        };
+      });
+    await expect(frame.locator(".ProportionalContainer iframe")).toBeVisible();
+    const initial = (await readDimensions())!;
+    expect(initial).toBeTruthy();
+    expect(Math.abs(initial.iframeHeight - initial.containerHeight)).toBeLessThan(2);
+    expect(Math.abs(initial.iframeWidth - initial.containerWidth)).toBeLessThan(2);
+    await page.getByTestId("attributes-button").click();
+    await page.getByTestId("attribute-ratio").fill("0.25");
+    await expect
+      .poll(async () => (await readDimensions())?.containerHeight ?? 999)
+      .toBeLessThan(180);
+    await expect(frame.locator(".ProportionalContainer iframe")).toBeVisible();
+    const resized = (await readDimensions())!;
+    expect(resized).toBeTruthy();
+    expect(Math.abs(resized.iframeHeight - resized.containerHeight)).toBeLessThan(2);
+    expect(Math.abs(resized.iframeWidth - resized.containerWidth)).toBeLessThan(2);
+    await page.getByTestId("attributes-close").click();
+
+    frame = await openStory(page, "konva/examples/draggable");
+    const canvas = frame.locator("canvas").first();
+    await expect(canvas).toBeVisible();
+    const box = await canvas.boundingBox();
+    expect(box).toBeTruthy();
+    const pixelAt = (x: number, y: number) =>
+      canvas.evaluate(
+        (node, point) => {
+          const canvasNode = node as HTMLCanvasElement;
+          const context = canvasNode.getContext("2d")!;
+          return Array.from(
+            context.getImageData(point.x, point.y, 1, 1).data
+          );
+        },
+        { x, y }
+      );
+    const startPixel = await pixelAt(68, 74);
+    expect(startPixel[2]).toBeGreaterThan(200);
+    await page.mouse.move(box!.x + 68, box!.y + 74);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + 180, box!.y + 130, { steps: 8 });
+    await page.mouse.up();
+    await expect(frame.getByTestId("konva-drag-status")).toContainText("rect:");
+    const dragStatus = await frame.getByTestId("konva-drag-status").innerText();
+    expect(dragStatus).not.toContain("x=48, y=54");
+    await page.waitForTimeout(150);
+    const oldPixel = await pixelAt(68, 74);
+    const newPixel = await pixelAt(180, 130);
+    expect(oldPixel[0]).toBeGreaterThan(200);
+    expect(newPixel[0]).toBeLessThan(80);
+    expect(newPixel[2]).toBeGreaterThan(200);
+  });
 });

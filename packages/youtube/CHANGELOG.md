@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** requires `@dblimp/core@^2.0.0`; register via the component map.
 - Rewrote README for agent-oriented usage.
 
+### Fixed
+
+- The YouTube wrapper/iframe now fills the proportional container at 100%, so
+  changing `ratio` resizes the video iframe together with its aspect box.
+
 ## [0.0.2] - 2026-09-03
 
 ### Changed

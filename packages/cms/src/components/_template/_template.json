@@ -1,7 +1,15 @@
 {
   "view": {
+    "templateArray": {
+      "name": ["$props/name", "templateArray"],
+      "tag": "div",
+      "wrapper": false,
+      "content": []
+    },
     "children": {
-      "tag": "div"
+      "name": ["$props/name", "children"],
+      "tag": "div",
+      "wrapper": false
     }
   },
   "definitions": {

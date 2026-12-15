@@ -4,7 +4,7 @@ import "moment/locale/es-mx";
 //dbl
 import { eventHandler, appCtrl, coreComponents } from "@dblimp/core";
 import { bs5Components } from "@dblimp/bs5";
-import { addIcons, icomoonComponents } from "@dblimp/icomoon";
+import { getList, icomoonComponents } from "@dblimp/icomoon";
 
 //schemas - definitions
 import globalDefinitions from "./schemas/definitions/global-definitions.json";
@@ -43,9 +43,6 @@ const images = {
 
 const imageEntries = () =>
   Object.entries(images).map(([id, src]) => ({ id, src }));
-
-const iconEntries = (icons: { icons: any[] }) =>
-  icons.icons.map((icon) => icon.properties.name);
 
 const svgEntries = (svgs: Record<string, any>) =>
   Object.entries(svgs).map(([name, svg]) => ({ name, svg }));
@@ -120,28 +117,17 @@ const buildInitOptions = (definitions: any[]) => ({
 
 // Resolves once appCtrl.init has run (assests + schemas ready).
 export const appReady: Promise<void> = Promise.all([
-  Promise.all([
-    fetch(resolveSrc("/assets/placeholder-logo.svg") as string)
-      .then((res) => res.text())
-      .then((s) => ({ placeholderLogo: s }))
-      .catch(() => undefined),
-    fetch(resolveSrc("/assets/placeholder-hero.svg") as string)
-      .then((res) => res.text())
-      .then((s) => ({ placeholderHero: s }))
-      .catch(() => undefined),
-  ]).then((svgParts) => Object.assign({}, ...svgParts)),
-  fetch("/icons/selection.json")
-    .then((res) => res.json())
-    .then((icons) => {
-      try {
-        addIcons(icons);
-      } catch (e) {
-        console.error(e);
-      }
-      return icons;
-    }),
+  fetch(resolveSrc("/assets/placeholder-logo.svg") as string)
+    .then((res) => res.text())
+    .then((s) => ({ placeholderLogo: s }))
+    .catch(() => undefined),
+  fetch(resolveSrc("/assets/placeholder-hero.svg") as string)
+    .then((res) => res.text())
+    .then((s) => ({ placeholderHero: s }))
+    .catch(() => undefined),
 ])
-  .then(([svgs, icons]: [Record<string, string>, { icons: any[] }]) => {
+  .then((svgParts) => Object.assign({}, ...svgParts))
+  .then((svgs: Record<string, string>) => {
     const originalFetch = appCtrl.fetch.bind(appCtrl);
     type FetchOptions = Parameters<typeof appCtrl.fetch>[1];
     appCtrl.fetch = ((url: string, options: FetchOptions = {}) =>
@@ -153,7 +139,7 @@ export const appReady: Promise<void> = Promise.all([
         navigationDefinitions,
         rootTemplate,
         { images, imagesArr: imageEntries() },
-        { iconsArr: iconEntries(icons), svgsArr: svgEntries(svgs) },
+        { iconsArr: getList(), svgsArr: svgEntries(svgs) },
       ])
     );
 

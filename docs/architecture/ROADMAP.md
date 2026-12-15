@@ -21,7 +21,7 @@
 - **E10 showcase + e2e — done:** `packages/showcase` workbench with 158 stories
   organized by package folders, isolated BS5/BS6 preview iframes, width/container
   query controls, live event bus log and editable attributes modal; Playwright
-  suite (`yarn e2e`, 24 tests) covers all stories render plus interactive flows,
+  suite (`yarn e2e`, 26 tests) covers all stories render plus interactive flows,
   including standalone `ScrollBar` and external `ScrollContainer` scrollbars.
 All roadmap epics E0–E9 are complete for this monorepo branch (tests and build
 passing, committed). Post-roadmap follow-ups outside this repository are tracked

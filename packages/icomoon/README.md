@@ -23,4 +23,5 @@ appCtrl.init({ components: { ...icomoonComponents } });
 ## Exports
 
 - `Icons` (schema component name `Icons`, map key in `icomoonComponents`).
-- `addIcons(newSet)`, `searchIcon(icon)`, `setIconSet(set)`.
+- `addIcons(newSet)` (merges new icons, skipping duplicate names),
+  `getList()`, `searchIcon(icon)`, `setIconSet(set)`.

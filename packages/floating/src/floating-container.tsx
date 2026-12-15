@@ -40,6 +40,8 @@ export default function FloatingContainer({
   style,
 }: FloatingContainerProps) {
   const [open, setOpen] = useState<boolean>(false);
+  const openRef = useRef<boolean>(false);
+  openRef.current = open;
   const floatingRef = useRef<HTMLDivElement | null>(null);
   const changeOpen = useRef<NodeJS.Timeout | null>(null);
 
@@ -60,15 +62,17 @@ export default function FloatingContainer({
   const selfUpdate = useCallback(
     (update: { open?: boolean | "toggle" }, echo?: boolean) => {
       if (update.open !== undefined) {
-        const newOpen = update.open === "toggle" ? !open : update.open;
         if (changeOpen.current) clearTimeout(changeOpen.current);
         changeOpen.current = setTimeout(() => {
+          const newOpen: boolean =
+            update.open === "toggle" ? !openRef.current : !!update.open;
+          openRef.current = newOpen;
           setOpen(newOpen);
           if (echo) eventHandler.dispatch(name, { [name]: { open: newOpen } });
         }, 100);
       }
     },
-    [name, open]
+    [name]
   );
 
   const handleClickOutside = useCallback(
@@ -79,6 +83,7 @@ export default function FloatingContainer({
       ) {
         if (changeOpen.current) clearTimeout(changeOpen.current);
         changeOpen.current = setTimeout(() => {
+          openRef.current = false;
           setOpen(false);
           eventHandler.dispatch(name, { [name]: { open: false } });
         }, 100);
@@ -92,6 +97,7 @@ export default function FloatingContainer({
       if (event.key === "Escape") {
         if (changeOpen.current) clearTimeout(changeOpen.current);
         changeOpen.current = setTimeout(() => {
+          openRef.current = false;
           setOpen(false);
           eventHandler.dispatch(name, { [name]: { open: false } });
         }, 100);

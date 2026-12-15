@@ -17,6 +17,14 @@ const {
 
 type ShapeKey = "rect" | "circle" | "star";
 
+interface ShapeTransform {
+  x: number;
+  y: number;
+  scaleX: number;
+  scaleY: number;
+  rotation: number;
+}
+
 export const attributes: StoryAttribute[] = [
   {
     name: "width",
@@ -98,6 +106,11 @@ export default function TransformerStory(props: Record<string, any> = {}) {
       ? selectedProp
       : "rect";
   const [selected, setSelected] = useState<ShapeKey>(initialSelected);
+  const [transforms, setTransforms] = useState<Record<ShapeKey, ShapeTransform>>({
+    rect: { x: 70, y: 80, scaleX: 1, scaleY: 1, rotation: 0 },
+    circle: { x: 320, y: 120, scaleX: 1, scaleY: 1, rotation: 0 },
+    star: { x: 440, y: 250, scaleX: 1, scaleY: 1, rotation: 0 },
+  });
   const [status, setStatus] = useState("Selected: rect. Use the Transformer handles to resize or rotate.");
   const stageRef = useRef<any>(null);
   const layerRef = useRef<any>(null);
@@ -130,10 +143,18 @@ export default function TransformerStory(props: Record<string, any> = {}) {
 
   const reportTransform = (label: ShapeKey, event: any) => {
     const node = event.target;
+    const next: ShapeTransform = {
+      x: node.x(),
+      y: node.y(),
+      scaleX: node.scaleX(),
+      scaleY: node.scaleY(),
+      rotation: node.rotation(),
+    };
+    setTransforms((prev) => ({ ...prev, [label]: next }));
     setStatus(
-      `${label}: x=${Math.round(node.x())}, y=${Math.round(node.y())}, scale=${node
-        .scaleX()
-        .toFixed(2)}, rotation=${Math.round(node.rotation())}°`
+      `${label}: x=${Math.round(next.x)}, y=${Math.round(next.y)}, scale=${next.scaleX.toFixed(
+        2
+      )}, rotation=${Math.round(next.rotation)}°`
     );
   };
 
@@ -173,8 +194,11 @@ export default function TransformerStory(props: Record<string, any> = {}) {
           <RectKonva
             ref={rectRef}
             name="rect"
-            x={70}
-            y={80}
+            x={transforms.rect.x}
+            y={transforms.rect.y}
+            scaleX={transforms.rect.scaleX}
+            scaleY={transforms.rect.scaleY}
+            rotation={transforms.rect.rotation}
             width={140}
             height={92}
             fill={shapeColor}
@@ -190,8 +214,11 @@ export default function TransformerStory(props: Record<string, any> = {}) {
           <CircleKonva
             ref={circleRef}
             name="circle"
-            x={320}
-            y={120}
+            x={transforms.circle.x}
+            y={transforms.circle.y}
+            scaleX={transforms.circle.scaleX}
+            scaleY={transforms.circle.scaleY}
+            rotation={transforms.circle.rotation}
             radius={58}
             fill="#20c997"
             stroke={strokeColor}
@@ -205,8 +232,11 @@ export default function TransformerStory(props: Record<string, any> = {}) {
           <StarKonva
             ref={starRef}
             name="star"
-            x={440}
-            y={250}
+            x={transforms.star.x}
+            y={transforms.star.y}
+            scaleX={transforms.star.scaleX}
+            scaleY={transforms.star.scaleY}
+            rotation={transforms.star.rotation}
             numPoints={5}
             innerRadius={26}
             outerRadius={58}

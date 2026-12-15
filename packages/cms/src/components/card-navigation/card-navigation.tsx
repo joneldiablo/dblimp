@@ -23,6 +23,8 @@ export interface CardNavigationProps extends JsonRenderComponentProps {
   cardClasses: string | string[];
   iconClasses: string | string[];
   labelClasses: string | string[];
+  containerClasses?: string | string[];
+  colClasses?: string | string[];
 }
 
 export interface CardNavigationState extends JsonRenderComponentState {
@@ -42,6 +44,8 @@ export default class CardNavigation extends JsonRenderComponent<
     cardClasses: "",
     iconClasses: "",
     labelClasses: "",
+    containerClasses: "g-2",
+    colClasses: "col-12 col-sm-6 col-md-4 col-lg-4 col-xl-3",
     childrenIn: undefined,
   };
 

@@ -1,0 +1,12 @@
+.YoutubeVideoComponent .ytb-video-player,
+.YoutubeVideoComponent .ytb-video-iframe,
+.YoutubeVideoComponent iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.YoutubeVideoComponent .ytb-video-iframe,
+.YoutubeVideoComponent iframe {
+  border: 0;
+}

@@ -60,14 +60,33 @@ export const setIconSet = (isIn: typeof is) => {
   is = isIn;
 };
 
+/**
+ * Merges another IcoMoon selection set into the active set, skipping icons
+ * whose canonical name is already registered (safe to run repeatedly).
+ */
 export const addIcons = (newSet: { icons: any[] }) => {
-  is.icons.push(...newSet.icons);
+  if (!newSet?.icons?.length) return;
+  const existing = new Set(
+    (is.icons || [])
+      .map((icon: any) => icon?.properties?.name)
+      .filter(Boolean)
+  );
+  const incoming = newSet.icons.filter((icon: any) => {
+    const name = icon?.properties?.name;
+    if (!name || existing.has(name)) return false;
+    existing.add(name);
+    return true;
+  });
+  is.icons.push(...incoming);
 };
+
+/** Returns the names of all icons available in the active set. */
+export const getList = (): string[] => iconList(is);
 
 export const searchIcon = (icon?: string | null): string | undefined => {
   if (!icon) return undefined;
   let list = iconList(is);
-  return list.find(iconName =>
-    iconName.split(/[, ]+/).some(i => i === icon)
+  return list.find((iconName) =>
+    iconName.split(/[, ]+/).some((i) => i === icon)
   );
 };
