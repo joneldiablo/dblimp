@@ -54,6 +54,7 @@ contract.**
 | [`@dblimp/youtube`](packages/youtube/README.md) | stable | YouTube player component. Export map `youtubeComponents`. |
 | `dbl-seed` | starter | Vite + React 19 demo app showing appCtrl, schemas, registry maps and preview screens (Bootstrap 5 legacy). |
 | `dbl-seed-bs6` | starter | Vite + React 19 + Bootstrap 6 demo app exercising `bs6Components` with schemas: Navbar, Grid/Card containers, Field/Select/Checkbox, Action, AioTable and a project schema component (`DemoBadge`). |
+| [`dbl-showcase`](packages/showcase/README.md) | workbench | Storybook-like showcase with package → folder → story tree, isolated preview iframe per story (BS5/BS6 CSS split), width/container-query toolbar, live `eventHandler` log and Playwright e2e hooks. 149 stories across all packages + core. |
 
 ## Registration contract (explicit, no side effects)
 
@@ -216,11 +217,15 @@ SCSS mixins live in `@dblimp/core/styles/responsive`
 
 ```bash
 NODE_ENV=development yarn install
-yarn build          # ordered build: core -> plugins -> bs5 -> bs6 -> cms -> apps
-yarn test           # Vitest + jsdom
+yarn build          # ordered build: core -> plugins -> bs5 -> bs6 -> cms -> apps -> showcase
+yarn test           # Vitest + jsdom (unit/integration)
 yarn test:watch
 yarn clean
 yarn start          # dbl-seed Vite dev server
+yarn start:bs6      # dbl-seed-bs6 Vite dev server (port 3002)
+yarn start:showcase # dbl-showcase workbench (port 4399)
+yarn e2e            # Playwright e2e against built showcase (builds + previews on 4399)
+yarn e2e:headed
 ```
 
 Package-level scripts:
@@ -230,6 +235,23 @@ yarn workspace @dblimp/core run build
 yarn workspace @dblimp/bs6 run build
 yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 ```
+
+## Showcase and E2E workbench
+
+`packages/showcase` (`dbl-showcase`) is a Storybook-like workbench organized by
+**package → folder → story**:
+
+- Every package has its own folder tree and stories (Core, BS6 Actions/Containers/Fields/Navigation/Tables, BS5, CMS, IcoMoon, Floating, Splide, Swiper, DnD, Chart.js, Konva, React PDF, Tabulator, YouTube).
+- Each story renders in an **isolated iframe** that loads Bootstrap 5 or
+  Bootstrap 6 CSS depending on the package, so both ecosystems can be tested
+  side by side without style collisions.
+- Toolbar width presets (`360/480/768/1024/full`) exercise container queries;
+  the event bus panel mirrors `eventHandler` dispatches from the preview.
+- Stories are hash-addressable (`/#bs6/fields/select`) and expose stable
+  `data-testid` hooks. Playwright e2e (`e2e/`) covers every story load plus
+  interactive workbench flows (modal, drawer, dropdown, tabs, fields,
+  navigation, AioTable pagination/filters/selection/states, responsive width).
+- See [`packages/showcase/README.md`](packages/showcase/README.md).
 
 ## Bootstrap 6 package (`@dblimp/bs6`)
 

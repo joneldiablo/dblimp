@@ -1,6 +1,5 @@
 import React from "react";
 import bytes from "bytes";
-import LZMA from "lzma";
 import {
   defineStyleContract,
   extractNodeString,
@@ -193,7 +192,18 @@ export default class FileField<
         emitZip("start");
         const array = new Uint8Array(reader.result as ArrayBuffer);
         const mode = typeof this.props.zip === "number" ? this.props.zip : 9;
-        LZMA.compress(array, mode, onFinish, onPercentage);
+        // Lazy-load lzma only when zip compression is requested; the package
+        // entry uses Node-only require/__dirname and breaks browser bundles
+        // when imported eagerly.
+        import("lzma")
+          .then((mod: any) => {
+            const lzma = mod.default ?? mod;
+            lzma.compress(array, mode, onFinish, onPercentage);
+          })
+          .catch((error) => {
+            emitZip("end");
+            reject(error);
+          });
       };
       reader.onerror = (error) => reject(error);
     });

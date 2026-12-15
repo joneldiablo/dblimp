@@ -1,0 +1,41 @@
+{
+  "name": "dbl-showcase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DBLimp component showcase / workbench for folder-based browser and e2e testing",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@dblimp/bs5": "1.0.3",
+    "@dblimp/bs6": "0.1.0-alpha.0",
+    "@dblimp/chartjs": "1.0.3",
+    "@dblimp/cms": "1.0.3",
+    "@dblimp/core": "1.0.3",
+    "@dblimp/dnd": "1.0.3",
+    "@dblimp/floating": "1.0.3",
+    "@dblimp/icomoon": "1.0.3",
+    "@dblimp/konva": "1.0.3",
+    "@dblimp/react-pdf": "1.0.3",
+    "@dblimp/splide": "1.0.3",
+    "@dblimp/swiper": "1.0.3",
+    "@dblimp/tabulator": "1.0.3",
+    "@dblimp/youtube": "1.0.3",
+    "bootstrap": "6.0.0-alpha.2",
+    "dbl-utils": "^1.0.21",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.18.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "sass": "^1.104.0",
+    "typescript": "^5.6.3",
+    "vite": "^7.0.0"
+  }
+}

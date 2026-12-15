@@ -8,17 +8,22 @@
   "scripts": {
     "start": "yarn workspace dbl-seed start",
     "start:bs6": "yarn workspace dbl-seed-bs6 start",
-    "build": "yarn workspace @dblimp/core run build && yarn workspace @dblimp/icomoon run build && yarn workspace @dblimp/floating run build && yarn workspace @dblimp/splide run build && yarn workspace @dblimp/swiper run build && yarn workspace @dblimp/bs5 run build && yarn workspace @dblimp/bs6 run build && yarn workspace @dblimp/cms run build && yarn workspace @dblimp/chartjs run build && yarn workspace @dblimp/dnd run build && yarn workspace @dblimp/konva run build && yarn workspace @dblimp/react-pdf run build && yarn workspace @dblimp/tabulator run build && yarn workspace @dblimp/youtube run build && yarn workspace dbl-seed build && yarn workspace dbl-seed-bs6 build",
+    "start:showcase": "yarn workspace dbl-showcase start",
+    "build": "yarn workspace @dblimp/core run build && yarn workspace @dblimp/icomoon run build && yarn workspace @dblimp/floating run build && yarn workspace @dblimp/splide run build && yarn workspace @dblimp/swiper run build && yarn workspace @dblimp/bs5 run build && yarn workspace @dblimp/bs6 run build && yarn workspace @dblimp/cms run build && yarn workspace @dblimp/chartjs run build && yarn workspace @dblimp/dnd run build && yarn workspace @dblimp/konva run build && yarn workspace @dblimp/react-pdf run build && yarn workspace @dblimp/tabulator run build && yarn workspace @dblimp/youtube run build && yarn workspace dbl-seed build && yarn workspace dbl-seed-bs6 build && yarn workspace dbl-showcase build",
     "build:core": "yarn workspace @dblimp/core run build",
     "build:bs5": "yarn workspace @dblimp/bs5 run build",
     "test": "vitest run",
     "lint": "yarn workspaces run lint",
     "clean": "yarn workspaces run clean",
     "test:watch": "vitest",
-    "build:bs6": "yarn workspace @dblimp/bs6 run build"
+    "build:bs6": "yarn workspace @dblimp/bs6 run build",
+    "e2e": "playwright test",
+    "e2e:headed": "playwright test --headed",
+    "e2e:report": "playwright show-report"
   },
   "devDependencies": {
     "@floating-ui/react": "^0.27.19",
+    "@playwright/test": "1.63.0",
     "@react-pdf/renderer": "^4.5.1",
     "@splidejs/react-splide": "^0.7.12",
     "@testing-library/dom": "^10.0.0",
@@ -50,7 +55,7 @@
     "react-calendar": "^6.0.0",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "^19.0.0",
-    "react-konva": "^18.2.10",
+    "react-konva": "19.0.10",
     "react-router": "^7.18.0",
     "react-router-dom": "^7.18.0",
     "react-youtube": "^10.1.0",

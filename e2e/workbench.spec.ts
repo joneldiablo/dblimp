@@ -1,0 +1,226 @@
+import { test, expect, type Page } from "@playwright/test";
+
+async function openStory(page: Page, storyId: string) {
+  await page.goto(`/#${storyId}`);
+  const frame = page.frameLocator('[data-testid="preview-frame"]');
+  await expect(
+    frame.locator(`[data-testid="story-container"][data-story-id="${storyId}"]`)
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("preview-status")).toHaveAttribute(
+    "data-ready",
+    "true"
+  );
+  return frame;
+}
+
+test.describe("DBLimp showcase workbench", () => {
+  test("sidebar groups stories by package folders and loads a preview iframe", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByTestId("showcase-sidebar")).toBeVisible();
+
+    for (const pkg of [
+      "core",
+      "bs6",
+      "bs5",
+      "cms",
+      "icomoon",
+      "floating",
+      "splide",
+      "swiper",
+      "dnd",
+      "chartjs",
+      "konva",
+      "react-pdf",
+      "tabulator",
+      "youtube",
+    ]) {
+      await expect(page.getByTestId(`package-${pkg}`)).toBeVisible();
+    }
+    await expect(page.getByTestId("folder-bs6-fields-controls")).toBeVisible();
+    await expect(page.getByTestId("folder-bs5-containers")).toBeVisible();
+
+    await page.getByTestId("story-bs6-fields-select").click();
+    await expect(page.getByTestId("story-breadcrumb")).toContainText(
+      "Bootstrap 6 / Fields & Controls"
+    );
+    const frame = page.frameLocator('[data-testid="preview-frame"]');
+    await expect(
+      frame.locator(
+        '[data-testid="story-container"][data-story-id="bs6/fields/select"]'
+      )
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("preview-status")).toHaveAttribute(
+      "data-ready",
+      "true"
+    );
+    await expect(page.getByTestId("preview-error")).toHaveCount(0);
+  });
+
+  test("search filters the folder tree", async ({ page }) => {
+    await page.goto("/");
+    await page.getByTestId("story-search").fill("AioTable");
+    await expect(page.getByTestId("story-bs6-tables-aio-table")).toBeVisible();
+    await expect(page.getByTestId("package-cms")).toHaveCount(0);
+
+    await page.getByTestId("story-search").fill("");
+    await expect(page.getByTestId("package-cms")).toBeVisible();
+  });
+
+  test("width toolbar resizes preview and triggers container queries", async ({
+    page,
+  }) => {
+    await page.goto("/#core/contracts/style-contract");
+    const frame = page.frameLocator('[data-testid="preview-frame"]');
+    await expect(
+      frame.locator('[data-testid="story-container"]')
+    ).toBeVisible({ timeout: 20_000 });
+
+    await page.getByTestId("width-360").click();
+    await expect
+      .poll(async () => (await page.getByTestId("preview-stage").boundingBox())?.width ?? 0)
+      .toBeLessThanOrEqual(365);
+    await expect(frame.getByTestId("cq-label-compact")).toBeVisible();
+    await expect(frame.getByTestId("cq-label-wide")).toBeHidden();
+
+    await page.getByTestId("width-1024").click();
+    await expect
+      .poll(async () => (await page.getByTestId("preview-stage").boundingBox())?.width ?? 0)
+      .toBeGreaterThanOrEqual(900);
+    await expect(frame.getByTestId("cq-label-wide")).toBeVisible();
+  });
+
+  test("event bus log receives component and raw events and clears them", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "core/contracts/events");
+    await frame.getByTestId("contracts-emit").click();
+    const pingEntry = page.locator(
+      '[data-testid="event-entry"][data-event-name="ping.events-demo"]'
+    );
+    await expect(pingEntry).toBeVisible();
+    await expect(pingEntry).toContainText("ping #1");
+
+    await page.getByTestId("clear-events").click();
+    await expect(page.getByTestId("event-entry")).toHaveCount(0);
+
+    await frame.getByTestId("contracts-emit-raw").click();
+    await expect(
+      page.locator('[data-testid="event-entry"][data-event-name="custom.event"]')
+    ).toBeVisible();
+  });
+
+  test("bs6 Action emits click and update events", async ({ page }) => {
+    const frame = await openStory(page, "bs6/actions/action");
+    await frame.getByTestId("action-click").click();
+    await expect(
+      page.locator('[data-testid="event-entry"][data-event-name="click.primaryAction"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-testid="event-entry"][data-event-name="update.actionTarget"]')
+    ).toBeVisible();
+  });
+
+  test("bs6 Modal dialog opens and closes with lifecycle events", async ({ page }) => {
+    const frame = await openStory(page, "bs6/containers/modal");
+    await frame.getByTestId("open-modal").click();
+    await expect(frame.getByTestId("modal-dialog")).toBeVisible();
+    await expect(
+      page.locator('[data-testid="event-entry"][data-event-name="open.modalDemo"]')
+    ).toBeVisible();
+
+    await frame.getByTestId("close-modal").click();
+    await expect(frame.getByTestId("modal-dialog")).toBeHidden();
+    await expect(
+      page
+        .locator('[data-testid="event-entry"][data-event-name="close.modalDemo"]')
+        .first()
+    ).toBeVisible();
+  });
+
+  test("bs6 Drawer opens and closes", async ({ page }) => {
+    const frame = await openStory(page, "bs6/containers/offcanvas");
+    await frame.getByTestId("open-drawer").click();
+    await expect(frame.getByTestId("drawer-dialog")).toBeVisible();
+    await frame.getByTestId("close-drawer").click();
+    await expect(frame.getByTestId("drawer-dialog")).toBeHidden();
+  });
+
+  test("bs6 Dropdown menu opens and selects an item", async ({ page }) => {
+    const frame = await openStory(page, "bs6/containers/dropdown");
+    await frame.getByTestId("toggle-dropdown").click();
+    await expect(frame.getByRole("menuitem", { name: "Copy" })).toBeVisible();
+    await frame.getByRole("menuitem", { name: "Copy" }).click();
+    await expect(frame.getByTestId("dropdown-selected")).toContainText("Copy");
+    await expect(
+      page.locator('[data-testid="event-entry"][data-event-name="select.dropdownDemo"]')
+    ).toBeVisible();
+  });
+
+  test("bs6 Tabs switches panes from the controlled prop", async ({ page }) => {
+    const frame = await openStory(page, "bs6/containers/tabs");
+    await expect(frame.getByTestId("tab-pane-overview")).toBeVisible();
+    await frame.getByTestId("activate-tab-details").click();
+    await expect(frame.getByTestId("tab-pane-details")).toBeVisible();
+    await expect(frame.getByTestId("tabs-active-prop")).toContainText("details");
+  });
+
+  test("bs6 Field and Select emit change events and reflect updates", async ({
+    page,
+  }) => {
+    let frame = await openStory(page, "bs6/fields/field");
+    const input = frame.getByTestId("field-name");
+    await input.fill("Ada Lovelace");
+    await expect(frame.getByTestId("field-value-code")).toHaveText("Ada Lovelace");
+    await expect(
+      page.locator('[data-testid="event-entry"][data-event-name="change.name"]')
+    ).toBeVisible();
+    await frame.getByTestId("update-field").click();
+    await expect(frame.getByTestId("field-value-code")).toHaveText("Grace Hopper");
+
+    frame = await openStory(page, "bs6/fields/select");
+    await frame.getByTestId("update-select").click();
+    await expect(frame.getByTestId("select-value-code")).toHaveText("admin");
+    await expect(
+      page.locator('[data-testid="event-entry"][data-event-name="update.role"]')
+    ).toBeVisible();
+  });
+
+  test("bs6 Navigation toggle emits change event", async ({ page }) => {
+    const frame = await openStory(page, "bs6/navigation/navigation");
+    await expect(frame.getByTestId("story-navigation")).toBeVisible();
+    await frame.getByTestId("nav-toggle").click();
+    await expect(frame.getByTestId("navigation-open")).toBeVisible();
+  });
+
+  test("bs6 AioTable supports pagination, selection, column toggle, filters and states", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "bs6/tables/aio-table");
+    await expect(frame.getByTestId("story-aio-table")).toBeVisible();
+
+    await expect(frame.getByTestId("aio-page-info")).toContainText("Página 1 /");
+    await frame.getByTestId("aio-page-next").click();
+    await expect(frame.getByTestId("aio-page-info")).toContainText("Página 2 /");
+
+    await frame.getByTestId("aio-select-all").click();
+    await expect(frame.getByTestId("aio-selected-count")).toHaveText("Seleccionados: 10");
+    await frame.getByTestId("aio-select-clear").click();
+    await expect(frame.getByTestId("aio-selected-count")).toHaveText("Seleccionados: 0");
+
+    await frame.getByTestId("aio-search").fill("Monitor");
+    await expect(frame.getByTestId("aio-last-request")).toContainText("Monitor");
+
+    await frame.getByTestId("aio-mode-empty").click();
+    await expect(frame.getByTestId("aio-mock-mode")).toHaveAttribute(
+      "data-mode",
+      "empty"
+    );
+    await expect(frame.getByTestId("aio-status-empty")).toBeVisible();
+    await frame.getByTestId("aio-mode-error").click();
+    await expect(frame.getByTestId("aio-status-error")).toBeVisible();
+    await frame.getByTestId("aio-mode-normal").click();
+    await expect(frame.getByTestId("aio-status-badge").first()).toBeVisible();
+  });
+});

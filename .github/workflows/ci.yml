@@ -23,3 +23,9 @@ jobs:
       - run: yarn build
         env:
           NODE_ENV: development
+      - run: npx playwright install --with-deps chromium
+        env:
+          NODE_ENV: development
+      - run: yarn e2e
+        env:
+          NODE_ENV: development

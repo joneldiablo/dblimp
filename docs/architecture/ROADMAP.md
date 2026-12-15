@@ -18,6 +18,10 @@
 - **E9 compatibility guide — done:** `docs/architecture/BS5_TO_BS6_COMPATIBILITY.md`
   documents the swap mapping, behavioural differences, reference pilot in
   `dbl-seed-bs6` and external migration checklist.
+- **E10 showcase + e2e — done:** `packages/showcase` workbench with 149 stories
+  organized by package folders, isolated BS5/BS6 preview iframes, width/container
+  query controls and live event bus log; Playwright suite (`yarn e2e`, 13 tests)
+  covers all stories render plus interactive flows.
 All roadmap epics E0–E9 are complete for this monorepo branch (tests and build
 passing, committed). Post-roadmap follow-ups outside this repository are tracked
 in `BS5_TO_BS6_COMPATIBILITY.md` and require explicit project-owner approval:

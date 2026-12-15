@@ -1,6 +1,5 @@
 import React from "react";
 import bytes from "bytes";
-import LZMA from "lzma";
 
 import { eventHandler, extractNodeString } from "@dblimp/core";
 import { JsonRender } from "@dblimp/core";
@@ -163,7 +162,18 @@ export default class FileField extends Field<FileFieldProps, FileFieldState> {
         });
         const array = new Uint8Array(reader.result as ArrayBuffer);
         const mode = this.props.zip || 9;
-        LZMA.compress(array, mode, onFinish, onPercentage);
+        // Lazy-load lzma only for zip compression to keep browser imports safe.
+        import("lzma")
+          .then((mod: any) => {
+            const lzma = mod.default ?? mod;
+            lzma.compress(array, mode, onFinish, onPercentage);
+          })
+          .catch((error) => {
+            eventHandler.dispatch("zipping." + this.props.name, {
+              [this.props.name]: "end",
+            });
+            reject(error);
+          });
       };
       reader.onerror = (error) => reject(error);
     });
