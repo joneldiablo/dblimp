@@ -122,6 +122,17 @@ describe("bs6 ScrollContainer external scrollbar", () => {
     );
     const root = container.querySelector(".ScrollContainer") as HTMLElement;
     expect(root.className).not.toContain("dbl-scrollbar-external");
+    expect(root.className).toContain("dbl-scroll-smooth");
     expect(container.querySelector('[role="scrollbar"]')).toBeNull();
+  });
+
+  it("allows disabling smooth scrolling with scrollBehavior='auto'", () => {
+    const { container } = render(
+      <ScrollContainer name="auto-scroll" scrollBehavior="auto">
+        <div>Content</div>
+      </ScrollContainer>
+    );
+    const root = container.querySelector(".ScrollContainer") as HTMLElement;
+    expect(root.className).not.toContain("dbl-scroll-smooth");
   });
 });

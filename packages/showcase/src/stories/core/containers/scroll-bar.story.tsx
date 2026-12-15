@@ -119,7 +119,7 @@ export default function ScrollBarStory(props: Record<string, any> = {}) {
         id={TARGET_ID}
         data-testid="scroll-bar-target"
         className="border rounded p-2"
-        style={{ overflowX: "hidden" }}
+        style={{ overflowX: "hidden", scrollBehavior: "smooth" }}
       >
         <div
           className="d-flex gap-3"

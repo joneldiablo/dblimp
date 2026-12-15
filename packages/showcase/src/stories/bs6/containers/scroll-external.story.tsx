@@ -139,6 +139,7 @@ export default function ScrollExternalStory(props: Record<string, any> = {}) {
           name={VIEWPORT_ID}
           fullWidth
           scrollBarMode="external"
+          scrollBehavior="smooth"
           scrollBarTarget={barMounted ? TARGET_ID : undefined}
           scrollBarOrientation="horizontal"
           scrollBarAriaLabel="Scroll horizontal del ejemplo"

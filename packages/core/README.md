@@ -77,6 +77,17 @@ scrollbar link is a continuous DOM sync identified by target id/name; props,
 `scrollBarMode`, `scrollBarTarget` and `$props`/`$state` bindings are all
 schema/mutation driven.
 
+#### Smooth jumps
+
+`ScrollContainer` defaults to `scrollBehavior="smooth"`: programmatic jumps
+(`update.<name>` events / `scrollTo` / next-prev buttons) animate with CSS
+(`transform` transition in core, native `scroll-behavior: smooth` in BS6).
+Wheel, drag and touch interactions stay immediate, and reduced-motion users
+get instant jumps. Set `scrollBehavior="auto"` to disable animation. For
+standalone `ScrollBar` targets, add CSS `scroll-behavior: smooth` on the target
+element; the bridge uses instant offsets internally so thumb dragging stays in
+sync.
+
 ## Registration
 
 Packages do not auto-register. Apps spread maps into `appCtrl.init`:

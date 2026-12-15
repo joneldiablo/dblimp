@@ -61,6 +61,32 @@ export interface ScrollBarProps {
   [key: string]: any;
 }
 
+/**
+ * Sets a scroll offset bypassing CSS `scroll-behavior: smooth` so the native
+ * scrollbar bridge (drag/keyboard/wheel forwarding) stays in exact sync with
+ * its target even when the target opts into smooth programmatic scrolling.
+ */
+function setTargetScroll(
+  el: HTMLElement,
+  horizontal: boolean,
+  value: number
+): void {
+  if (typeof el.scrollTo === "function") {
+    try {
+      const options = {
+        behavior: "instant" as ScrollBehavior,
+        ...(horizontal ? { left: value } : { top: value }),
+      };
+      el.scrollTo(options);
+      return;
+    } catch {
+      // Older engines without `behavior: "instant"` fall back below.
+    }
+  }
+  if (horizontal) el.scrollLeft = value;
+  else el.scrollTop = value;
+}
+
 /** Resolves a ScrollBarTarget into an element when possible. */
 export function resolveScrollBarTarget(
   target?: ScrollBarTarget | null
@@ -224,10 +250,11 @@ const ScrollBar: React.FC<ScrollBarProps> = ({
         targetEl.scrollWidth - targetEl.clientWidth,
         0
       );
-      targetEl.scrollLeft = Math.min(
+      const next = Math.min(
         Math.max(targetEl.scrollLeft + delta, 0),
         max
       );
+      setTargetScroll(targetEl, true, next);
     };
     if (horizontal) {
       targetEl.addEventListener("wheel", onWheel, { passive: false });
@@ -305,8 +332,7 @@ const ScrollBar: React.FC<ScrollBarProps> = ({
       if (targetMode) {
         const el = targetEl;
         if (!el) return;
-        if (horizontal) el.scrollLeft = clamped;
-        else el.scrollTop = clamped;
+        setTargetScroll(el, horizontal, clamped);
         setTargetMetrics((prev) =>
           prev.value === clamped ? prev : { ...prev, value: clamped }
         );

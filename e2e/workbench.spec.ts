@@ -309,6 +309,9 @@ test.describe("DBLimp showcase workbench", () => {
       clientWidth: el.clientWidth,
     }));
     expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth + 100);
+    await expect
+      .poll(() => target.evaluate((el) => getComputedStyle(el).scrollBehavior))
+      .toBe("smooth");
 
     await frame.getByTestId("scroll-bar-next").click();
     await expect
@@ -341,6 +344,9 @@ test.describe("DBLimp showcase workbench", () => {
     await expect
       .poll(() => viewport.evaluate((el) => getComputedStyle(el).overflowX))
       .toBe("hidden");
+    await expect
+      .poll(() => viewport.evaluate((el) => getComputedStyle(el).scrollBehavior))
+      .toBe("smooth");
     await expect
       .poll(() =>
         viewport.evaluate((el) => el.scrollWidth - el.clientWidth)

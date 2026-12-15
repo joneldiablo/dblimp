@@ -79,6 +79,19 @@ export const attributes: StoryAttribute[] = [
     description:
       "Custom conserva la barra clásica; nativa usa el componente ScrollBar con track del navegador.",
   },
+  {
+    name: "scrollBehavior",
+    label: "Animación scroll",
+    type: "select",
+    default: "smooth",
+    options: [
+      { label: "Smooth (CSS)", value: "smooth" },
+      { label: "Auto (sin animación)", value: "auto" },
+    ],
+    group: "ScrollBar",
+    description:
+      "Anima los saltos programáticos (update.*) con transición CSS.",
+  },
 ];
 
 export default function ScrollContainerStory(props: Record<string, any> = {}) {
@@ -91,6 +104,7 @@ export default function ScrollContainerStory(props: Record<string, any> = {}) {
     fullWidth = true,
     classes = "border rounded p-2",
     scrollBarMode = "custom",
+    scrollBehavior = "smooth",
   } = props;
   const cardTotal = Math.max(1, Number(cards) || 1);
   const [info, setInfo] = useState<ResizeResponse | null>(null);
@@ -146,6 +160,7 @@ export default function ScrollContainerStory(props: Record<string, any> = {}) {
         onResize={onResize}
         classes={classes}
         scrollBarMode={scrollBarMode === "native" ? "native" : "custom"}
+        scrollBehavior={scrollBehavior === "auto" ? "auto" : "smooth"}
         _props={{ "data-testid": "scroll-container-root" }}
       >
         <div

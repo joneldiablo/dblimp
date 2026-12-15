@@ -72,6 +72,10 @@ container queries/tokens (`--dbl-*`) instead of JS layout measurement.
 element, e.g. a sticky footer). `AioTable` already uses this to keep its
 horizontal scrollbar in the sticky footer next to the pagination controls.
 
+`scrollBehavior="smooth"` is the default and enables CSS
+`scroll-behavior: smooth` for programmatic jumps (opt out with `scrollBehavior="auto"`);
+the external `ScrollBar` bridge uses instant offsets to keep drag sync exact.
+
 Schema example (target may be an id, component name, selector or name array
 resolved with `-`):
 

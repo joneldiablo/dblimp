@@ -33,6 +33,12 @@ export interface ScrollContainerProps extends ContainerProps {
   scrollBarClasses?: string;
   scrollBarStyle?: React.CSSProperties;
   scrollBarAriaLabel?: string;
+  /**
+   * CSS `scroll-behavior` for programmatic scrolling (jump buttons / scrollTo).
+   * Defaults to `"smooth"`. User wheel/touch/drag and ScrollBar bridge sync are
+   * unaffected; `"auto"` disables the animation.
+   */
+  scrollBehavior?: "auto" | "smooth";
 }
 
 export interface ScrollContainerState extends JsonRenderComponentState {
@@ -89,6 +95,7 @@ export default class ScrollContainer extends Container<
     style: { maxHeight: "100%" },
     scrollBarMode: "native",
     scrollBarOrientation: "horizontal",
+    scrollBehavior: "smooth",
   };
 
   protected scrollBarObserver?: MutationObserver;
@@ -181,6 +188,9 @@ export default class ScrollContainer extends Container<
         ? orientation === "vertical"
           ? "dbl-scrollbar-external-y"
           : "dbl-scrollbar-external-x"
+        : "",
+      (this.props.scrollBehavior ?? "smooth") === "smooth"
+        ? "dbl-scroll-smooth"
         : ""
     );
     return super.render();

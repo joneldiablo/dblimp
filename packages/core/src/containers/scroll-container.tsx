@@ -29,6 +29,11 @@ export interface ScrollContainerProps extends ContainerProps {
   /** Optional element/selector/resolver where the scrollbar is portaled. */
   scrollBarTarget?: ScrollBarTarget;
   scrollBarAriaLabel?: string;
+  /**
+   * Animates programmatic jumps (`update.<name>` events) with a CSS transform
+   * transition. Wheel, drag and touch interactions remain immediate.
+   */
+  scrollBehavior?: "auto" | "smooth";
 }
 
 export interface ScrollContainerState extends ContainerState {}
@@ -56,6 +61,7 @@ function ScrollXNode({
   scrollBarMode = "custom",
   scrollBarTarget,
   scrollBarAriaLabel,
+  scrollBehavior = "smooth",
   breakpoint,
   orientation,
   width,
@@ -74,6 +80,9 @@ function ScrollXNode({
   const timeoutDispatchPosition = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
+  const animationTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
 
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [isTouching, setIsTouching] = useState(false);
@@ -82,6 +91,7 @@ function ScrollXNode({
   const [showBar, setShowBar] = useState(false);
   const [translate, setTranslate] = useState(0);
   const [percentage, setPercentage] = useState(0);
+  const [animating, setAnimating] = useState(false);
   const [metrics, setMetrics] = useState({
     contentSize: 0,
     viewportSize: 0,
@@ -99,8 +109,33 @@ function ScrollXNode({
     setScrollBarLeft(left);
   }, []);
 
+  const startAnimation = useCallback(() => {
+    if (scrollBehavior !== "smooth") {
+      setAnimating(false);
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setAnimating(false);
+      return;
+    }
+    setAnimating(true);
+    clearTimeout(animationTimeout.current);
+    animationTimeout.current = setTimeout(() => setAnimating(false), 320);
+  }, [scrollBehavior]);
+
+  const stopAnimation = useCallback(() => {
+    clearTimeout(animationTimeout.current);
+    setAnimating(false);
+  }, []);
+
   const containerPosition = useCallback(
-    (step: number) => {
+    (step: number, smooth = false) => {
+      if (smooth) startAnimation();
+      else stopAnimation();
       const diff = diffContentWidthRef.current;
       const nextTranslate =
         diff > 0
@@ -127,7 +162,7 @@ function ScrollXNode({
         });
       }, 660);
     },
-    [name, scrollBarPosition]
+    [name, scrollBarPosition, startAnimation, stopAnimation]
   );
 
   const measure = useCallback(() => {
@@ -188,12 +223,12 @@ function ScrollXNode({
     (update: { position?: number; percentage?: number; resize?: boolean }) => {
       if (update.position !== undefined) {
         translateRef.current = 0;
-        containerPosition(update.position);
+        containerPosition(update.position, true);
       }
       if (update.percentage !== undefined) {
         translateRef.current = 0;
         const position = -update.percentage * diffContentWidthRef.current;
-        containerPosition(position);
+        containerPosition(position, true);
       }
       if (update.resize) {
         measure();
@@ -390,6 +425,7 @@ function ScrollXNode({
     return () => {
       container.removeEventListener("scroll", handleScroll);
       clearTimeout(timeoutDispatchPosition.current);
+      clearTimeout(animationTimeout.current);
     };
   }, [handleScroll]);
 
@@ -401,12 +437,15 @@ function ScrollXNode({
   const fc = (input: string[] | string | string[][] | (string | string[])[]) =>
     splitAndFlat([input], " ").join(" ");
 
+  const smoothTransition =
+    "var(--dbl-scroll-transition-duration, 280ms) var(--dbl-scroll-transition-timing, cubic-bezier(0.22, 1, 0.36, 1))";
   const styleSbc = {
     height: "100%",
     backgroundColor: "#888",
     ...scrollBarStyle,
     width: `${wScrollBar}%`,
     marginLeft: `${scrollBarLeft * 100}%`,
+    transition: animating ? `margin-left ${smoothTransition}` : undefined,
   };
 
   const customBar = showBar ? (
@@ -477,6 +516,9 @@ function ScrollXNode({
               marginBottom: "-2rem",
               transform: `translate(${translate}px)`,
               "--dbl-scroll-x-position": `${Math.abs(translate)}px`,
+              transition: animating
+                ? `transform ${smoothTransition}`
+                : undefined,
             } as React.CSSProperties
           }
         >
@@ -504,6 +546,7 @@ export default class ScrollContainer<
       scrollBarMode,
       scrollBarTarget,
       scrollBarAriaLabel,
+      scrollBehavior,
     } = this.props;
     return (
       <ScrollXNode
@@ -520,6 +563,7 @@ export default class ScrollContainer<
           scrollBarMode,
           scrollBarTarget,
           scrollBarAriaLabel,
+          scrollBehavior,
           children,
         }}
       />
