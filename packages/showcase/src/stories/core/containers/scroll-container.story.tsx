@@ -2,11 +2,83 @@ import { useCallback, useState } from "react";
 
 import { ScrollContainer, emitEvent, type ResizeResponse } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../../types";
 import EventLog, { StoryFrame, registerCore } from "../shared";
 
 registerCore();
 
-export default function ScrollContainerStory() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "cards",
+    label: "Cantidad de tarjetas",
+    type: "number",
+    default: 7,
+    min: 1,
+    max: 12,
+    step: 1,
+    group: "Contenido",
+  },
+  {
+    name: "itemPrefix",
+    label: "Prefijo de tarjeta",
+    type: "string",
+    default: "Tarjeta",
+    group: "Contenido",
+  },
+  {
+    name: "cardText",
+    label: "Texto de tarjeta",
+    type: "string",
+    default: "Contenido ancho para forzar overflow horizontal.",
+    group: "Contenido",
+  },
+  {
+    name: "trackWidth",
+    label: "Ancho del track (px)",
+    type: "number",
+    default: 1800,
+    min: 600,
+    max: 4000,
+    step: 50,
+    group: "Layout",
+  },
+  {
+    name: "cardMinWidth",
+    label: "Ancho mínimo tarjeta (px)",
+    type: "number",
+    default: 220,
+    min: 120,
+    max: 400,
+    step: 10,
+    group: "Layout",
+  },
+  {
+    name: "fullWidth",
+    label: "Full width",
+    type: "boolean",
+    default: true,
+    group: "Layout",
+  },
+  {
+    name: "classes",
+    label: "Clases",
+    type: "string",
+    default: "border rounded p-2",
+    group: "Estilos",
+  },
+];
+
+export default function ScrollContainerStory(props: Record<string, any> = {}) {
+  const {
+    cards = 7,
+    itemPrefix = "Tarjeta",
+    cardText = "Contenido ancho para forzar overflow horizontal.",
+    trackWidth = 1800,
+    cardMinWidth = 220,
+    fullWidth = true,
+    classes = "border rounded p-2",
+  } = props;
+  const cardTotal = Math.max(1, Number(cards) || 1);
   const [info, setInfo] = useState<ResizeResponse | null>(null);
   const onResize = useCallback((response: ResizeResponse) => {
     setInfo(response);
@@ -57,27 +129,25 @@ export default function ScrollContainerStory() {
       </div>
       <ScrollContainer
         name="scroll-demo"
-        fullWidth
+        fullWidth={fullWidth}
         onResize={onResize}
-        classes="border rounded p-2"
+        classes={classes}
         _props={{ "data-testid": "scroll-container-root" }}
       >
         <div
           className="d-flex gap-3"
-          style={{ width: 1800 }}
+          style={{ width: Number(trackWidth) || 1800 }}
           data-testid="scroll-track"
         >
-          {Array.from({ length: 7 }, (_, index) => (
+          {Array.from({ length: cardTotal }, (_, index) => (
             <div
               key={index}
               className="card p-3"
-              style={{ minWidth: 220 }}
+              style={{ minWidth: Number(cardMinWidth) || 220 }}
               data-testid={`scroll-card-${index + 1}`}
             >
-              <strong>Tarjeta {index + 1}</strong>
-              <div className="small text-muted">
-                Contenido ancho para forzar overflow horizontal.
-              </div>
+              <strong>{itemPrefix} {index + 1}</strong>
+              <div className="small text-muted">{cardText}</div>
             </div>
           ))}
         </div>

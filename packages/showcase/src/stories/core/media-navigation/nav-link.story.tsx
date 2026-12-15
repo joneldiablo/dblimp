@@ -2,22 +2,91 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 
 import { NavLink } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../../types";
 import { StoryFrame, registerCore } from "../shared";
 
 registerCore();
 
-function NavProbe() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "homeTo",
+    label: "to (inicio)",
+    type: "string",
+    default: "/",
+    group: "Rutas",
+  },
+  {
+    name: "settingsTo",
+    label: "to (ajustes)",
+    type: "string",
+    default: "/settings",
+    group: "Rutas",
+  },
+  {
+    name: "homeLabel",
+    label: "Label inicio",
+    type: "string",
+    default: "Inicio",
+    group: "Contenido",
+  },
+  {
+    name: "settingsLabel",
+    label: "Label ajustes",
+    type: "string",
+    default: "Ajustes",
+    group: "Contenido",
+  },
+  {
+    name: "classes",
+    label: "Clases nav-link",
+    type: "string",
+    default: "nav-link",
+    group: "Estilos",
+  },
+  {
+    name: "end",
+    label: "end (inicio)",
+    type: "boolean",
+    default: true,
+    group: "Rutas",
+  },
+  {
+    name: "initialPath",
+    label: "Ruta inicial",
+    type: "string",
+    default: "/",
+    group: "Router",
+  },
+];
+
+interface NavProbeProps {
+  homeTo: string;
+  settingsTo: string;
+  homeLabel: string;
+  settingsLabel: string;
+  classes: string;
+  end: boolean;
+}
+
+function NavProbe({
+  homeTo,
+  settingsTo,
+  homeLabel,
+  settingsLabel,
+  classes,
+  end,
+}: NavProbeProps) {
   const location = useLocation();
-  const isHome = location.pathname === "/";
-  const isSettings = location.pathname === "/settings";
+  const isHome = location.pathname === homeTo;
+  const isSettings = location.pathname === settingsTo;
   return (
     <div>
       <nav className="nav nav-pills mb-2 gap-1">
-        <NavLink name="nav-home" to="/" end classes="nav-link">
-          Inicio
+        <NavLink name="nav-home" to={homeTo} end={end} classes={classes}>
+          {homeLabel}
         </NavLink>
-        <NavLink name="nav-settings" to="/settings" classes="nav-link">
-          Ajustes
+        <NavLink name="nav-settings" to={settingsTo} classes={classes}>
+          {settingsLabel}
         </NavLink>
       </nav>
       <div className="small d-flex flex-wrap gap-2">
@@ -48,15 +117,31 @@ function NavProbe() {
   );
 }
 
-export default function NavLinkStory() {
+export default function NavLinkStory(props: Record<string, any> = {}) {
+  const {
+    homeTo = "/",
+    settingsTo = "/settings",
+    homeLabel = "Inicio",
+    settingsLabel = "Ajustes",
+    classes = "nav-link",
+    end = true,
+    initialPath = "/",
+  } = props;
   return (
     <StoryFrame
       testId="story-media-nav-link"
       title="NavLink"
       description="NavLink envuelve react-router-dom NavLink dentro de un MemoryRouter y conserva la navegación activa."
     >
-      <MemoryRouter initialEntries={["/"]}>
-        <NavProbe />
+      <MemoryRouter key={initialPath} initialEntries={[initialPath]}>
+        <NavProbe
+          homeTo={homeTo}
+          settingsTo={settingsTo}
+          homeLabel={homeLabel}
+          settingsLabel={settingsLabel}
+          classes={classes}
+          end={end}
+        />
       </MemoryRouter>
     </StoryFrame>
   );

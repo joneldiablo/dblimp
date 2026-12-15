@@ -1,5 +1,6 @@
 import { Image } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../../types";
 import { StoryFrame, registerCore } from "../shared";
 
 registerCore();
@@ -25,7 +26,92 @@ const svgSmall = encodeURIComponent(
 const dataUri = `data:image/svg+xml,${svgA}`;
 const smallUri = `data:image/svg+xml,${svgSmall}`;
 
-export default function ImageStory() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "alt",
+    label: "Alt",
+    type: "string",
+    default: "Placeholder SVG con gradiente azul",
+    group: "Imagen principal",
+  },
+  {
+    name: "width",
+    label: "Ancho",
+    type: "number",
+    default: 360,
+    min: 80,
+    max: 640,
+    step: 20,
+    group: "Imagen principal",
+  },
+  {
+    name: "height",
+    label: "Alto",
+    type: "number",
+    default: 200,
+    min: 60,
+    max: 400,
+    step: 20,
+    group: "Imagen principal",
+  },
+  {
+    name: "objectFit",
+    label: "Object fit",
+    type: "select",
+    default: "cover",
+    options: [
+      { label: "cover", value: "cover" },
+      { label: "contain", value: "contain" },
+      { label: "fill", value: "fill" },
+      { label: "none", value: "none" },
+      { label: "scale-down", value: "scale-down" },
+    ],
+    group: "Imagen principal",
+  },
+  {
+    name: "objectPosition",
+    label: "Object position",
+    type: "string",
+    default: "center",
+    group: "Imagen principal",
+  },
+  {
+    name: "maxWidth",
+    label: "Max width (style)",
+    type: "number",
+    default: 360,
+    min: 80,
+    max: 640,
+    step: 20,
+    group: "Estilos",
+  },
+  {
+    name: "imageClasses",
+    label: "Clases de imagen",
+    type: "string",
+    default: "rounded border",
+    group: "Estilos",
+  },
+  {
+    name: "caption",
+    label: "Figcaption",
+    type: "string",
+    default: "Figcaption: imagen local sin red",
+    group: "Contenido",
+  },
+];
+
+export default function ImageStory(props: Record<string, any> = {}) {
+  const {
+    alt = "Placeholder SVG con gradiente azul",
+    width = 360,
+    height = 200,
+    objectFit = "cover",
+    objectPosition = "center",
+    maxWidth = 360,
+    imageClasses = "rounded border",
+    caption = "Figcaption: imagen local sin red",
+  } = props;
   return (
     <StoryFrame
       testId="story-media-image"
@@ -37,17 +123,18 @@ export default function ImageStory() {
           <Image
             name="image-demo"
             src={dataUri}
-            alt="Placeholder SVG con gradiente azul"
-            width={360}
-            height={200}
-            objectFit="cover"
-            imageClasses="rounded border"
-            style={{ maxWidth: 360, margin: 0 }}
+            alt={alt}
+            width={Number(width) || 360}
+            height={Number(height) || 200}
+            objectFit={objectFit}
+            objectPosition={objectPosition}
+            imageClasses={imageClasses}
+            style={{ maxWidth: Number(maxWidth) || 360, margin: 0 }}
             contentProps={{ "data-testid": "image-caption" }}
             classes="m-0"
             _props={{ "data-testid": "image-root" }}
           >
-            Figcaption: imagen local sin red
+            {caption}
           </Image>
         </div>
         <div className="col-12 col-md-6">

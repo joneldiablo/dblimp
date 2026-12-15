@@ -41,10 +41,41 @@ export default [
 
 ```tsx
 // select.story.tsx
-export default function SelectStory() {
-  return <SelectField name="demo" label="Role" options={[...]} />;
+import type { StoryAttribute } from "../../../types";
+
+export const attributes: StoryAttribute[] = [
+  { name: "label", type: "string", default: "Role", group: "General" },
+  { name: "disabled", type: "boolean", default: false, group: "State" },
+  {
+    name: "options",
+    type: "json",
+    default: [{ value: "admin", label: "Administrator" }],
+    group: "Data",
+  },
+];
+
+export default function SelectStory(props: Record<string, any> = {}) {
+  const { label = "Role", disabled = false, options = [] } = props;
+  return (
+    <SelectField
+      name="demo"
+      label={label}
+      disabled={disabled}
+      options={options}
+    />
+  );
 }
 ```
+
+### Editable attributes modal
+
+The shell toolbar has an **Atributos** button (test id `attributes-button`).
+It opens a modal (`attributes-modal`) that renders a live form from the
+story's exported `attributes` metadata and sends changed values to the preview
+iframe as props. Supported field types: `string`, `textarea`, `number`,
+`range`, `boolean`, `select`, `json`, `color`. Attribute fields use
+`data-testid="attribute-<name>"`; modal actions are `attributes-reset`,
+`attributes-close`, `attributes-close-footer` and `attributes-empty`.
 
 ## Run
 

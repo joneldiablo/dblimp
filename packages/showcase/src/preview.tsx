@@ -5,7 +5,7 @@ import eventHandler from "dbl-utils/event-handler";
 import "./preview-base.css";
 import { loadPackageCss } from "./package-styles";
 import { storyById, stories } from "./catalog";
-import type { StoryDescriptor, StoryModule } from "./types";
+import type { StoryAttribute, StoryDescriptor, StoryModule } from "./types";
 
 function postToParent(message: Record<string, unknown>) {
   try {
@@ -97,8 +97,13 @@ function PreviewApp() {
     status: "loading" | "ready" | "error";
     Component?: React.ComponentType<any>;
     schema?: unknown;
+    attributes?: StoryAttribute[];
     error?: string;
-  }>({ status: descriptor ? "loading" : "error", error: descriptor ? undefined : "No stories registered" });
+  }>({
+    status: descriptor ? "loading" : "error",
+    error: descriptor ? undefined : "No stories registered",
+  });
+  const [values, setValues] = useState<Record<string, any>>({});
 
   useEffect(() => {
     if (!descriptor) return;
@@ -112,12 +117,32 @@ function PreviewApp() {
         const Comp: React.ComponentType<any> | undefined =
           mod.default ||
           (mod.render
-            ? function RenderStory() {
-                return <>{mod.render!()}</>;
+            ? function RenderStory(storyProps: Record<string, any>) {
+                return <>{mod.render!(storyProps)}</>;
               }
             : undefined);
         if (!Comp) throw new Error(`Story "${descriptor.id}" has no default component`);
-        setState({ status: "ready", Component: Comp, schema: mod.schema });
+        const attributes = Array.isArray(mod.attributes)
+          ? mod.attributes
+          : [];
+        const defaults: Record<string, any> = {};
+        attributes.forEach((attribute) => {
+          if (attribute.default !== undefined) {
+            defaults[attribute.name] = attribute.default;
+          }
+        });
+        setValues(defaults);
+        setState({
+          status: "ready",
+          Component: Comp,
+          schema: mod.schema,
+          attributes,
+        });
+        postToParent({
+          type: "dblimp:meta",
+          storyId: descriptor.id,
+          attributes,
+        });
         postToParent({
           type: "dblimp:ready",
           storyId: descriptor.id,
@@ -134,6 +159,25 @@ function PreviewApp() {
     return () => {
       cancelled = true;
     };
+  }, [descriptor?.id]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data;
+      if (
+        !data ||
+        typeof data !== "object" ||
+        data.type !== "dblimp:attributes" ||
+        data.storyId !== descriptor?.id
+      ) {
+        return;
+      }
+      if (data.values && typeof data.values === "object") {
+        setValues({ ...data.values });
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
   }, [descriptor?.id]);
 
   if (!descriptor) {
@@ -166,9 +210,10 @@ function PreviewApp() {
       data-testid="story-container"
       data-story-id={descriptor.id}
       data-package={descriptor.package}
+      data-attributes-count={state.attributes?.length ?? 0}
     >
       <PreviewErrorBoundary storyId={descriptor.id}>
-        <StoryComponent />
+        <StoryComponent {...values} />
       </PreviewErrorBoundary>
     </div>
   );

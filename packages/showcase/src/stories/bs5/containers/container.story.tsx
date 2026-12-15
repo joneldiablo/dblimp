@@ -2,7 +2,49 @@ import { useState } from "react";
 
 import Container from "@dblimp/bs5/containers/container";
 
-export default function ContainerStory() {
+import type { StoryAttribute } from "../../../types";
+
+export const attributes: StoryAttribute[] = [
+  {
+    name: "fluid",
+    label: "Fluid",
+    type: "boolean",
+    default: false,
+    group: "Layout",
+    description: "Usa container-fluid en lugar de container.",
+  },
+  {
+    name: "fullWidth",
+    label: "Full width",
+    type: "boolean",
+    default: false,
+    group: "Layout",
+    description: "Omite las clases container/container-fluid.",
+  },
+  {
+    name: "title",
+    label: "Título",
+    type: "string",
+    default: "Container responsivo",
+    group: "Contenido",
+  },
+  {
+    name: "text",
+    label: "Texto",
+    type: "textarea",
+    default:
+      "El contenedor mide su ancho al montar y aplica clases de Bootstrap 5 según el breakpoint activo.",
+    group: "Contenido",
+  },
+];
+
+export default function ContainerStory(props: Record<string, any> = {}) {
+  const {
+    fluid = false,
+    fullWidth = false,
+    title = "Container responsivo",
+    text = "El contenedor mide su ancho al montar y aplica clases de Bootstrap 5 según el breakpoint activo.",
+  } = props;
   const [breakpoint, setBreakpoint] = useState("pending");
   const [size, setSize] = useState("0x0");
 
@@ -10,7 +52,8 @@ export default function ContainerStory() {
     <div data-testid="story-container" className="p-3">
       <Container
         name="bs5ContainerDemo"
-        fluid={false}
+        fluid={fluid}
+        fullWidth={fullWidth}
         onResize={(resp: {
           width: number;
           height: number;
@@ -25,11 +68,8 @@ export default function ContainerStory() {
           className="p-3 border rounded bg-light"
           data-testid="container-content"
         >
-          <h6 className="mb-2">Container responsivo</h6>
-          <p className="mb-2 small">
-            El contenedor mide su ancho al montar y aplica clases de Bootstrap
-            5 según el breakpoint activo.
-          </p>
+          <h6 className="mb-2">{title}</h6>
+          <p className="mb-2 small">{text}</p>
           <div className="d-flex gap-3 small">
             <span>
               Breakpoint:{" "}

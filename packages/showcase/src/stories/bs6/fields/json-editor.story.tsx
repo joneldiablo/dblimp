@@ -1,18 +1,89 @@
-import { useState } from "react";
 import { JsonEditorField } from "@dblimp/bs6";
 
+import type { StoryAttribute } from "../../../types";
 import "./_register";
-import { emitUpdate } from "./_helpers";
+import {
+  emitUpdate,
+  useFieldPropSync,
+  useSyncedState,
+} from "./_helpers";
 
-export default function JsonEditorFieldStory() {
-  const [value, setValue] = useState('{"hello":"world"}');
+export const attributes: StoryAttribute[] = [
+  {
+    name: "value",
+    type: "textarea",
+    default: '{"hello":"world"}',
+    group: "Datos",
+    description: "Contenido JSON (texto) del editor.",
+  },
+  {
+    name: "label",
+    type: "string",
+    default: "JSON document",
+    group: "General",
+  },
+  {
+    name: "message",
+    type: "textarea",
+    default: "Imperative wrapper placeholder; replace with the real editor.",
+    group: "General",
+  },
+  {
+    name: "required",
+    label: "Requerido",
+    type: "boolean",
+    default: false,
+    group: "Validación",
+  },
+  {
+    name: "disabled",
+    label: "Deshabilitado",
+    type: "boolean",
+    default: false,
+    group: "Estado",
+  },
+  {
+    name: "readOnly",
+    label: "Solo lectura",
+    type: "boolean",
+    default: false,
+    group: "Estado",
+  },
+  {
+    name: "controlClasses",
+    label: "Clases del control",
+    type: "string",
+    default: "",
+    group: "Estilos",
+  },
+];
+
+export default function JsonEditorFieldStory(
+  props: Record<string, any> = {}
+) {
+  const {
+    value: valueProp = '{"hello":"world"}',
+    label = "JSON document",
+    message = "Imperative wrapper placeholder; replace with the real editor.",
+    required = false,
+    disabled = false,
+    readOnly = false,
+    controlClasses = "",
+  } = props;
+  const [value, setValue] = useSyncedState<string>(valueProp);
+  useFieldPropSync("json", { value: valueProp });
+
   return (
     <div data-testid="story-json-editor" className="p-2">
       <JsonEditorField
         name="json"
-        label="JSON document"
+        label={label}
         default={value}
-        message="Imperative wrapper placeholder; replace with the real editor."
+        required={required}
+        disabled={disabled}
+        readOnly={readOnly}
+        controlClasses={controlClasses}
+        message={message}
       />
       <button
         type="button"

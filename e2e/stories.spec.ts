@@ -48,6 +48,12 @@ test("every showcase story renders without a story error", async ({ page }) => {
         .first()
         .evaluate((element) => element.children.length);
       if (childCount === 0) failures.push(`${storyId}: rendered empty container`);
+      const attributesCount = Number(
+        (await container.first().getAttribute("data-attributes-count")) || 0
+      );
+      if (attributesCount === 0) {
+        failures.push(`${storyId}: no editable attributes declared`);
+      }
     }
 
     if (pageErrors.length) {

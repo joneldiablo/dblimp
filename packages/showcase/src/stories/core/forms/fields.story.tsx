@@ -7,6 +7,7 @@ import TextareaField from "@dblimp/core/forms/fields/textarea-field";
 import CheckboxField from "@dblimp/core/forms/fields/checkbox-field";
 import RadioField from "@dblimp/core/forms/fields/radio-field";
 
+import type { StoryAttribute } from "../../../types";
 import EventLog, { StoryFrame, registerCore, safeStringify } from "../shared";
 
 registerCore();
@@ -19,7 +20,79 @@ const watchedChannels = [
   "radio-demo",
 ];
 
-export default function FieldsStory() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "textLabel",
+    label: "Label Field",
+    type: "string",
+    default: "Field",
+    group: "Field",
+  },
+  {
+    name: "textPlaceholder",
+    label: "Placeholder Field",
+    type: "string",
+    default: "Escribe algo",
+    group: "Field",
+  },
+  {
+    name: "textDefault",
+    label: "Default Field",
+    type: "string",
+    default: "Hola",
+    group: "Field",
+  },
+  {
+    name: "selectLabel",
+    label: "Label SelectField",
+    type: "string",
+    default: "SelectField",
+    group: "SelectField",
+  },
+  {
+    name: "selectDefault",
+    label: "Default SelectField",
+    type: "string",
+    default: "a",
+    group: "SelectField",
+  },
+  {
+    name: "textareaLabel",
+    label: "Label TextareaField",
+    type: "string",
+    default: "TextareaField",
+    group: "TextareaField",
+  },
+  {
+    name: "textareaRows",
+    label: "Filas TextareaField",
+    type: "number",
+    default: 3,
+    min: 1,
+    max: 8,
+    step: 1,
+    group: "TextareaField",
+  },
+  {
+    name: "checkboxLabel",
+    label: "Label CheckboxField",
+    type: "string",
+    default: "CheckboxField",
+    group: "CheckboxField",
+  },
+];
+
+export default function FieldsStory(props: Record<string, any> = {}) {
+  const {
+    textLabel = "Field",
+    textPlaceholder = "Escribe algo",
+    textDefault = "Hola",
+    selectLabel = "SelectField",
+    selectDefault = "a",
+    textareaLabel = "TextareaField",
+    textareaRows = 3,
+    checkboxLabel = "CheckboxField",
+  } = props;
   const ownerRef = useRef(`fields-story-${Math.random().toString(36).slice(2)}`);
   const [values, setValues] = useState<Record<string, string>>({});
 
@@ -82,23 +155,25 @@ export default function FieldsStory() {
       <div className="row g-3">
         <div className="col-12 col-md-6">
           <Field
+            key={`text-${textDefault}`}
             name="field-demo"
             type="text"
-            label="Field"
-            placeholder="Escribe algo"
+            label={textLabel}
+            placeholder={textPlaceholder}
             floating={false}
-            default="Hola"
+            default={textDefault}
             message="Campo de texto base"
             _propsControl={{ "data-testid": "field-input" }}
           />
         </div>
         <div className="col-12 col-md-6">
           <SelectField
+            key={`select-${selectDefault}`}
             name="select-demo"
             type="text"
-            label="SelectField"
+            label={selectLabel}
             floating={false}
-            default="a"
+            default={selectDefault}
             options={[
               { label: "Opción A", value: "a" },
               { label: "Opción B", value: "b" },
@@ -111,9 +186,9 @@ export default function FieldsStory() {
           <TextareaField
             name="textarea-demo"
             type="text"
-            label="TextareaField"
+            label={textareaLabel}
             floating={false}
-            rows={3}
+            rows={Math.max(1, Number(textareaRows) || 3)}
             default="Notas iniciales"
             _propsControl={{ "data-testid": "textarea-input" }}
           />
@@ -122,7 +197,7 @@ export default function FieldsStory() {
           <CheckboxField
             name="checkbox-demo"
             type="checkbox"
-            label="CheckboxField"
+            label={checkboxLabel}
             labelInline
             default={false}
             _propsControl={{ "data-testid": "checkbox-input" }}

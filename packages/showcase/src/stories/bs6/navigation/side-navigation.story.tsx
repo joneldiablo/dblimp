@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { SideNavigation } from "@dblimp/bs6";
 import type { SideNavigationItem } from "@dblimp/bs6";
 
+import type { StoryAttribute } from "../../../types";
 import "./_register";
 import { useComponentValue, ValuePreview } from "./_helpers";
 
@@ -12,14 +13,57 @@ const MENU: SideNavigationItem[] = [
   { path: "/settings", label: "Settings", icon: "gear" },
 ];
 
-function SideNavigationDemo() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "menu",
+    type: "json",
+    default: MENU,
+    group: "Datos",
+    description:
+      "Menú JSON (array o registro) con path, label, icon y exact.",
+  },
+  {
+    name: "name",
+    type: "string",
+    default: "sideDemo",
+    group: "Eventos",
+    description: "Nombre de instancia usado en los canales change/select.",
+  },
+  {
+    name: "iconSize",
+    label: "Tamaño de iconos",
+    type: "range",
+    default: 36,
+    min: 16,
+    max: 64,
+    step: 2,
+    group: "Layout",
+    description: "Ancho/alto de iconos y botón de stick en píxeles.",
+  },
+  {
+    name: "className",
+    label: "Clases extra",
+    type: "string",
+    default: "",
+    group: "Estilos",
+  },
+];
+
+function SideNavigationDemo({ name, ...props }: Record<string, any>) {
   const sideRef = useRef<SideNavigation>(null);
   const stick = useComponentValue<Record<string, unknown>>(
     "change",
-    "sideDemo",
+    name,
     { stick: false }
   );
-  const selected = useComponentValue<unknown>("select", "sideDemo", "");
+  const selected = useComponentValue<unknown>("select", name, "");
+  const {
+    menu = MENU,
+    iconSize = 36,
+    className = "",
+  } = props;
+  const normalizedMenu =
+    Array.isArray(menu) || (menu && typeof menu === "object") ? menu : MENU;
   return (
     <div data-testid="story-side-navigation" className="p-2">
       <div
@@ -27,10 +71,12 @@ function SideNavigationDemo() {
         style={{ maxWidth: 280 }}
       >
         <SideNavigation
+          key={`${name}|${className}`}
           ref={sideRef}
-          name="sideDemo"
-          menu={MENU}
-          iconSize={36}
+          name={name}
+          className={className}
+          menu={normalizedMenu}
+          iconSize={iconSize}
         />
       </div>
       <button
@@ -51,10 +97,13 @@ function SideNavigationDemo() {
   );
 }
 
-export default function SideNavigationStory() {
+export default function SideNavigationStory(
+  props: Record<string, any> = {}
+) {
+  const { name = "sideDemo", ...rest } = props;
   return (
     <MemoryRouter initialEntries={["/"]}>
-      <SideNavigationDemo />
+      <SideNavigationDemo name={name} {...rest} />
     </MemoryRouter>
   );
 }

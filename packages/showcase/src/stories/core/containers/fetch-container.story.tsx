@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 
 import { FetchContainer } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../../types";
 import { StoryFrame, registerCore } from "../shared";
 
 registerCore();
@@ -13,11 +14,56 @@ const htmlPayload = `
   </div>
 `;
 
-export default function FetchContainerStory() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "htmlContent",
+    label: "HTML remoto (blob)",
+    type: "textarea",
+    default: htmlPayload,
+    group: "Contenido",
+    description: "HTML que se sirve desde un Blob URL local (sin red).",
+  },
+  {
+    name: "childText",
+    label: "Texto hijo React",
+    type: "string",
+    default: "Hijo React renderizado debajo del HTML inyectado por children.",
+    group: "Contenido",
+  },
+  {
+    name: "classes",
+    label: "Clases",
+    type: "string",
+    default: "p-3 border rounded",
+    group: "Estilos",
+  },
+  {
+    name: "fetchProps",
+    label: "fetchProps",
+    type: "json",
+    default: { method: "GET" },
+    group: "Petición",
+  },
+];
+
+export default function FetchContainerStory(props: Record<string, any> = {}) {
+  const {
+    htmlContent = htmlPayload,
+    childText = "Hijo React renderizado debajo del HTML inyectado por children.",
+    classes = "p-3 border rounded",
+    fetchProps: fetchPropsProp = { method: "GET" },
+  } = props;
   const containerRef = useRef<FetchContainer | null>(null);
+  const fetchProps =
+    fetchPropsProp && typeof fetchPropsProp === "object"
+      ? fetchPropsProp
+      : { method: "GET" };
   const objectUrl = useMemo(
-    () => URL.createObjectURL(new Blob([htmlPayload], { type: "text/html" })),
-    []
+    () =>
+      URL.createObjectURL(
+        new Blob([String(htmlContent ?? "")], { type: "text/html" })
+      ),
+    [htmlContent]
   );
 
   useEffect(() => {
@@ -44,15 +90,16 @@ export default function FetchContainerStory() {
         </button>
       </div>
       <FetchContainer
+        key={`fetch-${objectUrl}-${JSON.stringify(fetchProps)}`}
         ref={containerRef}
         name="fetch-demo"
         url={objectUrl}
-        fetchProps={{ method: "GET" }}
-        classes="p-3 border rounded"
+        fetchProps={fetchProps}
+        classes={classes}
         _props={{ "data-testid": "fetch-container-root" }}
       >
         <div className="small text-muted" data-testid="fetch-child">
-          Hijo React renderizado debajo del HTML inyectado por children.
+          {childText}
         </div>
       </FetchContainer>
     </StoryFrame>

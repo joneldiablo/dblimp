@@ -1,13 +1,85 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FullscreenContainer } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../../types";
 import { StoryFrame, registerCore } from "../shared";
 
 registerCore();
 
-export default function FullscreenContainerStory() {
-  const [overflow, setOverflow] = useState<"auto" | "hidden">("auto");
+export const attributes: StoryAttribute[] = [
+  {
+    name: "overflow",
+    label: "Overflow",
+    type: "select",
+    default: "auto",
+    options: [
+      { label: "auto", value: "auto" },
+      { label: "hidden", value: "hidden" },
+    ],
+    group: "Layout",
+  },
+  {
+    name: "gutter",
+    label: "Gutter",
+    type: "number",
+    default: 0,
+    min: 0,
+    max: 200,
+    step: 4,
+    group: "Layout",
+  },
+  {
+    name: "height",
+    label: "Altura demo (px)",
+    type: "number",
+    default: 240,
+    min: 120,
+    max: 600,
+    step: 20,
+    group: "Estilos",
+  },
+  {
+    name: "classes",
+    label: "Clases",
+    type: "string",
+    default: "p-2",
+    group: "Estilos",
+  },
+  {
+    name: "contentText",
+    label: "Texto intro",
+    type: "string",
+    default: "Contenido fullscreen con scroll interno.",
+    group: "Contenido",
+  },
+  {
+    name: "blockCount",
+    label: "Bloques altos",
+    type: "number",
+    default: 3,
+    min: 1,
+    max: 6,
+    step: 1,
+    group: "Contenido",
+  },
+];
+
+export default function FullscreenContainerStory(props: Record<string, any> = {}) {
+  const {
+    overflow: overflowProp = "auto",
+    gutter = 0,
+    height = 240,
+    classes = "p-2",
+    contentText = "Contenido fullscreen con scroll interno.",
+    blockCount = 3,
+  } = props;
+  const [overflow, setOverflow] = useState<"auto" | "hidden">(overflowProp);
+  useEffect(() => {
+    setOverflow(overflowProp);
+  }, [overflowProp]);
+  const blockTotal = Math.max(1, Math.min(6, Number(blockCount) || 1));
+  const blockColors = ["#eff6ff", "#dbeafe", "#bfdbfe"];
 
   return (
     <StoryFrame
@@ -39,26 +111,28 @@ export default function FullscreenContainerStory() {
       <FullscreenContainer
         name="fullscreen-demo"
         overflow={overflow}
-        gutter={0}
+        gutter={Number(gutter) || 0}
         style={{
-          height: 240,
+          height: Number(height) || 240,
           border: "1px solid #ced4da",
           borderRadius: 8,
         }}
-        classes="p-2"
+        classes={classes}
         _props={{ "data-testid": "fullscreen-container-root" }}
       >
         <div className="small" data-testid="fullscreen-content">
-          <p>Contenido fullscreen con scroll interno.</p>
-          <div style={{ height: 220, background: "#eff6ff" }}>
-            Bloque alto 1 (220px)
-          </div>
-          <div style={{ height: 220, background: "#dbeafe" }}>
-            Bloque alto 2 (220px)
-          </div>
-          <div style={{ height: 220, background: "#bfdbfe" }}>
-            Bloque alto 3 (220px)
-          </div>
+          <p>{contentText}</p>
+          {Array.from({ length: blockTotal }, (_, index) => (
+            <div
+              key={index}
+              style={{
+                height: 220,
+                background: blockColors[index % blockColors.length],
+              }}
+            >
+              Bloque alto {index + 1} (220px)
+            </div>
+          ))}
         </div>
       </FullscreenContainer>
     </StoryFrame>

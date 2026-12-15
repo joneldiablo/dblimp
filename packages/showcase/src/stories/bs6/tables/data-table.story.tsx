@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { emitComponentEvent, offEvent, onEvent } from "@dblimp/core";
 import { DataTable, AioTable, type AioTableProps } from "@dblimp/bs6";
 
+import type { StoryAttribute } from "../../../types";
 import EventLog from "./event-log";
 import { TableIconStyles, registerBs6Tables } from "./shared";
 
@@ -23,6 +24,81 @@ const STATIC_ROWS: StaticRow[] = [
   { id: 3, name: "Plugin Reportes", category: "Add-on", price: 15, created_at: "2025-03-02" },
   { id: 4, name: "Plugin Backups", category: "Add-on", price: 12.5, created_at: "2025-03-20" },
   { id: 5, name: "Soporte Prioritario", category: "Servicio", price: 49, created_at: "2025-04-01" },
+];
+
+const DEFAULT_DATA_TEXTS = {
+  refresh: "Refrescar",
+  show: "Mostrar",
+  records: "registros",
+  columns: "Columnas",
+  loading: "Cargando…",
+  retry: "Reintentar",
+  empty: "Sin registros",
+  error: "Error al cargar",
+};
+
+const DEFAULT_DATA_COLUMN_CONFIG = [
+  { name: "_todo", label: "", width: 48, classes: "text-center", visible: true },
+  { name: "id", label: "ID", type: "number", width: 64, visible: true },
+  { name: "name", label: "Nombre", sortable: true, visible: true },
+  { name: "category", label: "Categoría", sortable: true, visible: true },
+  {
+    name: "price",
+    label: "Precio",
+    type: "number",
+    sortable: true,
+    format: "currency",
+    visible: true,
+  },
+  { name: "created_at", label: "Creado", sortable: true, format: "date", visible: true },
+  { name: "actions", label: "Acciones", width: 110, visible: true },
+];
+
+export const attributes: StoryAttribute[] = [
+  {
+    name: "columns",
+    label: "Columnas",
+    type: "json",
+    default: DEFAULT_DATA_COLUMN_CONFIG,
+    group: "Columnas",
+    description:
+      "Configuración simplificada de columnas (name, label, sortable, visible, width, type, format).",
+  },
+  {
+    name: "rows",
+    label: "Filas (data)",
+    type: "json",
+    default: STATIC_ROWS,
+    group: "Datos",
+  },
+  {
+    name: "pageSizes",
+    label: "Tamaños de página",
+    type: "json",
+    default: [5, 10],
+    group: "Paginación",
+  },
+  {
+    name: "texts",
+    label: "Textos (texts)",
+    type: "json",
+    default: DEFAULT_DATA_TEXTS,
+    group: "Textos",
+  },
+  {
+    name: "columnSelector",
+    label: "Selector de columnas",
+    type: "boolean",
+    default: true,
+    group: "Toolbar",
+  },
+  {
+    name: "classes",
+    label: "Clases",
+    type: "string",
+    default: "",
+    group: "Estilos",
+  },
 ];
 
 const unwrap = <T,>(payload: any, name: string): T =>
@@ -46,7 +122,15 @@ const footerSlot = {
   _props: { "data-testid": "data-table-footer-slot" },
 };
 
-export default function DataTableStory() {
+export default function DataTableStory(props: Record<string, any> = {}) {
+  const {
+    columns: columnsConfig = DEFAULT_DATA_COLUMN_CONFIG,
+    rows: rowsInput = STATIC_ROWS,
+    pageSizes = [5, 10],
+    texts: textsConfig = DEFAULT_DATA_TEXTS,
+    columnSelector = true,
+    classes = "",
+  } = props;
   const tableRef = useRef<AioTable | null>(null);
   const ownerRef = useRef(`data-table-info-${Math.random().toString(36).slice(2)}`);
   const [selected, setSelected] = useState(0);
@@ -94,7 +178,8 @@ export default function DataTableStory() {
   }, []);
 
   const columns = useMemo<NonNullable<AioTableProps["columns"]>>(
-    () => ({
+    () => {
+      const baseColumns: Record<string, any> = {
       _todo: {
         label: "",
         width: 48,
@@ -141,8 +226,48 @@ export default function DataTableStory() {
           </button>
         ),
       },
-    }),
-    [handleRowAction, handleRowCheck]
+      };
+      const source =
+        columnsConfig && typeof columnsConfig === "object"
+          ? columnsConfig
+          : DEFAULT_DATA_COLUMN_CONFIG;
+      const entries = Array.isArray(source)
+        ? source.map(
+            (entry, index) =>
+              [String((entry as any)?.name ?? index), entry] as const
+          )
+        : Object.entries(source as Record<string, any>);
+      const result: Record<string, any> = {};
+      entries.forEach(([key, rawEntry]) => {
+        const entry = (
+          rawEntry && typeof rawEntry === "object" ? rawEntry : {}
+        ) as Record<string, any>;
+        const name = String(entry.name ?? key);
+        if (!name || entry.visible === false) return;
+        const base = baseColumns[name];
+        const col: Record<string, any> = base
+          ? { ...base }
+          : { label: entry.label ?? name };
+        if (entry.label !== undefined) col.label = entry.label;
+        if (entry.width !== undefined) col.width = entry.width;
+        if (entry.type !== undefined) col.type = entry.type;
+        if (entry.classes !== undefined) col.classes = entry.classes;
+        const sortable = entry.sortable ?? entry.orderable;
+        if (typeof sortable === "boolean") col.orderable = sortable;
+        if (entry.filterable === false || entry.filter === false) {
+          col.filter = false;
+        } else if (entry.filter && typeof entry.filter === "object") {
+          col.filter = entry.filter;
+        }
+        if (typeof entry.format === "string") col.format = entry.format;
+        if (entry.formatOpts && typeof entry.formatOpts === "object") {
+          col.formatOpts = entry.formatOpts;
+        }
+        result[name] = col;
+      });
+      return result;
+    },
+    [columnsConfig, handleRowAction, handleRowCheck]
   );
 
   const injectTestIds = useCallback((sectionName: string) => {
@@ -207,9 +332,13 @@ export default function DataTableStory() {
       <DataTable
         ref={tableRef}
         name="data-table-demo"
-        data={STATIC_ROWS}
+        data={Array.isArray(rowsInput) ? rowsInput : STATIC_ROWS}
         columns={columns}
-        pageSizes={[5, 10]}
+        pageSizes={
+          Array.isArray(pageSizes) && pageSizes.length ? pageSizes : [5, 10]
+        }
+        columnSelector={columnSelector}
+        classes={classes}
         mutations={injectTestIds}
         leftHeaderTable={headerSlot}
         leftFooterTable={footerSlot}
@@ -221,14 +350,8 @@ export default function DataTableStory() {
           </tr>
         }
         texts={{
-          refresh: "Refrescar",
-          show: "Mostrar",
-          records: "registros",
-          columns: "Columnas",
-          loading: "Cargando…",
-          retry: "Reintentar",
-          empty: "Sin registros",
-          error: "Error al cargar",
+          ...DEFAULT_DATA_TEXTS,
+          ...(textsConfig && typeof textsConfig === "object" ? textsConfig : {}),
         }}
       />
 

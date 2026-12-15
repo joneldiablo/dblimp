@@ -3,10 +3,69 @@ import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 
 import { CardPanelNavigation } from "@dblimp/cms";
 
+import type { StoryAttribute } from "../../../types";
 import { DEMO_MENU } from "../fixtures";
 import "../register";
 
-function CardPanelDemo() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "basePath",
+    label: "Ruta base",
+    type: "string",
+    default: "/",
+    group: "Navegación",
+    description: "Ruta donde se muestra el listado; el resto muestra el panel.",
+  },
+  {
+    name: "menu",
+    label: "Menú",
+    type: "json",
+    default: DEMO_MENU,
+    group: "Datos",
+    description: "Elementos JSON del menú de navegación.",
+  },
+  {
+    name: "content",
+    label: "Contenido",
+    type: "textarea",
+    default: "Contenido de la ruta",
+    group: "Contenido",
+    description: "Texto mostrado en el panel de ruta antes de la ruta actual.",
+  },
+  {
+    name: "classes",
+    label: "Clases",
+    type: "string",
+    default: "",
+    group: "Estilos",
+    description: "Clases Bootstrap aplicadas a CardPanelNavigation.",
+  },
+  {
+    name: "listLabel",
+    label: "Botón listado",
+    type: "string",
+    default: "Ver listado",
+    group: "Controles",
+  },
+  {
+    name: "detailLabel",
+    label: "Botón detalle",
+    type: "string",
+    default: "Ver panel de ruta",
+    group: "Controles",
+  },
+];
+
+function CardPanelDemo(props: Record<string, any>) {
+  const {
+    basePath = "/",
+    menu: menuProp = DEMO_MENU,
+    content = "Contenido de la ruta",
+    classes = "",
+    listLabel = "Ver listado",
+    detailLabel = "Ver panel de ruta",
+  } = props;
+  const menu = Array.isArray(menuProp) ? menuProp : DEMO_MENU;
   const location = useLocation();
   const navigate = useNavigate();
   const [path, setPath] = useState(location.pathname);
@@ -24,7 +83,7 @@ function CardPanelDemo() {
           data-testid="card-panel-go-list"
           onClick={() => navigate("/")}
         >
-          Ver listado
+          {listLabel}
         </button>
         <button
           type="button"
@@ -32,31 +91,34 @@ function CardPanelDemo() {
           data-testid="card-panel-go-detail"
           onClick={() => navigate("/servicios")}
         >
-          Ver panel de ruta
+          {detailLabel}
         </button>
         <span className="ms-auto small text-body-secondary">
           Ruta actual: <code data-testid="card-panel-path">{path}</code>
         </span>
       </div>
       <CardPanelNavigation
-        key={path}
+        key={JSON.stringify([menu, content, classes])}
         name="cardPanelNav"
-        basePath="/"
+        basePath={basePath}
         location={location}
-        menu={DEMO_MENU}
+        menu={menu}
+        classes={classes}
       >
         <div className="alert alert-info mb-0">
-          Contenido de la ruta <strong>{path}</strong>.
+          {content} <strong>{path}</strong>.
         </div>
       </CardPanelNavigation>
     </div>
   );
 }
 
-export default function CardPanelNavigationStory() {
+export default function CardPanelNavigationStory(
+  props: Record<string, any> = {}
+) {
   return (
     <MemoryRouter initialEntries={["/"]}>
-      <CardPanelDemo />
+      <CardPanelDemo {...props} />
     </MemoryRouter>
   );
 }

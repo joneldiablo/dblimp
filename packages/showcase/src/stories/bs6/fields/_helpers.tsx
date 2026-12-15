@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   emitEvent,
   offComponentEvent,
@@ -40,7 +40,13 @@ export function useComponentValue<T = unknown>(
 export function useFieldValue<T = unknown>(name: string, initial: T): T {
   const [value, setValue] = useState<T>(initial);
   const initialRef = useRef(initial);
+  initialRef.current = initial;
+  const prevName = useRef(name);
   useEffect(() => {
+    if (prevName.current !== name) {
+      prevName.current = name;
+      setValue(initialRef.current);
+    }
     const owner = `story-field-${name}`;
     const onChange = (payload: unknown) => {
       const detail =
@@ -79,6 +85,63 @@ export function emitUpdate(
   update: Record<string, unknown>
 ): void {
   emitEvent(`update.${name}`, update);
+}
+
+function serializeValue(value: unknown): string {
+  if (value === undefined) return "undefined";
+  if (typeof value === "function") return String(value);
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}
+
+/**
+ * Synchronizes attributes changed in the shell with a mounted field instance.
+ * Skips the initial mount (the field already receives defaults as props) and
+ * only emits the keys whose serialized value actually changed.
+ */
+export function useFieldPropSync(
+  name: string,
+  updates: Record<string, unknown>
+): void {
+  const first = useRef(true);
+  const previous = useRef<Record<string, string>>({});
+  const latest = useRef(updates);
+  latest.current = updates;
+  const signature = Object.entries(updates)
+    .map(([key, value]) => `${key}:${serializeValue(value)}`)
+    .join("|");
+  useEffect(() => {
+    const current = latest.current;
+    const nextPrevious: Record<string, string> = {};
+    Object.entries(current).forEach(([key, value]) => {
+      nextPrevious[key] = serializeValue(value);
+    });
+    if (first.current) {
+      first.current = false;
+      previous.current = nextPrevious;
+      return;
+    }
+    const changed: Record<string, unknown> = {};
+    Object.entries(current).forEach(([key, value]) => {
+      if (previous.current[key] !== nextPrevious[key]) changed[key] = value;
+    });
+    previous.current = nextPrevious;
+    if (Object.keys(changed).length) emitUpdate(name, changed);
+  }, [name, signature]);
+}
+
+/** Local state initialized from a prop and re-synced whenever the prop changes. */
+export function useSyncedState<T>(
+  propValue: T
+): [T, Dispatch<SetStateAction<T>>] {
+  const [value, setValue] = useState<T>(propValue);
+  useEffect(() => {
+    setValue(propValue);
+  }, [propValue]);
+  return [value, setValue];
 }
 
 /** Formats values for the small state preview shown under each story. */

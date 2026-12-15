@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   offComponentEvent,
   onComponentEvent,
@@ -11,7 +11,14 @@ export function useComponentValue<T = unknown>(
   initial: T
 ): T {
   const [value, setValue] = useState<T>(initial);
+  const initialRef = useRef(initial);
+  initialRef.current = initial;
+  const prevName = useRef(name);
   useEffect(() => {
+    if (prevName.current !== name) {
+      prevName.current = name;
+      setValue(initialRef.current);
+    }
     const owner = `story-${event}-${name}`;
     onComponentEvent(
       event,
@@ -28,6 +35,17 @@ export function useComponentValue<T = unknown>(
     return () => offComponentEvent(event, name, owner);
   }, [event, name]);
   return value;
+}
+
+/** Local state initialized from a prop and re-synced whenever the prop changes. */
+export function useSyncedState<T>(
+  propValue: T
+): [T, Dispatch<SetStateAction<T>>] {
+  const [value, setValue] = useState<T>(propValue);
+  useEffect(() => {
+    setValue(propValue);
+  }, [propValue]);
+  return [value, setValue];
 }
 
 export function formatValue(value: unknown): string {

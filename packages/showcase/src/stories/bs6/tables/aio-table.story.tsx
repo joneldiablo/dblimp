@@ -8,6 +8,7 @@ import {
 } from "@dblimp/core";
 import { AioTable, type AioTableProps } from "@dblimp/bs6";
 
+import type { StoryAttribute } from "../../../types";
 import EventLog from "./event-log";
 import { TableIconStyles, registerBs6Tables } from "./shared";
 
@@ -68,6 +69,112 @@ const ALL_COLUMN_NAMES = [
   "stock",
   "created_at",
   "actions",
+];
+
+const DEFAULT_AIO_TEXTS = {
+  refresh: "Refrescar",
+  show: "Mostrar",
+  records: "registros",
+  columns: "Columnas",
+  loading: "Cargando datos mock…",
+  retry: "Reintentar",
+  empty: "Sin productos para mostrar",
+  error: "No se pudieron cargar los productos",
+};
+
+const DEFAULT_AIO_COLUMN_CONFIG = [
+  { name: "_todo", label: "", width: 48, classes: "text-center", visible: true },
+  { name: "id", label: "ID", type: "number", sortable: true, width: 64, visible: true },
+  { name: "name", label: "Producto", sortable: true, filterable: true, visible: true },
+  { name: "category", label: "Categoría", sortable: true, filterable: true, visible: true },
+  { name: "status", label: "Estado", sortable: true, filterable: true, visible: true },
+  {
+    name: "price",
+    label: "Precio",
+    type: "number",
+    sortable: true,
+    format: "currency",
+    visible: true,
+  },
+  { name: "stock", label: "Stock", type: "number", sortable: true, format: "number", visible: true },
+  { name: "created_at", label: "Creado", sortable: true, format: "date", visible: true },
+  { name: "actions", label: "Acciones", width: 110, visible: true },
+];
+
+export const attributes: StoryAttribute[] = [
+  {
+    name: "columns",
+    label: "Columnas",
+    type: "json",
+    default: DEFAULT_AIO_COLUMN_CONFIG,
+    group: "Columnas",
+    description:
+      "Configuración simplificada de columnas (name, label, sortable, filterable, visible, width, type, format).",
+  },
+  {
+    name: "mode",
+    label: "Modo mock",
+    type: "select",
+    default: "normal",
+    options: [
+      { label: "Normal", value: "normal" },
+      { label: "Vacío", value: "empty" },
+      { label: "Error", value: "error" },
+      { label: "Loading", value: "loading" },
+    ],
+    group: "Datos mock",
+    description: "Estado simulado del fetcher local (normal/empty/error/loading).",
+  },
+  {
+    name: "pageSizes",
+    label: "Tamaños de página",
+    type: "json",
+    default: [5, 10, 20],
+    group: "Paginación",
+  },
+  {
+    name: "filterDelay",
+    label: "Filter delay (ms)",
+    type: "number",
+    default: 0,
+    min: 0,
+    max: 5000,
+    step: 50,
+    group: "Peticiones",
+  },
+  {
+    name: "loadDelay",
+    label: "Load delay (ms)",
+    type: "number",
+    default: 0,
+    min: 0,
+    max: 5000,
+    step: 50,
+    group: "Peticiones",
+  },
+  {
+    name: "texts",
+    label: "Textos (texts)",
+    type: "json",
+    default: DEFAULT_AIO_TEXTS,
+    group: "Textos",
+    description: "Etiquetas de toolbar/estados de la tabla.",
+  },
+  {
+    name: "columnSelector",
+    label: "Selector de columnas",
+    type: "boolean",
+    default: true,
+    group: "Toolbar",
+  },
+  {
+    name: "omnisearch",
+    label: "Omnisearch",
+    type: "boolean",
+    default: true,
+    group: "Toolbar",
+    description: "Activa la búsqueda global vinculada al campo aio-search.",
+  },
 ];
 
 const statusBadge: Record<string, string> = {
@@ -140,12 +247,22 @@ const rightFooterSlot = {
   _props: { "data-testid": "aio-right-footer-slot" },
 };
 
-export default function AioTableStory() {
+export default function AioTableStory(props: Record<string, any> = {}) {
+  const {
+    columns: columnsConfig = DEFAULT_AIO_COLUMN_CONFIG,
+    mode: modeProp = "normal",
+    pageSizes = [5, 10, 20],
+    filterDelay = 0,
+    loadDelay = 0,
+    texts: textsConfig = DEFAULT_AIO_TEXTS,
+    columnSelector = true,
+    omnisearch = true,
+  } = props;
   const tableRef = useRef<AioTable | null>(null);
-  const modeRef = useRef<MockMode>("normal");
+  const modeRef = useRef<MockMode>(modeProp);
   const ownerRef = useRef(`aio-info-${Math.random().toString(36).slice(2)}`);
 
-  const [mode, setModeState] = useState<MockMode>("normal");
+  const [mode, setModeState] = useState<MockMode>(modeProp);
   const [requestCount, setRequestCount] = useState(0);
   const [lastRequest, setLastRequest] = useState("—");
   const [lastAction, setLastAction] = useState("—");
@@ -331,7 +448,8 @@ export default function AioTableStory() {
   }, []);
 
   const columns = useMemo<NonNullable<AioTableProps["columns"]>>(
-    () => ({
+    () => {
+      const baseColumns: Record<string, any> = {
       _todo: {
         label: "",
         width: 48,
@@ -438,8 +556,64 @@ export default function AioTableStory() {
           </button>
         ),
       },
-    }),
-    [handleRowAction, handleRowCheck]
+      };
+      const source =
+        columnsConfig && typeof columnsConfig === "object"
+          ? columnsConfig
+          : DEFAULT_AIO_COLUMN_CONFIG;
+      const entries = Array.isArray(source)
+        ? source.map(
+            (entry, index) =>
+              [String((entry as any)?.name ?? index), entry] as const
+          )
+        : Object.entries(source as Record<string, any>);
+      const result: Record<string, any> = {};
+      entries.forEach(([key, rawEntry]) => {
+        const entry = (
+          rawEntry && typeof rawEntry === "object" ? rawEntry : {}
+        ) as Record<string, any>;
+        const name = String(entry.name ?? key);
+        if (!name || entry.visible === false) return;
+        const base = baseColumns[name];
+        const col: Record<string, any> = base
+          ? { ...base }
+          : { label: entry.label ?? name };
+        if (entry.label !== undefined) col.label = entry.label;
+        if (entry.width !== undefined) col.width = entry.width;
+        if (entry.type !== undefined) col.type = entry.type;
+        if (entry.classes !== undefined) col.classes = entry.classes;
+        const sortable = entry.sortable ?? entry.orderable;
+        if (typeof sortable === "boolean") col.orderable = sortable;
+        const filterable = entry.filterable;
+        if (filterable === false || entry.filter === false) {
+          col.filter = false;
+        } else if (filterable === true && !col.filter) {
+          col.filter = {
+            name: `filters.${name}`,
+            component: "Field",
+            label: col.label ?? name,
+            placeholder: `Filtrar ${String(col.label ?? name).toLowerCase()}…`,
+            floating: false,
+          };
+        } else if (entry.filter && typeof entry.filter === "object") {
+          col.filter = entry.filter;
+        }
+        if (
+          entry.label !== undefined &&
+          col.filter &&
+          typeof col.filter === "object"
+        ) {
+          col.filter = { ...col.filter, label: entry.label };
+        }
+        if (typeof entry.format === "string") col.format = entry.format;
+        if (entry.formatOpts && typeof entry.formatOpts === "object") {
+          col.formatOpts = entry.formatOpts;
+        }
+        result[name] = col;
+      });
+      return result;
+    },
+    [columnsConfig, handleRowAction, handleRowCheck]
   );
 
   const injectTestIds = useCallback((sectionName: string) => {
@@ -480,6 +654,13 @@ export default function AioTableStory() {
     setModeState(next);
     void tableRef.current?.loadData({}, 0);
   };
+
+  const previousModeProp = useRef<MockMode>(modeProp);
+  useEffect(() => {
+    if (previousModeProp.current === modeProp) return;
+    previousModeProp.current = modeProp;
+    changeMode(modeProp);
+  }, [modeProp]);
 
   const goToPage = (page: number) => {
     tableRef.current?.onPageChange({ pagination: page });
@@ -623,10 +804,13 @@ export default function AioTableStory() {
         apiService="/api/mock-products"
         fetcher={fetcher}
         columns={columns}
-        pageSizes={[5, 10, 20]}
-        omnisearch="aio-search"
-        filterDelay={0}
-        loadDelay={0}
+        pageSizes={
+          Array.isArray(pageSizes) && pageSizes.length ? pageSizes : [5, 10, 20]
+        }
+        omnisearch={omnisearch ? "aio-search" : undefined}
+        columnSelector={columnSelector}
+        filterDelay={typeof filterDelay === "number" ? filterDelay : 0}
+        loadDelay={typeof loadDelay === "number" ? loadDelay : 0}
         mutations={injectTestIds}
         leftHeaderTable={leftHeaderSlot}
         centerHeaderTable={searchFieldSchema}
@@ -652,14 +836,8 @@ export default function AioTableStory() {
           colName === "price" ? { classes: "text-end fw-semibold" } : undefined
         }
         texts={{
-          refresh: "Refrescar",
-          show: "Mostrar",
-          records: "registros",
-          columns: "Columnas",
-          loading: "Cargando datos mock…",
-          retry: "Reintentar",
-          empty: "Sin productos para mostrar",
-          error: "No se pudieron cargar los productos",
+          ...DEFAULT_AIO_TEXTS,
+          ...(textsConfig && typeof textsConfig === "object" ? textsConfig : {}),
         }}
       />
 

@@ -1,15 +1,69 @@
 import { ComplexComponent } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../types";
 import { StoryFrame, registerCore } from "./shared";
 
 registerCore();
 
-const schema = {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "userName",
+    label: "user.name",
+    type: "string",
+    default: "Ada Lovelace",
+    group: "Datos",
+  },
+  {
+    name: "userRole",
+    label: "user.role",
+    type: "string",
+    default: "Engineer",
+    group: "Datos",
+  },
+  {
+    name: "project",
+    label: "project",
+    type: "string",
+    default: "Showcase Core",
+    group: "Datos",
+  },
+  {
+    name: "items",
+    label: "items",
+    type: "json",
+    default: ["Schema-first", "Eventos", "Container queries"],
+    group: "Datos",
+  },
+  {
+    name: "itemCount",
+    label: "items declarados",
+    type: "number",
+    default: 3,
+    min: 0,
+    max: 20,
+    step: 1,
+    group: "Datos",
+  },
+  {
+    name: "cardClasses",
+    label: "Clases del card",
+    type: "string",
+    default: "p-3 border rounded bg-light",
+    group: "Estilos",
+  },
+];
+
+const DEFAULT_ITEMS = ["Schema-first", "Eventos", "Container queries"];
+
+const buildSchema = (config: {
+  cardClasses: string;
+  itemTotal: number;
+}) => ({
   view: {
     card: {
       name: "complexCard",
       component: "Container",
-      classes: "p-3 border rounded bg-light",
+      classes: config.cardClasses,
       fullWidth: true,
       content: {
         title: {
@@ -69,9 +123,20 @@ const schema = {
     },
   },
   rules: {},
-};
+});
 
-export default function ComplexComponentStory() {
+export default function ComplexComponentStory(props: Record<string, any> = {}) {
+  const {
+    userName = "Ada Lovelace",
+    userRole = "Engineer",
+    project = "Showcase Core",
+    items = DEFAULT_ITEMS,
+    itemCount = 3,
+    cardClasses = "p-3 border rounded bg-light",
+  } = props;
+  const itemList = Array.isArray(items) ? items : DEFAULT_ITEMS;
+  const itemTotal = Number.isFinite(Number(itemCount)) ? Number(itemCount) : 3;
+  const schema = buildSchema({ cardClasses, itemTotal: itemTotal || 0 });
   return (
     <StoryFrame
       testId="story-complex-component"
@@ -81,14 +146,14 @@ export default function ComplexComponentStory() {
       <ComplexComponent
         name="complex-component-demo"
         schema={schema}
-        user={{ name: "Ada Lovelace", role: "Engineer" }}
-        project="Showcase Core"
-        items={["Schema-first", "Eventos", "Container queries"]}
-        itemCount={3}
+        user={{ name: userName, role: userRole }}
+        project={project}
+        items={itemList}
+        itemCount={itemTotal}
         _props={{ "data-testid": "complex-component-root" }}
       />
       <div className="small text-muted mt-2" data-testid="complex-data-probe">
-        user.name = Ada Lovelace · items[0] = Schema-first
+        user.name = {userName} · items[0] = {String(itemList[0] ?? "—")}
       </div>
     </StoryFrame>
   );

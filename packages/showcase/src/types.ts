@@ -50,11 +50,47 @@ export const PACKAGE_ORDER: PackageId[] = [
   "youtube",
 ];
 
+export type StoryAttributeType =
+  | "string"
+  | "textarea"
+  | "number"
+  | "range"
+  | "boolean"
+  | "select"
+  | "json"
+  | "color";
+
+export interface StoryAttributeOption {
+  label: string;
+  value: unknown;
+}
+
+/**
+ * Editable property exposed in the shell "Atributos" modal.
+ * Stories receive the current values as props on their default component.
+ */
+export interface StoryAttribute {
+  name: string;
+  label?: string;
+  type?: StoryAttributeType;
+  default?: unknown;
+  options?: StoryAttributeOption[];
+  min?: number;
+  max?: number;
+  step?: number;
+  placeholder?: string;
+  description?: string;
+  group?: string;
+}
+
+export type StoryProps = Record<string, any>;
+
 export interface StoryModule {
   default?: ComponentType<any>;
-  render?: () => ReactNode;
+  render?: (props: StoryProps) => ReactNode;
   schema?: unknown;
   events?: string[];
+  attributes?: StoryAttribute[];
 }
 
 export interface StoryDescriptor {

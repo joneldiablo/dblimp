@@ -2,11 +2,64 @@ import { useCallback, useState } from "react";
 
 import { JsonRenderContainer, type ResizeResponse } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../types";
 import { StoryFrame, registerCore } from "./shared";
 
 registerCore();
 
-const view = {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "titleA",
+    label: "Título Card A",
+    type: "string",
+    default: "Card A",
+    group: "Contenido",
+  },
+  {
+    name: "titleB",
+    label: "Título Card B",
+    type: "string",
+    default: "Card B",
+    group: "Contenido",
+  },
+  {
+    name: "textA",
+    label: "Texto Card A",
+    type: "string",
+    default: "Renderizada desde view JSON.",
+    group: "Contenido",
+  },
+  {
+    name: "textB",
+    label: "Texto Card B",
+    type: "string",
+    default: "Cambia el ancho del preview para ver el grid.",
+    group: "Contenido",
+  },
+  {
+    name: "rowClasses",
+    label: "rowClasses",
+    type: "string",
+    default: "row g-2",
+    group: "Layout",
+  },
+  {
+    name: "colClasses",
+    label: "colClasses",
+    type: "json",
+    default: "col-12 col-md-6",
+    group: "Layout",
+  },
+  {
+    name: "classes",
+    label: "Clases del contenedor",
+    type: "string",
+    default: "p-3 border rounded",
+    group: "Estilos",
+  },
+];
+
+const buildView = (config: Record<string, any>) => ({
   intro: {
     name: "jrcIntro",
     tag: "h3",
@@ -22,8 +75,8 @@ const view = {
   grid: {
     name: "jrcGrid",
     component: "GridContainer",
-    rowClasses: "row g-2",
-    colClasses: "col-12 col-md-6",
+    rowClasses: config.rowClasses,
+    colClasses: config.colClasses,
     content: {
       cardA: {
         name: "jrcCardA",
@@ -34,11 +87,11 @@ const view = {
             tag: "div",
             classes: "card-body",
             content: {
-              titleA: { tag: "h4", classes: "h6", content: "Card A" },
+              titleA: { tag: "h4", classes: "h6", content: config.titleA },
               textA: {
                 tag: "p",
                 classes: "small mb-0",
-                content: "Renderizada desde view JSON.",
+                content: config.textA,
               },
             },
           },
@@ -53,11 +106,11 @@ const view = {
             tag: "div",
             classes: "card-body",
             content: {
-              titleB: { tag: "h4", classes: "h6", content: "Card B" },
+              titleB: { tag: "h4", classes: "h6", content: config.titleB },
               textB: {
                 tag: "p",
                 classes: "small mb-0",
-                content: "Cambia el ancho del preview para ver el grid.",
+                content: config.textB,
               },
             },
           },
@@ -65,13 +118,30 @@ const view = {
       },
     },
   },
-};
+});
 
-export default function JsonRenderContainerStory() {
+export default function JsonRenderContainerStory(props: Record<string, any> = {}) {
+  const {
+    titleA = "Card A",
+    titleB = "Card B",
+    textA = "Renderizada desde view JSON.",
+    textB = "Cambia el ancho del preview para ver el grid.",
+    rowClasses = "row g-2",
+    colClasses = "col-12 col-md-6",
+    classes = "p-3 border rounded",
+  } = props;
   const [size, setSize] = useState<ResizeResponse | null>(null);
   const onResize = useCallback((response: ResizeResponse) => {
     setSize(response);
   }, []);
+  const view = buildView({
+    titleA,
+    titleB,
+    textA,
+    textB,
+    rowClasses,
+    colClasses,
+  });
 
   return (
     <StoryFrame
@@ -102,7 +172,7 @@ export default function JsonRenderContainerStory() {
       <JsonRenderContainer
         name="json-render-container-demo"
         view={view}
-        classes="p-3 border rounded"
+        classes={classes}
         _props={{ "data-testid": "json-render-container-root" }}
         onResize={onResize}
       />

@@ -2,11 +2,76 @@ import { useCallback, useState } from "react";
 
 import { ListContainer, type ResizeResponse } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../../types";
 import { StoryFrame, registerCore } from "../shared";
 
 registerCore();
 
-export default function ListContainerStory() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "tag",
+    label: "Tag",
+    type: "select",
+    default: "ul",
+    options: [
+      { label: "ul", value: "ul" },
+      { label: "ol", value: "ol" },
+      { label: "div", value: "div" },
+    ],
+    group: "Layout",
+  },
+  {
+    name: "fullWidth",
+    label: "Full width",
+    type: "boolean",
+    default: true,
+    group: "Layout",
+  },
+  { name: "fluid", label: "Fluid", type: "boolean", default: true, group: "Layout" },
+  {
+    name: "liClasses",
+    label: "Clases de li",
+    type: "string",
+    default: "list-group-item",
+    group: "Estilos",
+  },
+  {
+    name: "classes",
+    label: "Clases del contenedor",
+    type: "string",
+    default: "list-group p-0 border rounded",
+    group: "Estilos",
+  },
+  {
+    name: "itemCount",
+    label: "Cantidad de items",
+    type: "number",
+    default: 3,
+    min: 1,
+    max: 8,
+    step: 1,
+    group: "Contenido",
+  },
+  {
+    name: "itemPrefix",
+    label: "Prefijo de items",
+    type: "string",
+    default: "Elemento",
+    group: "Contenido",
+  },
+];
+
+export default function ListContainerStory(props: Record<string, any> = {}) {
+  const {
+    tag = "ul",
+    fullWidth = true,
+    fluid = true,
+    liClasses = "list-group-item",
+    classes = "list-group p-0 border rounded",
+    itemCount = 3,
+    itemPrefix = "Elemento",
+  } = props;
+  const itemTotal = Math.max(1, Number(itemCount) || 1);
   const [info, setInfo] = useState<ResizeResponse | null>(null);
   const onResize = useCallback((response: ResizeResponse) => {
     setInfo(response);
@@ -28,16 +93,19 @@ export default function ListContainerStory() {
       </div>
       <ListContainer
         name="list-demo"
-        tag="ul"
-        fullWidth
-        liClasses="list-group-item"
+        tag={tag}
+        fullWidth={fullWidth}
+        fluid={fluid}
+        liClasses={liClasses}
         onResize={onResize}
-        classes="list-group p-0 border rounded"
+        classes={classes}
         _props={{ "data-testid": "list-container-root" }}
       >
-        <span data-testid="list-item-1">Elemento 1 (odd)</span>
-        <span data-testid="list-item-2">Elemento 2 (even)</span>
-        <span data-testid="list-item-3">Elemento 3 (odd)</span>
+        {Array.from({ length: itemTotal }, (_, index) => (
+          <span key={index} data-testid={`list-item-${index + 1}`}>
+            {itemPrefix} {index + 1} ({index % 2 === 0 ? "odd" : "even"})
+          </span>
+        ))}
       </ListContainer>
     </StoryFrame>
   );

@@ -2,9 +2,69 @@ import { useRef, useState } from "react";
 
 import DropdownButtonContainer from "@dblimp/bs6/containers/dropdown-button-container";
 
+import type { StoryAttribute } from "../../../types";
 import { ControlBar, StoryFrame } from "../actions/story-kit";
 
-export default function DropdownButtonStory() {
+const DEFAULT_MENU = [
+  { label: "Profile", value: "profile" },
+  { label: "Settings", value: "settings" },
+  { label: "Disabled action", value: "disabled", disabled: true },
+  { label: "Sign out", value: "logout" },
+];
+
+const DEFAULT_DROPDOWN_OPTIONS = { placement: "bottom-start" };
+
+export const attributes: StoryAttribute[] = [
+  {
+    name: "menu",
+    label: "Menu (JSON)",
+    type: "json",
+    default: DEFAULT_MENU,
+    group: "Contenido",
+    description: "Array de items { label, value, disabled }.",
+  },
+  {
+    name: "label",
+    label: "Label",
+    type: "string",
+    default: "Actions",
+    group: "Contenido",
+    description: "Texto del botón que dispara el menú.",
+  },
+  {
+    name: "buttonClasses",
+    label: "Button classes",
+    type: "string",
+    default: "btn btn-secondary",
+    group: "Estilos",
+    description: "Clases Bootstrap 6 del botón trigger.",
+  },
+  {
+    name: "disabled",
+    label: "Deshabilitado",
+    type: "boolean",
+    default: false,
+    group: "Estado",
+    description: "Deshabilita visualmente el trigger.",
+  },
+  {
+    name: "dropdownOptions",
+    label: "Opciones (JSON)",
+    type: "json",
+    default: DEFAULT_DROPDOWN_OPTIONS,
+    group: "Opciones",
+    description: "Opciones pasadas al plugin Menu de Bootstrap 6 (placement, etc.).",
+  },
+];
+
+export default function DropdownButtonStory(props: Record<string, any> = {}) {
+  const {
+    menu: menuProp = DEFAULT_MENU,
+    label = "Actions",
+    buttonClasses = "btn btn-secondary",
+    disabled = false,
+    dropdownOptions: dropdownOptionsProp = DEFAULT_DROPDOWN_OPTIONS,
+  } = props;
   const rootRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState("none");
 
@@ -14,24 +74,30 @@ export default function DropdownButtonStory() {
       ?.click();
   };
 
-  const menu = [
-    {
-      label: "Profile",
-      value: "profile",
-      onClick: () => setSelected("Profile"),
-    },
-    {
-      label: "Settings",
-      value: "settings",
-      onClick: () => setSelected("Settings"),
-    },
-    { label: "Disabled action", value: "disabled", disabled: true },
-    {
-      label: "Sign out",
-      value: "logout",
-      onClick: () => setSelected("Sign out"),
-    },
-  ];
+  const rawMenu = Array.isArray(menuProp) ? menuProp : DEFAULT_MENU;
+  const menu = rawMenu.map((item, index) => {
+    const entry =
+      item && typeof item === "object" && !Array.isArray(item)
+        ? (item as Record<string, any>)
+        : { label: String(item ?? `Item ${index + 1}`), value: String(index) };
+    const itemLabel = entry.label ?? entry.value ?? `Item ${index + 1}`;
+    const itemValue = entry.value ?? entry.label ?? index;
+    const itemDisabled = !!entry.disabled;
+    return {
+      label: itemLabel,
+      value: itemValue,
+      disabled: itemDisabled,
+      onClick: itemDisabled
+        ? undefined
+        : () => setSelected(String(itemLabel)),
+    };
+  });
+  const dropdownOptions =
+    dropdownOptionsProp &&
+    typeof dropdownOptionsProp === "object" &&
+    !Array.isArray(dropdownOptionsProp)
+      ? dropdownOptionsProp
+      : DEFAULT_DROPDOWN_OPTIONS;
 
   return (
     <div ref={rootRef}>
@@ -61,9 +127,11 @@ export default function DropdownButtonStory() {
           <DropdownButtonContainer
             name="dropdownButtonDemo"
             menu={menu}
-            dropdownOptions={{ placement: "bottom-start" }}
+            buttonClasses={buttonClasses}
+            disabled={disabled}
+            dropdownOptions={dropdownOptions}
           >
-            Actions
+            {label}
           </DropdownButtonContainer>
         </div>
 

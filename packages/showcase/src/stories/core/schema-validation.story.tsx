@@ -4,72 +4,133 @@ import {
   validateSchemaComponents,
 } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../types";
 import { StoryFrame, registerCore } from "./shared";
 
 registerCore();
 
-const sampleSchema = {
-  view: {
-    name: "validationRoot",
-    component: "Container",
-    content: {
-      grid: {
-        name: "validationGrid",
-        component: "GridContainer",
-        content: {
-          image: {
-            name: "validationImage",
-            component: "Image",
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E",
-          },
-          missingCard: {
-            name: "validationMissingCard",
-            component: "GhostCard",
-          },
-          missingTable: {
-            name: "validationMissingTable",
-            component: "GhostTable",
+const DEFAULT_WHITELIST = ["Container", "GridContainer", "Image"];
+
+export const attributes: StoryAttribute[] = [
+  {
+    name: "ghostCard",
+    label: "Componente faltante 1",
+    type: "string",
+    default: "GhostCard",
+    group: "Schema",
+  },
+  {
+    name: "ghostTable",
+    label: "Componente faltante 2",
+    type: "string",
+    default: "GhostTable",
+    group: "Schema",
+  },
+  {
+    name: "definitionComponent",
+    label: "Componente en definitions",
+    type: "string",
+    default: "GhostDefinition",
+    group: "Schema",
+  },
+  {
+    name: "whitelist",
+    label: "Whitelist explícita",
+    type: "json",
+    default: DEFAULT_WHITELIST,
+    group: "Validación",
+  },
+  {
+    name: "validItemComponent",
+    label: "Componente item válido",
+    type: "string",
+    default: "Later",
+    group: "Schema",
+  },
+];
+
+const buildSchema = (config: {
+  ghostCard: string;
+  ghostTable: string;
+  definitionComponent: string;
+  validItemComponent: string;
+}) => {
+  const sampleSchema = {
+    view: {
+      name: "validationRoot",
+      component: "Container",
+      content: {
+        grid: {
+          name: "validationGrid",
+          component: "GridContainer",
+          content: {
+            image: {
+              name: "validationImage",
+              component: "Image",
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E",
+            },
+            missingCard: {
+              name: "validationMissingCard",
+              component: config.ghostCard,
+            },
+            missingTable: {
+              name: "validationMissingTable",
+              component: config.ghostTable,
+            },
           },
         },
       },
     },
-  },
-  definitions: {
-    ghost: {
-      name: "validationGhost",
-      component: "GhostDefinition",
+    definitions: {
+      ghost: {
+        name: "validationGhost",
+        component: config.definitionComponent,
+      },
     },
-  },
-};
+  };
 
-const validSchema = {
-  view: {
-    name: "validRoot",
-    component: "Container",
-    content: {
-      list: {
-        name: "validList",
-        component: "ListContainer",
-        content: {
-          item: {
-            name: "validLater",
-            component: "Later",
+  const validSchema = {
+    view: {
+      name: "validRoot",
+      component: "Container",
+      content: {
+        list: {
+          name: "validList",
+          component: "ListContainer",
+          content: {
+            item: {
+              name: "validLater",
+              component: config.validItemComponent,
+            },
           },
         },
       },
     },
-  },
+  };
+  return { sampleSchema, validSchema };
 };
 
-export default function SchemaValidationStory() {
+export default function SchemaValidationStory(props: Record<string, any> = {}) {
+  const {
+    ghostCard = "GhostCard",
+    ghostTable = "GhostTable",
+    definitionComponent = "GhostDefinition",
+    whitelist = DEFAULT_WHITELIST,
+    validItemComponent = "Later",
+  } = props;
+  const whitelistList = Array.isArray(whitelist)
+    ? whitelist.map(String)
+    : DEFAULT_WHITELIST;
+  const { sampleSchema, validSchema } = buildSchema({
+    ghostCard,
+    ghostTable,
+    definitionComponent,
+    validItemComponent,
+  });
   const registry = getComponents();
   const references = collectSchemaComponents(sampleSchema);
   const issues = validateSchemaComponents(sampleSchema, registry);
-  const issuesWithList = validateSchemaComponents(sampleSchema, [
-    "Container",
-    "GridContainer",
-    "Image",
-  ]);
+  const issuesWithList = validateSchemaComponents(sampleSchema, whitelistList);
   const validIssues = validateSchemaComponents(validSchema, [
     "Container",
     "ListContainer",
@@ -155,7 +216,7 @@ export default function SchemaValidationStory() {
         </div>
         <div className="card-body small">
           <div data-testid="validation-whitelist-count">
-            Whitelist [Container, GridContainer, Image] → issues:{" "}
+            Whitelist [{whitelistList.join(", ")}] → issues:{" "}
             {issuesWithList.length}
           </div>
           <div data-testid="validation-whitelist-components">

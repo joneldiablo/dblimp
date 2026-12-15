@@ -122,6 +122,60 @@ test.describe("DBLimp showcase workbench", () => {
     ).toBeVisible();
   });
 
+  test("attributes modal edits component props live and resets defaults", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "bs6/actions/action");
+    const attributesButton = page.getByTestId("attributes-button");
+    await expect(attributesButton).toContainText("Atributos (8)");
+    await attributesButton.click();
+    await expect(page.getByTestId("attributes-modal")).toBeVisible();
+
+    await page.getByTestId("attribute-label").fill("Guardar cambios");
+    await expect(frame.getByTestId("action-click")).toContainText(
+      "Guardar cambios"
+    );
+
+    await page.getByTestId("attribute-disabled").check();
+    await expect(frame.getByTestId("action-click")).toBeDisabled();
+
+    await page.getByTestId("attribute-icon").fill("");
+    await expect(frame.getByTestId("action-click")).not.toContainText("check");
+
+    await page.getByTestId("attributes-reset").click();
+    await expect(frame.getByTestId("action-click")).toContainText(
+      "Save changes"
+    );
+    await expect(frame.getByTestId("action-click")).toBeEnabled();
+
+    await page.getByTestId("attributes-close-footer").click();
+    await expect(page.getByTestId("attributes-modal")).toHaveCount(0);
+  });
+
+  test("attributes modal exposes editable attributes across showcase packages", async ({
+    page,
+  }) => {
+    const sampleStories = [
+      "core/containers/container",
+      "bs6/fields/select",
+      "bs6/tables/aio-table",
+      "bs5/actions/action",
+      "cms/components/header-blog",
+      "chartjs/components/bar-chart",
+    ];
+    for (const storyId of sampleStories) {
+      await openStory(page, storyId);
+      const button = page.getByTestId("attributes-button");
+      await expect(button).toContainText(/Atributos \([1-9]/);
+      await button.click();
+      await expect(page.getByTestId("attributes-modal")).toBeVisible();
+      const rows = page.locator(".showcase-attribute-row");
+      expect(await rows.count()).toBeGreaterThan(0);
+      await page.getByTestId("attributes-close").click();
+      await expect(page.getByTestId("attributes-modal")).toHaveCount(0);
+    }
+  });
+
   test("bs6 Modal dialog opens and closes with lifecycle events", async ({ page }) => {
     const frame = await openStory(page, "bs6/containers/modal");
     await frame.getByTestId("open-modal").click();

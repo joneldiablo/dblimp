@@ -11,6 +11,7 @@ import {
   type ComponentProps,
 } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../types";
 import { StoryFrame, registerCore } from "./shared";
 
 registerCore();
@@ -19,10 +20,11 @@ class DependencyLeaf extends Component<ComponentProps> {
   static jsClass = "DependencyLeaf";
 
   protected content(children: ReactNode = this.props.children): ReactNode {
+    const tone = String((this.props as any).tone ?? "text-bg-success");
     return (
       <span
         data-testid="registry-leaf-rendered"
-        className="badge text-bg-success"
+        className={`badge ${tone}`}
       >
         {children}
       </span>
@@ -39,7 +41,7 @@ class DependencyParent extends Component<ComponentProps> {
     return (
       <div
         data-testid="registry-parent-rendered"
-        className="p-3 border rounded bg-light"
+        className={String((this.props as any).panelClasses ?? "p-3 border rounded bg-light")}
       >
         {children}
       </div>
@@ -49,21 +51,63 @@ class DependencyParent extends Component<ComponentProps> {
 
 addComponents({ DependencyParent });
 
-const probeSchema = {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "leafText",
+    label: "Texto del leaf",
+    type: "string",
+    default: "Leaf resuelto vía dependencies",
+    group: "Schema",
+  },
+  {
+    name: "leafTone",
+    label: "Tono del badge",
+    type: "select",
+    default: "text-bg-success",
+    options: [
+      { label: "Success", value: "text-bg-success" },
+      { label: "Info", value: "text-bg-info" },
+      { label: "Warning", value: "text-bg-warning" },
+      { label: "Danger", value: "text-bg-danger" },
+    ],
+    group: "Estilos",
+  },
+  {
+    name: "panelClasses",
+    label: "Clases del panel",
+    type: "string",
+    default: "p-3 border rounded bg-light",
+    group: "Estilos",
+  },
+];
+
+const buildProbeSchema = (config: {
+  leafText: string;
+  leafTone: string;
+  panelClasses: string;
+}) => ({
   view: {
     name: "registryProbe",
     component: "DependencyParent",
+    panelClasses: config.panelClasses,
     content: {
       badge: {
         name: "registryProbeBadge",
         component: "DependencyLeaf",
-        content: "Leaf resuelto vía dependencies",
+        tone: config.leafTone,
+        content: config.leafText,
       },
     },
   },
-};
+});
 
-export default function ComponentRegistryStory() {
+export default function ComponentRegistryStory(props: Record<string, any> = {}) {
+  const {
+    leafText = "Leaf resuelto vía dependencies",
+    leafTone = "text-bg-success",
+    panelClasses = "p-3 border rounded bg-light",
+  } = props;
+  const probeSchema = buildProbeSchema({ leafText, leafTone, panelClasses });
   const renderer = useMemo(() => new JsonRender({ name: "registryStory" }), []);
   const registry = getComponents();
   const names = Object.keys(registry).sort();

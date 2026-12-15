@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Container from "@dblimp/bs6/containers/container";
 
+import type { StoryAttribute } from "../../../types";
 import { ControlBar, StoryFrame } from "../actions/story-kit";
 
 interface ResizeInfo {
@@ -9,11 +10,70 @@ interface ResizeInfo {
   breakpoint?: string;
 }
 
-export default function ContainerStory() {
-  const [fluid, setFluid] = useState(false);
-  const [fullWidth, setFullWidth] = useState(false);
+const DEFAULT_RESPONSIVE = {
+  xs: { padding: "0.5rem", backgroundColor: "#e7f1ff" },
+  md: { padding: "1rem", backgroundColor: "#d1e7dd" },
+  lg: { padding: "1.5rem", backgroundColor: "#fff3cd" },
+};
+
+export const attributes: StoryAttribute[] = [
+  {
+    name: "fluid",
+    label: "Fluid",
+    type: "boolean",
+    default: false,
+    group: "Estado",
+    description: "Usa container-fluid en lugar de container.",
+  },
+  {
+    name: "fullWidth",
+    label: "Full width",
+    type: "boolean",
+    default: false,
+    group: "Estado",
+    description: "Omite las clases de ancho de Bootstrap.",
+  },
+  {
+    name: "xsClasses",
+    label: "Clases",
+    type: "string",
+    default: "border rounded p-2",
+    group: "Estilos",
+    description: "Clases extra aplicadas al contenedor.",
+  },
+  {
+    name: "responsive",
+    label: "Responsive (JSON)",
+    type: "json",
+    default: DEFAULT_RESPONSIVE,
+    group: "Estilos",
+    description: "Mapa breakpoint → estilos CSS compilado a reglas @container.",
+  },
+];
+
+export default function ContainerStory(props: Record<string, any> = {}) {
+  const {
+    fluid: fluidProp = false,
+    fullWidth: fullWidthProp = false,
+    xsClasses = "border rounded p-2",
+    responsive = DEFAULT_RESPONSIVE,
+  } = props;
+  const [fluid, setFluid] = useState(!!fluidProp);
+  const [fullWidth, setFullWidth] = useState(!!fullWidthProp);
   const [resize, setResize] = useState<ResizeInfo | null>(null);
 
+  useEffect(() => {
+    setFluid(!!fluidProp);
+  }, [fluidProp]);
+
+  useEffect(() => {
+    setFullWidth(!!fullWidthProp);
+  }, [fullWidthProp]);
+
+  const responsiveStyles =
+    responsive && typeof responsive === "object" && !Array.isArray(responsive)
+      ? responsive
+      : DEFAULT_RESPONSIVE;
   const mode = fullWidth ? "fullWidth" : fluid ? "fluid" : "fixed";
 
   return (
@@ -52,12 +112,8 @@ export default function ContainerStory() {
         childrenIn="containerDemo-slot"
         fluid={fluid}
         fullWidth={fullWidth}
-        xsClasses="border rounded p-2"
-        responsive={{
-          xs: { padding: "0.5rem", backgroundColor: "#e7f1ff" },
-          md: { padding: "1rem", backgroundColor: "#d1e7dd" },
-          lg: { padding: "1.5rem", backgroundColor: "#fff3cd" },
-        }}
+        xsClasses={xsClasses}
+        responsive={responsiveStyles}
         onResize={(resp) =>
           setResize({
             width: Math.round(resp.width),

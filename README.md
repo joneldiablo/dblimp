@@ -247,6 +247,11 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
   side by side without style collisions.
 - Toolbar width presets (`360/480/768/1024/full`) exercise container queries;
   the event bus panel mirrors `eventHandler` dispatches from the preview.
+- The **Atributos** button opens a live property editor modal built from each
+  story's exported `attributes` metadata (string, textarea, number, range,
+  boolean, select, json, color) and sends edits back to the preview as props
+  (`attributes-button`, `attributes-modal`, `attribute-<name>`,
+  `attributes-reset`).
 - Stories are hash-addressable (`/#bs6/fields/select`) and expose stable
   `data-testid` hooks. Playwright e2e (`e2e/`) covers every story load plus
   interactive workbench flows (modal, drawer, dropdown, tabs, fields,

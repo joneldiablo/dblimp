@@ -1,14 +1,112 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Action from "@dblimp/bs6/actions/action";
 
+import type { StoryAttribute } from "../../../types";
 import { ControlBar, StoryFrame } from "./story-kit";
 
-const STATUSES = ["", "success", "error", "warning", "loading"] as const;
+export const attributes: StoryAttribute[] = [
+  {
+    name: "label",
+    label: "Label",
+    type: "string",
+    default: "Save changes",
+    group: "Botón principal",
+    description: "Texto/contenido del botón principal.",
+  },
+  {
+    name: "value",
+    label: "Value",
+    type: "string",
+    default: "save",
+    group: "Botón principal",
+    description: "Valor enviado en el payload del evento click.",
+  },
+  {
+    name: "icon",
+    label: "Icono",
+    type: "string",
+    default: "check",
+    group: "Botón principal",
+    description: "Nombre del icono IcoMoon; vacío para ocultarlo.",
+  },
+  {
+    name: "classes",
+    label: "Clases",
+    type: "string",
+    default: "btn-primary",
+    group: "Estilos",
+    description: "Clases Bootstrap 6 del botón (btn-primary, btn-danger, btn-outline-success…).",
+  },
+  {
+    name: "disabled",
+    label: "Deshabilitado",
+    type: "boolean",
+    default: false,
+    group: "Estado",
+  },
+  {
+    name: "status",
+    label: "Status",
+    type: "select",
+    default: "",
+    options: [
+      { label: "none", value: "" },
+      { label: "success", value: "success" },
+      { label: "error", value: "error" },
+      { label: "warning", value: "warning" },
+      { label: "loading", value: "loading" },
+    ],
+    group: "Estado",
+    description: "Estado visual del botón de ejemplo (también se puede ciclar localmente).",
+  },
+  {
+    name: "open",
+    label: "Open target",
+    type: "string",
+    default: "actionTarget",
+    group: "Eventos",
+    description: "Target que recibe update.<target> { open: true } al hacer click; vacío para desactivarlo.",
+  },
+  {
+    name: "close",
+    label: "Close target",
+    type: "string",
+    default: "",
+    group: "Eventos",
+    description: "Target que recibe update.<target> { open: false } al hacer click; vacío para desactivarlo.",
+  },
+];
 
-export default function ActionStory() {
-  const [statusIndex, setStatusIndex] = useState(0);
+const STATUSES = ["", "success", "error", "warning", "loading"] as const;
+type StatusValue = (typeof STATUSES)[number];
+
+const isStatus = (value: unknown): value is StatusValue =>
+  typeof value === "string" && (STATUSES as readonly string[]).includes(value);
+
+const statusIndexOf = (value: unknown): number => {
+  if (!isStatus(value)) return 0;
+  const index = STATUSES.indexOf(value);
+  return index >= 0 ? index : 0;
+};
+
+export default function ActionStory(props: Record<string, any> = {}) {
+  const {
+    label = "Save changes",
+    value = "save",
+    icon = "check",
+    classes = "btn-primary",
+    disabled = false,
+    status: statusProp = "",
+    open = "actionTarget",
+    close = "",
+  } = props;
+  const [statusIndex, setStatusIndex] = useState(() => statusIndexOf(statusProp));
   const status = STATUSES[statusIndex] || undefined;
+
+  useEffect(() => {
+    setStatusIndex(statusIndexOf(statusProp));
+  }, [statusProp]);
 
   return (
     <StoryFrame
@@ -19,13 +117,15 @@ export default function ActionStory() {
       <ControlBar>
         <Action
           name="primaryAction"
-          value="save"
-          open="actionTarget"
-          icon="check"
-          classes="btn-primary"
+          value={value}
+          open={open}
+          close={close}
+          icon={icon || undefined}
+          disabled={disabled}
+          classes={classes}
           _props={{ "data-testid": "action-click" }}
         >
-          Save changes
+          {label}
         </Action>
         <Action
           name="openTargetAction"

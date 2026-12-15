@@ -3,6 +3,7 @@ import { emitEvent } from "@dblimp/core";
 import { Navigation } from "@dblimp/bs6";
 import type { NavigationItem } from "@dblimp/bs6";
 
+import type { StoryAttribute } from "../../../types";
 import "./_register";
 import { useComponentValue, ValuePreview } from "./_helpers";
 
@@ -59,12 +60,86 @@ const MENU: NavigationItem[] = [
   },
 ];
 
-function NavigationDemo() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "menu",
+    type: "json",
+    default: MENU,
+    group: "Datos",
+    description:
+      "Menú JSON (array o registro). Cada item acepta name, label, path/href, icon, disabled, menu anidado e itemProps.",
+  },
+  {
+    name: "open",
+    label: "Abierto",
+    type: "boolean",
+    default: true,
+    group: "Estado",
+    description: "Modo expandido (submenús en collapse) o colapsado (floating).",
+  },
+  {
+    name: "toggle",
+    type: "string",
+    default: "toggleNav",
+    group: "Eventos",
+    description: "Canal de evento usado por el botón de alternar.",
+  },
+  {
+    name: "activeClasses",
+    label: "Clases activas",
+    type: "string",
+    default: "active",
+    group: "Estilos",
+  },
+  {
+    name: "inactiveClasses",
+    label: "Clases inactivas",
+    type: "string",
+    default: "",
+    group: "Estilos",
+  },
+  {
+    name: "linkClasses",
+    label: "Clases del enlace",
+    type: "string",
+    default: "",
+    group: "Estilos",
+  },
+  {
+    name: "itemClasses",
+    label: "Clases del item",
+    type: "string",
+    default: "",
+    group: "Estilos",
+  },
+  {
+    name: "iconClasses",
+    label: "Clases del icono",
+    type: "string",
+    default: "mx-2",
+    group: "Estilos",
+  },
+];
+
+function NavigationDemo(props: Record<string, any>) {
+  const {
+    menu = MENU,
+    open = true,
+    toggle = "toggleNav",
+    activeClasses = "active",
+    inactiveClasses = "",
+    linkClasses = "",
+    itemClasses = "",
+    iconClasses = "mx-2",
+  } = props;
+  const normalizedMenu =
+    Array.isArray(menu) || (menu && typeof menu === "object") ? menu : MENU;
+  const toggleProp = toggle || undefined;
   const location = useLocation();
   const openState = useComponentValue<Record<string, unknown>>(
     "change",
     "navDemo",
-    { open: true }
+    { open }
   );
   const selected = useComponentValue<unknown>("select", "navDemo", "");
   return (
@@ -73,16 +148,24 @@ function NavigationDemo() {
         type="button"
         className="btn btn-outline-secondary btn-sm mb-2"
         data-testid="nav-toggle"
-        onClick={() => emitEvent("toggleNav.navDemo", {})}
+        onClick={() => {
+          if (toggleProp) emitEvent(`${toggleProp}.navDemo`, {});
+        }}
       >
         Toggle navigation
       </button>
       <div className="border rounded p-2" style={{ maxWidth: 320 }}>
         <Navigation
           name="navDemo"
-          menu={MENU}
+          menu={normalizedMenu}
           location={location}
-          toggle="toggleNav"
+          toggle={toggleProp}
+          open={open}
+          activeClasses={activeClasses}
+          inactiveClasses={inactiveClasses}
+          linkClasses={linkClasses}
+          itemClasses={itemClasses}
+          iconClasses={iconClasses}
         />
       </div>
       <ValuePreview
@@ -95,10 +178,10 @@ function NavigationDemo() {
   );
 }
 
-export default function NavigationStory() {
+export default function NavigationStory(props: Record<string, any> = {}) {
   return (
     <MemoryRouter initialEntries={["/"]}>
-      <NavigationDemo />
+      <NavigationDemo {...props} />
     </MemoryRouter>
   );
 }

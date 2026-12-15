@@ -1,9 +1,16 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import "./showcase.css";
 import { stories, storyById } from "./catalog";
-import { PACKAGE_LABELS, PACKAGE_ORDER, type PackageId, type StoryDescriptor } from "./types";
+import {
+  PACKAGE_LABELS,
+  PACKAGE_ORDER,
+  type PackageId,
+  type StoryAttribute,
+  type StoryAttributeType,
+  type StoryDescriptor,
+} from "./types";
 
 type WidthOption = "full" | 360 | 480 | 768 | 1024;
 const WIDTH_OPTIONS: WidthOption[] = [360, 480, 768, 1024, "full"];
@@ -22,10 +29,215 @@ function initialStoryId(): string {
   return (storyById(fromHash) ? fromHash : stories[0]?.id) || "";
 }
 
+const inferAttributeType = (attribute: StoryAttribute): StoryAttributeType => {
+  if (attribute.type) return attribute.type;
+  if (typeof attribute.default === "boolean") return "boolean";
+  if (typeof attribute.default === "number") return "number";
+  if (
+    attribute.default !== null &&
+    typeof attribute.default === "object"
+  ) {
+    return "json";
+  }
+  return "string";
+};
+
+const defaultsFromAttributes = (
+  attributes: StoryAttribute[]
+): Record<string, any> => {
+  const values: Record<string, any> = {};
+  attributes.forEach((attribute) => {
+    values[attribute.name] = attribute.default;
+  });
+  return values;
+};
+
 interface LogEntry {
   id: number;
   eventName: string;
   payload: string;
+}
+
+function JsonAttributeInput({
+  id,
+  value,
+  placeholder,
+  onChange,
+}: {
+  id: string;
+  value: any;
+  placeholder?: string;
+  onChange: (value: any) => void;
+}) {
+  const [text, setText] = useState(() =>
+    JSON.stringify(value ?? null, null, 2)
+  );
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setText(JSON.stringify(value ?? null, null, 2));
+    setError(null);
+  }, [value]);
+
+  return (
+    <div className="showcase-attribute-control">
+      <textarea
+        id={id}
+        data-testid={id}
+        className="showcase-attribute-textarea"
+        rows={5}
+        value={text}
+        placeholder={placeholder}
+        onChange={(event) => {
+          const next = event.target.value;
+          setText(next);
+          try {
+            const parsed = JSON.parse(next);
+            setError(null);
+            onChange(parsed);
+          } catch {
+            setError("JSON inválido");
+          }
+        }}
+      />
+      {error && (
+        <small className="showcase-attribute-error" data-testid={`${id}-error`}>
+          {error}
+        </small>
+      )}
+    </div>
+  );
+}
+
+function AttributeField({
+  attribute,
+  value,
+  onChange,
+}: {
+  attribute: StoryAttribute;
+  value: any;
+  onChange: (value: any) => void;
+}) {
+  const id = `attribute-${attribute.name.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+  const type = inferAttributeType(attribute);
+  const label = attribute.label || attribute.name;
+
+  return (
+    <div className="showcase-attribute-row" data-attribute={attribute.name}>
+      <label htmlFor={id} className="showcase-attribute-label">
+        <span>{label}</span>
+        <code>{attribute.name}</code>
+      </label>
+      {attribute.description && (
+        <p className="showcase-attribute-description">{attribute.description}</p>
+      )}
+      {type === "boolean" ? (
+        <label className="showcase-attribute-checkbox">
+          <input
+            id={id}
+            data-testid={id}
+            type="checkbox"
+            checked={!!value}
+            onChange={(event) => onChange(event.target.checked)}
+          />
+          <span>{value ? "true" : "false"}</span>
+        </label>
+      ) : type === "select" ? (
+        <select
+          id={id}
+          data-testid={id}
+          className="showcase-attribute-input"
+          value={JSON.stringify(value ?? attribute.default ?? null)}
+          onChange={(event) => {
+            const encoded = event.target.value;
+            const matched = attribute.options?.find(
+              (option) => JSON.stringify(option.value) === encoded
+            );
+            if (matched) {
+              onChange(matched.value);
+              return;
+            }
+            try {
+              onChange(JSON.parse(encoded));
+            } catch {
+              onChange(encoded);
+            }
+          }}
+        >
+          {(attribute.options ?? []).map((option, index) => (
+            <option
+              key={`${attribute.name}-${index}`}
+              value={JSON.stringify(option.value)}
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
+      ) : type === "json" ? (
+        <JsonAttributeInput
+          id={id}
+          value={value}
+          placeholder={attribute.placeholder}
+          onChange={onChange}
+        />
+      ) : type === "textarea" ? (
+        <textarea
+          id={id}
+          data-testid={id}
+          className="showcase-attribute-textarea"
+          rows={3}
+          value={value ?? ""}
+          placeholder={attribute.placeholder}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      ) : type === "range" ? (
+        <div className="showcase-attribute-range">
+          <input
+            id={id}
+            data-testid={id}
+            type="range"
+            min={attribute.min ?? 0}
+            max={attribute.max ?? 100}
+            step={attribute.step ?? 1}
+            value={Number(value ?? attribute.default ?? attribute.min ?? 0)}
+            onChange={(event) => onChange(Number(event.target.value))}
+          />
+          <output>{String(value ?? attribute.default ?? "")}</output>
+        </div>
+      ) : type === "color" ? (
+        <div className="showcase-attribute-color">
+          <input
+            id={id}
+            data-testid={id}
+            type="color"
+            value={typeof value === "string" && value ? value : "#000000"}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          <code>{String(value ?? "")}</code>
+        </div>
+      ) : (
+        <input
+          id={id}
+          data-testid={id}
+          className="showcase-attribute-input"
+          type={type === "number" ? "number" : "text"}
+          value={value ?? ""}
+          placeholder={attribute.placeholder}
+          min={attribute.min}
+          max={attribute.max}
+          step={attribute.step}
+          onChange={(event) => {
+            if (type === "number") {
+              const raw = event.target.value;
+              onChange(raw === "" ? undefined : Number(raw));
+            } else {
+              onChange(event.target.value);
+            }
+          }}
+        />
+      )}
+    </div>
+  );
 }
 
 function ShowcaseApp() {
@@ -36,6 +248,39 @@ function ShowcaseApp() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [attributesOpen, setAttributesOpen] = useState(false);
+  const [attributesByStory, setAttributesByStory] = useState<
+    Record<string, StoryAttribute[]>
+  >({});
+  const [valuesByStory, setValuesByStory] = useState<
+    Record<string, Record<string, any>>
+  >({});
+  const valuesByStoryRef = useRef(valuesByStory);
+  const frameRef = useRef<HTMLIFrameElement | null>(null);
+
+  useEffect(() => {
+    valuesByStoryRef.current = valuesByStory;
+  }, [valuesByStory]);
+
+  const sendAttributesToFrame = (
+    storyId: string,
+    values: Record<string, any>
+  ) => {
+    frameRef.current?.contentWindow?.postMessage(
+      { type: "dblimp:attributes", storyId, values },
+      "*"
+    );
+  };
+
+  const updateStoryAttributes = (
+    storyId: string,
+    values: Record<string, any>
+  ) => {
+    const updated = { ...valuesByStoryRef.current, [storyId]: values };
+    valuesByStoryRef.current = updated;
+    setValuesByStory(updated);
+    sendAttributesToFrame(storyId, values);
+  };
 
   useEffect(() => {
     const onHashChange = () => {
@@ -52,6 +297,7 @@ function ShowcaseApp() {
     if (window.location.hash !== target) {
       window.history.replaceState(null, "", target);
     }
+    setAttributesOpen(false);
   }, [selectedId]);
 
   useEffect(() => {
@@ -63,7 +309,9 @@ function ShowcaseApp() {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       const data = event.data;
-      if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+      if (!data || typeof data !== "object" || typeof data.type !== "string") {
+        return;
+      }
       if (data.type === "dblimp:event") {
         setLogs((prev) => [
           ...prev.slice(-199),
@@ -77,6 +325,24 @@ function ShowcaseApp() {
         setPreviewError(String(data.message || "Unknown preview error"));
       } else if (data.type === "dblimp:ready") {
         setReady(true);
+      } else if (data.type === "dblimp:meta") {
+        const storyId = String(data.storyId || "");
+        const attributes: StoryAttribute[] = Array.isArray(data.attributes)
+          ? data.attributes
+          : [];
+        setAttributesByStory((prev) => ({ ...prev, [storyId]: attributes }));
+        const existing = valuesByStoryRef.current[storyId];
+        if (existing) {
+          sendAttributesToFrame(storyId, existing);
+        } else {
+          const defaults = defaultsFromAttributes(attributes);
+          const updated = {
+            ...valuesByStoryRef.current,
+            [storyId]: defaults,
+          };
+          valuesByStoryRef.current = updated;
+          setValuesByStory(updated);
+        }
       }
     };
     window.addEventListener("message", onMessage);
@@ -95,7 +361,9 @@ function ShowcaseApp() {
       : stories;
 
     return PACKAGE_ORDER.map((packageId) => {
-      const packageStories = filtered.filter((story) => story.package === packageId);
+      const packageStories = filtered.filter(
+        (story) => story.package === packageId
+      );
       const folders = new Map<string, StoryDescriptor[]>();
       packageStories.forEach((story) => {
         const list = folders.get(story.folder) ?? [];
@@ -111,6 +379,23 @@ function ShowcaseApp() {
   }, [query]);
 
   const selectedStory = selectedId ? storyById(selectedId) : undefined;
+  const selectedAttributes = selectedId
+    ? attributesByStory[selectedId] ?? []
+    : [];
+  const selectedValues = selectedId
+    ? valuesByStory[selectedId] ?? defaultsFromAttributes(selectedAttributes)
+    : {};
+
+  const groupedAttributes = useMemo(() => {
+    const groups = new Map<string, StoryAttribute[]>();
+    selectedAttributes.forEach((attribute) => {
+      const group = attribute.group || "General";
+      const list = groups.get(group) ?? [];
+      list.push(attribute);
+      groups.set(group, list);
+    });
+    return Array.from(groups.entries());
+  }, [selectedAttributes]);
 
   const selectStory = (id: string) => {
     setSelectedId(id);
@@ -122,7 +407,9 @@ function ShowcaseApp() {
       <aside className="showcase-sidebar" data-testid="showcase-sidebar">
         <div className="showcase-brand">
           DBLimp Showcase
-          <small>Schema-first component workbench · {stories.length} stories</small>
+          <small>
+            Schema-first component workbench · {stories.length} stories
+          </small>
         </div>
         <input
           className="showcase-search"
@@ -142,7 +429,9 @@ function ShowcaseApp() {
             >
               <summary className="package-summary">
                 {label}
-                <span>({folders.reduce((total, [, list]) => total + list.length, 0)})</span>
+                <span>
+                  ({folders.reduce((total, [, list]) => total + list.length, 0)})
+                </span>
               </summary>
               {folders.map(([folder, folderStories]) => (
                 <details
@@ -186,14 +475,32 @@ function ShowcaseApp() {
                 {selectedStory.folder}
               </div>
             )}
-            <h1 data-testid="story-title">{selectedStory?.title ?? "No story selected"}</h1>
+            <h1 data-testid="story-title">
+              {selectedStory?.title ?? "No story selected"}
+            </h1>
             {selectedStory?.description && <p>{selectedStory.description}</p>}
             {selectedStory?.tags?.length ? (
-              <p data-testid="story-tags">Tags: {selectedStory.tags.join(", ")}</p>
+              <p data-testid="story-tags">
+                Tags: {selectedStory.tags.join(", ")}
+              </p>
             ) : null}
           </div>
           <div className="showcase-actions">
-            <div className="showcase-width-group" role="group" aria-label="Preview width">
+            <button
+              type="button"
+              className="showcase-btn showcase-btn-primary"
+              data-testid="attributes-button"
+              onClick={() => setAttributesOpen(true)}
+              disabled={!selectedStory}
+            >
+              Atributos
+              {selectedAttributes.length ? ` (${selectedAttributes.length})` : ""}
+            </button>
+            <div
+              className="showcase-width-group"
+              role="group"
+              aria-label="Preview width"
+            >
               {WIDTH_OPTIONS.map((option) => (
                 <button
                   key={String(option)}
@@ -253,6 +560,7 @@ function ShowcaseApp() {
             >
               <iframe
                 key={`${selectedStory.id}-${reloadKey}`}
+                ref={frameRef}
                 className="showcase-preview-frame"
                 data-testid="preview-frame"
                 title={`Preview: ${selectedStory.title}`}
@@ -295,6 +603,108 @@ function ShowcaseApp() {
           </div>
         </section>
       </main>
+
+      {attributesOpen && selectedStory && (
+        <div
+          className="showcase-modal-backdrop"
+          data-testid="attributes-modal"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setAttributesOpen(false);
+          }}
+        >
+          <div
+            className="showcase-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="attributes-modal-title"
+          >
+            <div className="showcase-modal-header">
+              <div>
+                <h2 id="attributes-modal-title">Atributos</h2>
+                <p>
+                  {selectedStory.title}{" "}
+                  <span className="showcase-modal-id">
+                    · {selectedStory.id}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                className="showcase-modal-close"
+                data-testid="attributes-close"
+                aria-label="Cerrar atributos"
+                onClick={() => setAttributesOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+            <div
+              className="showcase-modal-body"
+              data-testid="attributes-modal-body"
+            >
+              {selectedAttributes.length === 0 ? (
+                <div
+                  className="showcase-empty"
+                  data-testid="attributes-empty"
+                >
+                  Esta story no declara atributos editables. Exporta{" "}
+                  <code>attributes</code> desde el módulo de la story y recibe
+                  los valores por props.
+                </div>
+              ) : (
+                groupedAttributes.map(([group, attributes]) => (
+                  <section
+                    key={group}
+                    className="showcase-attribute-group"
+                    data-attribute-group={group}
+                  >
+                    <h3>{group}</h3>
+                    {attributes.map((attribute) => (
+                      <AttributeField
+                        key={attribute.name}
+                        attribute={attribute}
+                        value={selectedValues[attribute.name]}
+                        onChange={(value) =>
+                          updateStoryAttributes(selectedId, {
+                            ...selectedValues,
+                            [attribute.name]: value,
+                          })
+                        }
+                      />
+                    ))}
+                  </section>
+                ))
+              )}
+            </div>
+            <div className="showcase-modal-footer">
+              <button
+                type="button"
+                className="showcase-btn"
+                data-testid="attributes-reset"
+                onClick={() =>
+                  updateStoryAttributes(
+                    selectedId,
+                    defaultsFromAttributes(selectedAttributes)
+                  )
+                }
+              >
+                Restablecer
+              </button>
+              <span className="showcase-modal-hint">
+                Los cambios se aplican en vivo en el preview.
+              </span>
+              <button
+                type="button"
+                className="showcase-btn showcase-btn-primary"
+                data-testid="attributes-close-footer"
+                onClick={() => setAttributesOpen(false)}
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

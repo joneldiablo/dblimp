@@ -1,11 +1,77 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import FooterContainer from "@dblimp/bs6/containers/footer-container";
 
+import type { StoryAttribute } from "../../../types";
 import { ControlBar, StoryFrame } from "../actions/story-kit";
 
-export default function FooterStory() {
-  const [year, setYear] = useState(2026);
+export const attributes: StoryAttribute[] = [
+  {
+    name: "year",
+    label: "Año",
+    type: "number",
+    default: 2026,
+    min: 2000,
+    max: 2100,
+    step: 1,
+    group: "Contenido",
+    description: "Año mostrado en el footer.",
+  },
+  {
+    name: "brand",
+    label: "Marca",
+    type: "string",
+    default: "DBLimp",
+    group: "Contenido",
+    description: "Texto de marca a la izquierda.",
+  },
+  {
+    name: "tagline",
+    label: "Tagline",
+    type: "string",
+    default: "schema-first Bootstrap 6 footer",
+    group: "Contenido",
+    description: "Texto descriptivo junto a la marca.",
+  },
+  {
+    name: "fullWidth",
+    label: "Full width",
+    type: "boolean",
+    default: true,
+    group: "Estado",
+    description: "Omite las clases de ancho de Bootstrap.",
+  },
+  {
+    name: "classes",
+    label: "Clases",
+    type: "string",
+    default: "border rounded p-3 bg-light",
+    group: "Estilos",
+    description: "Clases aplicadas al footer.",
+  },
+];
+
+export default function FooterStory(props: Record<string, any> = {}) {
+  const {
+    year: yearProp = 2026,
+    brand = "DBLimp",
+    tagline = "schema-first Bootstrap 6 footer",
+    fullWidth = true,
+    classes = "border rounded p-3 bg-light",
+  } = props;
+  const parsedYear =
+    typeof yearProp === "number" && Number.isFinite(yearProp)
+      ? yearProp
+      : typeof yearProp === "string" &&
+        yearProp.trim() !== "" &&
+        Number.isFinite(Number(yearProp))
+      ? Number(yearProp)
+      : 2026;
+  const [year, setYear] = useState(parsedYear);
+
+  useEffect(() => {
+    setYear(parsedYear);
+  }, [parsedYear]);
 
   return (
     <StoryFrame
@@ -28,14 +94,14 @@ export default function FooterStory() {
         key={year}
         name="footerDemo"
         childrenIn="footerDemo-slot"
-        fullWidth
-        classes="border rounded p-3 bg-light"
+        fullWidth={fullWidth}
+        classes={classes}
       >
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div>
-            <strong>DBLimp</strong>{" "}
+            <strong>{brand}</strong>{" "}
             <span className="text-muted small">
-              schema-first Bootstrap 6 footer
+              {tagline}
             </span>
           </div>
           <div className="small text-muted" data-testid="footer-year">

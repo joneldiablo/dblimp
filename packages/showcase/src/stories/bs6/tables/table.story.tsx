@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { emitComponentEvent } from "@dblimp/core";
 import { Table, type TableProps } from "@dblimp/bs6";
 
+import type { StoryAttribute } from "../../../types";
 import EventLog from "./event-log";
 import { TableIconStyles, registerBs6Tables } from "./shared";
 
@@ -83,13 +84,94 @@ const BASE_ROWS: Row[] = [
   },
 ];
 
+const DEFAULT_COLUMN_CONFIG = [
+  { name: "selected", label: "Sel.", width: 52, classes: "text-center", visible: true },
+  { name: "id", label: "ID", type: "number", sortable: true, width: 64, visible: true },
+  { name: "name", label: "Nombre", sortable: true, filterable: true, visible: true },
+  { name: "department", label: "Departamento", sortable: true, filterable: true, visible: true },
+  { name: "status", label: "Estado", sortable: true, visible: true },
+  {
+    name: "salary",
+    label: "Salario",
+    type: "number",
+    sortable: true,
+    format: "currency",
+    visible: true,
+  },
+  { name: "joined", label: "Ingreso", sortable: true, format: "date", visible: true },
+  { name: "active", label: "Activo", sortable: true, format: "boolean", visible: true },
+];
+
+export const attributes: StoryAttribute[] = [
+  {
+    name: "columns",
+    label: "Columnas",
+    type: "json",
+    default: DEFAULT_COLUMN_CONFIG,
+    group: "Columnas",
+    description:
+      "Lista de columnas (name, label, sortable, filterable, visible, width, type, format). Los renderers/formatters base se conservan por nombre.",
+  },
+  {
+    name: "rows",
+    label: "Filas (data)",
+    type: "json",
+    default: BASE_ROWS,
+    group: "Datos",
+    description: "Filas de la tabla; se filtran y ordenan localmente en la story.",
+  },
+  {
+    name: "orderable",
+    label: "Ordenable",
+    type: "boolean",
+    default: true,
+    group: "Tabla",
+  },
+  {
+    name: "striped",
+    label: "Striped",
+    type: "boolean",
+    default: true,
+    group: "Estilos",
+  },
+  {
+    name: "hover",
+    label: "Hover",
+    type: "boolean",
+    default: true,
+    group: "Estilos",
+  },
+  {
+    name: "headerSlotText",
+    label: "Texto headerCustom",
+    type: "string",
+    default: "Slot headerCustom — plantilla de empleados",
+    group: "Slots",
+  },
+  {
+    name: "footerSlotText",
+    label: "Texto footerCustom",
+    type: "string",
+    default:
+      "Slot footerCustom — datos estáticos, filtrados y ordenados en la story.",
+    group: "Slots",
+  },
+  {
+    name: "emptyText",
+    label: "Texto vacío",
+    type: "string",
+    default: "Sin resultados para los filtros activos.",
+    group: "Slots",
+  },
+];
+
 const statusClasses: Record<string, string> = {
   Activo: "text-bg-success",
   Vacaciones: "text-bg-warning",
   Inactivo: "text-bg-secondary",
 };
 
-const columns: NonNullable<TableProps["columns"]> = {
+const BASE_COLUMNS: NonNullable<TableProps["columns"]> = {
   selected: {
     label: "Sel.",
     width: 52,
@@ -174,7 +256,66 @@ const columns: NonNullable<TableProps["columns"]> = {
   },
 };
 
-export default function TableStory() {
+export function buildColumns(
+  config: unknown
+): NonNullable<TableProps["columns"]> {
+  const source =
+    config && typeof config === "object"
+      ? config
+      : DEFAULT_COLUMN_CONFIG;
+  const entries = Array.isArray(source)
+    ? source.map((entry, index) => [String((entry as any)?.name ?? index), entry] as const)
+    : Object.entries(source as Record<string, any>);
+  const result: Record<string, any> = {};
+  entries.forEach(([key, rawEntry]) => {
+    const entry = (rawEntry && typeof rawEntry === "object" ? rawEntry : {}) as Record<string, any>;
+    const name = String(entry.name ?? key);
+    if (!name || entry.visible === false) return;
+    const base = (BASE_COLUMNS as Record<string, any>)[name];
+    const col: Record<string, any> = base
+      ? { ...base }
+      : { label: entry.label ?? name };
+    if (entry.label !== undefined) col.label = entry.label;
+    if (entry.width !== undefined) col.width = entry.width;
+    if (entry.type !== undefined) col.type = entry.type;
+    if (entry.classes !== undefined) col.classes = entry.classes;
+    const sortable = entry.sortable ?? entry.orderable;
+    if (typeof sortable === "boolean") col.orderable = sortable;
+    const filterable = entry.filterable;
+    if (filterable === false || entry.filter === false) {
+      col.filter = false;
+    } else if (filterable === true && !col.filter) {
+      col.filter = {
+        name: `filters.${name}`,
+        component: "Field",
+        label: col.label ?? name,
+        placeholder: `Filtrar ${String(col.label ?? name).toLowerCase()}…`,
+        floating: false,
+      };
+    } else if (entry.filter && typeof entry.filter === "object") {
+      col.filter = entry.filter;
+    }
+    if (typeof entry.format === "string") col.format = entry.format;
+    if (entry.formatOpts && typeof entry.formatOpts === "object") {
+      col.formatOpts = entry.formatOpts;
+    }
+    result[name] = col;
+  });
+  return result;
+}
+
+export default function TableStory(props: Record<string, any> = {}) {
+  const {
+    columns: columnsConfig = DEFAULT_COLUMN_CONFIG,
+    rows: rowsInput = BASE_ROWS,
+    orderable = true,
+    striped = true,
+    hover = true,
+    emptyText = "Sin resultados para los filtros activos.",
+    headerSlotText = "Slot headerCustom — plantilla de empleados",
+    footerSlotText = "Slot footerCustom — datos estáticos, filtrados y ordenados en la story.",
+  } = props;
+  const columns = useMemo(() => buildColumns(columnsConfig), [columnsConfig]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [sortOrder, setSortOrder] = useState<Record<string, "ASC" | "DESC"> | null>(
@@ -183,7 +324,8 @@ export default function TableStory() {
   const [refreshCount, setRefreshCount] = useState(0);
 
   const rows = useMemo(() => {
-    let result = BASE_ROWS.map((row) => ({ ...row }));
+    const sourceRows = Array.isArray(rowsInput) ? rowsInput : BASE_ROWS;
+    let result = sourceRows.map((row: Record<string, any>) => ({ ...row }));
     const nameFilter = filters.name?.trim().toLowerCase();
     if (nameFilter) {
       result = result.filter((row) =>
@@ -211,7 +353,7 @@ export default function TableStory() {
       }
     }
     return result;
-  }, [filters, sortOrder, refreshCount]);
+  }, [filters, sortOrder, refreshCount, rowsInput]);
 
   const refresh = () => {
     setSelectedIds([]);
@@ -280,9 +422,9 @@ export default function TableStory() {
         name="table-demo"
         columns={columns}
         data={rows}
-        orderable
-        striped
-        hover
+        orderable={orderable}
+        striped={striped}
+        hover={hover}
         onChange={({ orderBy }) =>
           setSortOrder(
             (orderBy as Record<string, "ASC" | "DESC"> | null) ?? null
@@ -322,21 +464,20 @@ export default function TableStory() {
         headerCustom={
           <tr data-testid="table-header-slot">
             <th colSpan={8} className="bg-body-tertiary small text-uppercase">
-              Slot headerCustom — plantilla de empleados
+              {headerSlotText}
             </th>
           </tr>
         }
         footerCustom={
           <tr data-testid="table-footer-slot">
             <td colSpan={8} className="small text-muted">
-              Slot footerCustom — datos estáticos, filtrados y ordenados en el
-              story.
+              {footerSlotText}
             </td>
           </tr>
         }
         emptyContent={
           <span data-testid="table-empty">
-            Sin resultados para los filtros activos.
+            {emptyText}
           </span>
         }
       />

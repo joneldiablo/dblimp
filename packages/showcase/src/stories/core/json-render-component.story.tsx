@@ -1,9 +1,52 @@
+import type { StoryAttribute } from "../../types";
 import { CounterCard } from "./demo-components";
 import EventLog, { StoryFrame, registerCore } from "./shared";
 
 registerCore();
 
-export default function JsonRenderComponentStory() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "title",
+    label: "Título",
+    type: "string",
+    default: "CounterCard (JsonRenderComponent)",
+    group: "CounterCard",
+  },
+  {
+    name: "start",
+    label: "Valor inicial",
+    type: "range",
+    default: 0,
+    min: 0,
+    max: 20,
+    step: 1,
+    group: "CounterCard",
+  },
+  {
+    name: "counterName",
+    label: "name",
+    type: "string",
+    default: "jrc-demo",
+    group: "CounterCard",
+    description: "Sufijo del canal increment.<name>.",
+  },
+  {
+    name: "metaHeading",
+    label: "Título del panel de contrato",
+    type: "string",
+    default: "Contrato estático",
+    group: "Contrato",
+  },
+];
+
+export default function JsonRenderComponentStory(props: Record<string, any> = {}) {
+  const {
+    title = "CounterCard (JsonRenderComponent)",
+    start = 0,
+    counterName = "jrc-demo",
+    metaHeading = "Contrato estático",
+  } = props;
+  const startValue = Number.isFinite(Number(start)) ? Number(start) : 0;
   const contract = CounterCard.styleContract;
   const eventNames = Object.keys(CounterCard.events ?? {});
 
@@ -16,9 +59,10 @@ export default function JsonRenderComponentStory() {
       <div className="row g-3">
         <div className="col-12 col-md-7">
           <CounterCard
-            name="jrc-demo"
-            title="CounterCard (JsonRenderComponent)"
-            start={0}
+            key={`jrc-${counterName}-${startValue}`}
+            name={counterName}
+            title={title}
+            start={startValue}
             _props={{ "data-testid": "json-render-component-demo" }}
           />
         </div>
@@ -28,7 +72,7 @@ export default function JsonRenderComponentStory() {
             data-testid="jrc-contract-meta"
           >
             <div className="card-header small fw-semibold">
-              Contrato estático
+              {metaHeading}
             </div>
             <div className="card-body small">
               <div>
@@ -63,7 +107,7 @@ export default function JsonRenderComponentStory() {
       <EventLog
         title="Eventos increment.*"
         testId="jrc-event-log"
-        events={["increment.jrc-demo"]}
+        events={[`increment.${counterName}`]}
       />
     </StoryFrame>
   );

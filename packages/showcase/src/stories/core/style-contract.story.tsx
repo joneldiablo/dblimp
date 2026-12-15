@@ -10,46 +10,113 @@ import {
   tokenStyle,
 } from "@dblimp/core";
 
+import type { StoryAttribute } from "../../types";
 import { StoryFrame, registerCore } from "./shared";
 
 registerCore();
 
-const contract = defineStyleContract({
-  container: "inline-size",
-  containerName: "showcase-card",
-  breakpoints: { sm: 400, md: 680 },
-  tokens: {
-    "card-pad": "12px",
-    "card-gap": "8px",
-    "card-accent": "#2563eb",
-    "card-bg": "#eff6ff",
-  },
-  slots: ["root", "header", "body", "meta"],
-});
-
-const breakpointOptions = {
-  breakpoints: contract.breakpoints,
-  containerName: contract.containerName,
+const DEFAULT_TOKENS = {
+  "card-pad": "12px",
+  "card-gap": "8px",
+  "card-accent": "#2563eb",
+  "card-bg": "#eff6ff",
 };
 
-const queryUpSm = containerQueryUp("sm", breakpointOptions);
-const queryUpMd = containerQueryUp("md", breakpointOptions);
-const queryBelowMd = containerQueryBelow("md", breakpointOptions);
-const queryBetween = containerQueryBetween("sm", "md", breakpointOptions);
+const DEFAULT_BREAKPOINTS = { sm: 400, md: 680 };
+const DEFAULT_SLOTS = ["root", "header", "body", "meta"];
 
-const generatedCss = responsiveCss(
-  ".cq-generated",
+export const attributes: StoryAttribute[] = [
   {
-    xs: { padding: 6, borderWidth: 1 },
-    md: { padding: 14, borderWidth: 3 },
+    name: "containerName",
+    label: "containerName",
+    type: "string",
+    default: "showcase-card",
+    group: "Contrato",
   },
   {
+    name: "containerType",
+    label: "container",
+    type: "select",
+    default: "inline-size",
+    options: [
+      { label: "inline-size", value: "inline-size" },
+      { label: "size", value: "size" },
+      { label: "normal", value: "normal" },
+    ],
+    group: "Contrato",
+  },
+  {
+    name: "breakpoints",
+    label: "Breakpoints",
+    type: "json",
+    default: DEFAULT_BREAKPOINTS,
+    group: "Contrato",
+  },
+  {
+    name: "tokens",
+    label: "Tokens",
+    type: "json",
+    default: DEFAULT_TOKENS,
+    group: "Tokens",
+    description: "CSS custom properties expuestas por el style contract.",
+  },
+  {
+    name: "slots",
+    label: "Slots",
+    type: "json",
+    default: DEFAULT_SLOTS,
+    group: "Contrato",
+  },
+];
+
+export default function StyleContractStory(props: Record<string, any> = {}) {
+  const {
+    containerName = "showcase-card",
+    containerType = "inline-size",
+    breakpoints = DEFAULT_BREAKPOINTS,
+    tokens = DEFAULT_TOKENS,
+    slots = DEFAULT_SLOTS,
+  } = props;
+  const breakpointMap =
+    breakpoints && typeof breakpoints === "object"
+      ? (breakpoints as Record<string, number>)
+      : DEFAULT_BREAKPOINTS;
+  const tokenMap =
+    tokens && typeof tokens === "object"
+      ? (tokens as Record<string, string>)
+      : DEFAULT_TOKENS;
+  const slotList = Array.isArray(slots) ? slots.map(String) : DEFAULT_SLOTS;
+  const contract = defineStyleContract({
+    container: containerType,
+    containerName,
+    breakpoints: breakpointMap,
+    tokens: tokenMap,
+    slots: slotList,
+  });
+
+  const breakpointOptions = {
     breakpoints: contract.breakpoints,
     containerName: contract.containerName,
-  }
-);
+  };
 
-const css = `
+  const queryUpSm = containerQueryUp("sm", breakpointOptions);
+  const queryUpMd = containerQueryUp("md", breakpointOptions);
+  const queryBelowMd = containerQueryBelow("md", breakpointOptions);
+  const queryBetween = containerQueryBetween("sm", "md", breakpointOptions);
+
+  const generatedCss = responsiveCss(
+    ".cq-generated",
+    {
+      xs: { padding: 6, borderWidth: 1 },
+      md: { padding: 14, borderWidth: 3 },
+    },
+    {
+      breakpoints: contract.breakpoints,
+      containerName: contract.containerName,
+    }
+  );
+
+  const css = `
 .cq-card {
   display: grid;
   grid-template-columns: 1fr;
@@ -74,7 +141,6 @@ ${generatedCss}
 .cq-generated { border: 1px solid var(--dbl-card-accent); border-radius: 8px; }
 `;
 
-export default function StyleContractStory() {
   const probeRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(0);
 

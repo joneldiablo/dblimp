@@ -2,9 +2,90 @@ import Action from "@dblimp/bs6/actions/action";
 import ModalButtonContainer from "@dblimp/bs6/containers/modal-button-container";
 import ModalContainer from "@dblimp/bs6/containers/modal-container";
 
+import type { StoryAttribute } from "../../../types";
 import { ControlBar, Slot, StoryFrame } from "../actions/story-kit";
 
-export default function ModalButtonStory() {
+const DEFAULT_HEADER = "Opened by ModalButtonContainer";
+
+export const attributes: StoryAttribute[] = [
+  {
+    name: "label",
+    label: "Label",
+    type: "string",
+    default: "Open target modal",
+    group: "Contenido",
+    description: "Texto del botón trigger principal.",
+  },
+  {
+    name: "target",
+    label: "Target",
+    type: "string",
+    default: "modalButtonTarget",
+    group: "General",
+    description: "Nombre del diálogo destino que recibe update.<target>.",
+  },
+  {
+    name: "buttonClasses",
+    label: "Button classes",
+    type: "string",
+    default: "btn btn-primary",
+    group: "Estilos",
+    description: "Clases Bootstrap 6 del trigger principal.",
+  },
+  {
+    name: "secondaryLabel",
+    label: "Secondary label",
+    type: "string",
+    default: "Secondary trigger",
+    group: "Contenido",
+    description: "Texto del botón trigger secundario.",
+  },
+  {
+    name: "secondaryClasses",
+    label: "Secondary classes",
+    type: "string",
+    default: "btn btn-outline-secondary",
+    group: "Estilos",
+    description: "Clases del trigger secundario.",
+  },
+  {
+    name: "showClose",
+    label: "Mostrar cierre",
+    type: "boolean",
+    default: true,
+    group: "Estado",
+    description: "Muestra el botón de cierre del diálogo destino.",
+  },
+  {
+    name: "header",
+    label: "Header",
+    type: "string",
+    default: DEFAULT_HEADER,
+    group: "Contenido",
+    description: "Texto del slot header del diálogo destino.",
+  },
+  {
+    name: "modalClasses",
+    label: "Modal classes",
+    type: "string",
+    default: "",
+    group: "Estilos",
+    description: "Clases extra del diálogo destino.",
+  },
+];
+
+export default function ModalButtonStory(props: Record<string, any> = {}) {
+  const {
+    label = "Open target modal",
+    target = "modalButtonTarget",
+    buttonClasses = "btn btn-primary",
+    secondaryLabel = "Secondary trigger",
+    secondaryClasses = "btn btn-outline-secondary",
+    showClose = true,
+    header = DEFAULT_HEADER,
+    modalClasses = "",
+  } = props;
+
   return (
     <StoryFrame
       testId="story-modal-button"
@@ -14,23 +95,23 @@ export default function ModalButtonStory() {
       <ControlBar>
         <ModalButtonContainer
           name="modalButtonTrigger"
-          target="modalButtonTarget"
-          buttonClasses="btn btn-primary"
+          target={target}
+          buttonClasses={buttonClasses}
           _props={{ "data-testid": "open-modal-from-button" }}
         >
-          Open target modal
+          {label}
         </ModalButtonContainer>
         <ModalButtonContainer
           name="modalButtonSecondaryTrigger"
-          target="modalButtonTarget"
-          buttonClasses="btn btn-outline-secondary"
+          target={target}
+          buttonClasses={secondaryClasses}
           _props={{ "data-testid": "open-modal-from-button-secondary" }}
         >
-          Secondary trigger
+          {secondaryLabel}
         </ModalButtonContainer>
         <Action
           name="closeModalButtonTarget"
-          close="modalButtonTarget"
+          close={target}
           classes="btn-outline-danger"
           _props={{ "data-testid": "close-modal-target-outside" }}
         >
@@ -40,11 +121,12 @@ export default function ModalButtonStory() {
 
       <ModalContainer
         name="modalButtonTarget"
-        showClose
+        showClose={showClose}
+        modalClasses={modalClasses}
         _props={{ "data-testid": "modal-button-dialog" }}
       >
         <Slot container="header" className="fw-semibold">
-          Opened by ModalButtonContainer
+          {header}
         </Slot>
         <Slot container="body">
           <p className="mb-0">

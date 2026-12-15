@@ -2,11 +2,12 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 
 import CardListNavigation from "@dblimp/bs5/navigation/card-list-navigation";
 
+import type { StoryAttribute } from "../../../types";
 import { ensureBs5Registered } from "../registry";
 
 ensureBs5Registered();
 
-const menu = [
+const DEFAULT_MENU = [
   {
     name: "dashboard",
     label: "Dashboard",
@@ -30,34 +31,86 @@ const menu = [
   },
 ];
 
-function CardListDemo() {
+export const attributes: StoryAttribute[] = [
+  {
+    name: "menu",
+    label: "Menú",
+    type: "json",
+    default: DEFAULT_MENU,
+    group: "Datos",
+    description: "Array de { name, label, description, path, icon }.",
+  },
+  {
+    name: "listViewType",
+    label: "Vista lista",
+    type: "select",
+    default: "list",
+    options: [
+      { label: "List", value: "list" },
+      { label: "Cards", value: "cards" },
+    ],
+    group: "Vistas",
+  },
+  {
+    name: "cardsViewType",
+    label: "Vista cards",
+    type: "select",
+    default: "cards",
+    options: [
+      { label: "List", value: "list" },
+      { label: "Cards", value: "cards" },
+    ],
+    group: "Vistas",
+  },
+  {
+    name: "listName",
+    label: "Nombre lista",
+    type: "string",
+    default: "bs5CardListDemo",
+    group: "General",
+  },
+  {
+    name: "cardsName",
+    label: "Nombre cards",
+    type: "string",
+    default: "bs5CardsListDemo",
+    group: "General",
+  },
+];
+
+function CardListDemo(props: Record<string, any>) {
+  const {
+    menu = DEFAULT_MENU,
+    listViewType = "list",
+    cardsViewType = "cards",
+    listName = "bs5CardListDemo",
+    cardsName = "bs5CardsListDemo",
+  } = props;
   const location = useLocation();
+  const rawItems = Array.isArray(menu) ? menu : DEFAULT_MENU;
+  const items = rawItems.map((item: any) => ({ ...item }));
   return (
     <>
       <div className="row g-3">
         <div className="col-12 col-lg-5">
-          <div
-            className="border rounded"
-            data-testid="card-list-list"
-          >
+          <div className="border rounded" data-testid="card-list-list">
             <CardListNavigation
-              name="bs5CardListDemo"
+              key={`list-${listViewType}`}
+              name={listName}
               location={location}
-              menu={menu}
-              viewType="list"
+              menu={items}
+              viewType={listViewType}
             />
           </div>
         </div>
         <div className="col-12 col-lg-7">
-          <div
-            className="border rounded"
-            data-testid="card-list-cards"
-          >
+          <div className="border rounded" data-testid="card-list-cards">
             <CardListNavigation
-              name="bs5CardsListDemo"
+              key={`cards-${cardsViewType}`}
+              name={cardsName}
               location={location}
-              menu={menu}
-              viewType="cards"
+              menu={items}
+              viewType={cardsViewType}
             />
           </div>
         </div>
@@ -70,11 +123,13 @@ function CardListDemo() {
   );
 }
 
-export default function CardListNavigationStory() {
+export default function CardListNavigationStory(
+  props: Record<string, any> = {}
+) {
   return (
     <div data-testid="story-card-list-navigation" className="p-3">
       <MemoryRouter initialEntries={["/dashboard"]}>
-        <CardListDemo />
+        <CardListDemo {...props} />
       </MemoryRouter>
     </div>
   );
