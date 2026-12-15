@@ -61,7 +61,7 @@ contract.**
 | [`@dblimp/youtube`](packages/youtube/README.md) | stable | YouTube player component. Export map `youtubeComponents`. |
 | `dbl-seed` | starter | Vite + React 19 demo app showing appCtrl, schemas, registry maps and preview screens (Bootstrap 5 legacy). |
 | `dbl-seed-bs6` | starter | Vite + React 19 + Bootstrap 6 demo app exercising `bs6Components` with schemas: Navbar, Grid/Card containers, Field/Select/Checkbox, Action, AioTable and a project schema component (`DemoBadge`). |
-| [`dbl-showcase`](packages/showcase/README.md) | workbench | Storybook-like showcase with package → folder → story tree, isolated preview iframe per story (BS5/BS6 CSS split), width/container-query toolbar, live `eventHandler` log and Playwright e2e hooks. 151 stories across all packages + core. |
+| [`dbl-showcase`](packages/showcase/README.md) | workbench | Storybook-like showcase with package → folder → story tree, isolated preview iframe per story (BS5/BS6 CSS split), width/container-query toolbar, live `eventHandler` log and Playwright e2e hooks. 159 stories across all packages + core. |
 
 ## Registration contract (explicit, no side effects)
 

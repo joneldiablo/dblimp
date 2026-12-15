@@ -42,26 +42,26 @@ export default class Trapezoid extends React.Component<
 
   propsForm = {
     name: "trapezoid",
-    label: "Trapecio",
+    label: "Trapezoid",
     onChange: this.onChange.bind(this),
     fields: [
       {
         name: "sideB",
-        placeholder: "Base Menor",
+        placeholder: "Upper base",
         type: "number",
         min: 0,
         value: this.props.sideB,
       },
       {
         name: "high",
-        placeholder: "Altura",
+        placeholder: "Height",
         type: "number",
         min: 0,
         value: this.props.high,
       },
       {
         name: "sideA",
-        placeholder: "Base Mayor",
+        placeholder: "Lower base",
         type: "number",
         min: 0,
         value: this.props.sideA,

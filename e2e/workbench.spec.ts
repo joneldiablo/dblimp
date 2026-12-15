@@ -403,6 +403,64 @@ test.describe("DBLimp showcase workbench", () => {
       .toBeGreaterThan(100);
   });
 
+  test("konva examples render and respond to drawing, dragging and selection", async ({
+    page,
+  }) => {
+    // Basic Shapes gallery renders a real canvas.
+    const basicFrame = await openStory(page, "konva/examples/basic-shapes");
+    await expect(basicFrame.locator("canvas").first()).toBeVisible();
+    await expect(page.getByTestId("attributes-button")).toContainText(
+      "Atributos (7)"
+    );
+
+    // Free Drawing: pointer strokes are added and cleared.
+    const drawFrame = await openStory(page, "konva/examples/free-drawing");
+    const drawCanvas = drawFrame.locator("canvas").first();
+    await expect(drawCanvas).toBeVisible();
+    const drawBox = await drawCanvas.boundingBox();
+    expect(drawBox).toBeTruthy();
+    await page.mouse.move(drawBox!.x + 60, drawBox!.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(drawBox!.x + 170, drawBox!.y + 140, { steps: 5 });
+    await page.mouse.up();
+    await expect(drawFrame.getByTestId("konva-free-count")).toContainText(
+      "1 stroke"
+    );
+    await drawFrame.getByTestId("konva-free-clear").click();
+    await expect(drawFrame.getByTestId("konva-free-count")).toContainText(
+      "0 strokes"
+    );
+
+    // Draggable: dragging the rectangle updates the status readout.
+    const dragFrame = await openStory(page, "konva/examples/draggable");
+    const dragCanvas = dragFrame.locator("canvas").first();
+    const dragBox = await dragCanvas.boundingBox();
+    expect(dragBox).toBeTruthy();
+    await page.mouse.move(dragBox!.x + 80, dragBox!.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(dragBox!.x + 180, dragBox!.y + 160, { steps: 5 });
+    await page.mouse.up();
+    await expect(dragFrame.getByTestId("konva-drag-status")).toContainText(
+      "rect:"
+    );
+
+    // Transformer: clicking another shape selects it.
+    const transformerFrame = await openStory(
+      page,
+      "konva/examples/transformer"
+    );
+    const transformerCanvas = transformerFrame.locator("canvas").first();
+    const transformerBox = await transformerCanvas.boundingBox();
+    expect(transformerBox).toBeTruthy();
+    await page.mouse.click(
+      transformerBox!.x + 320,
+      transformerBox!.y + 120
+    );
+    await expect(
+      transformerFrame.getByTestId("konva-transformer-status")
+    ).toContainText("Selected: circle");
+  });
+
   test("bs6 Modal dialog opens and closes with lifecycle events", async ({ page }) => {
     const frame = await openStory(page, "bs6/containers/modal");
     await frame.getByTestId("open-modal").click();

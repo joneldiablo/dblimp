@@ -40,7 +40,7 @@ skill is the fast entry point for agents; detailed contracts live in
 | `packages/{icomoon,floating,splide,swiper,dnd,chartjs,konva,react-pdf,tabulator,youtube}` | Focused component packages with explicit component maps. |
 | `packages/seed` | Private Bootstrap 5 Vite/React 19 starter. |
 | `packages/seed-bs6` | Private Bootstrap 6 schema-first pilot app. |
-| `packages/showcase` | Storybook-like workbench with 151 stories, editable attributes modal, event log, isolated BS5/BS6 iframes. |
+| `packages/showcase` | Storybook-like workbench with 159 stories, editable attributes modal, event log, isolated BS5/BS6 iframes. |
 | `e2e/` | Playwright suite for all stories and workbench interactions. |
 | `docs/architecture/` | ADRs, roadmap, migration guides. |
 | `release.sh` | Release/publish script (private packages skipped; `VERSION_BUMP=major\|minor\|patch`; `--continue` resumes npm publishing). |
@@ -50,7 +50,7 @@ skill is the fast entry point for agents; detailed contracts live in
 ```bash
 export NODE_ENV=development   # required on servers where NODE_ENV=production is global
 yarn install
-yarn test                     # Vitest + jsdom (30 files / 210 tests)
+yarn test                     # Vitest + jsdom (31 files / 212 tests)
 yarn build                    # ordered build: core -> packages -> seeds -> showcase
 yarn e2e                      # Playwright; builds + previews showcase on :4399
 yarn start                    # dbl-seed (Bootstrap 5 starter)
@@ -242,8 +242,12 @@ layout. `onResize` on BS6 containers is a notification adapter only.
   `CardNavigation`, `CardPanelNavigation`, `CardPlans`, `CardService`,
   `CmsTemplate`, `EndpointLoader`, `Image`, `Notifications`, `OpeningHours`.
 - **Widgets:** `Icons`, `FloatingContainer`, `SlideContainer`, `HeroContainer`,
-  `Hero`, `DndListContainer`, Chart.js wrappers, Konva wrappers, PDF wrappers,
-  `Tabulator`, `YoutubeVideo`.
+  `Hero`, `DndListContainer`, Chart.js wrappers, Konva wrappers
+  (`StageKonva`, `LayerKonva`, `RectKonva`, `CircleKonva`, `EllipseKonva`,
+  `WedgeKonva`, `StarKonva`, `RingKonva`, `ArcKonva`, `RegularPolygonKonva`,
+  `LineKonva`, `ArrowKonva`, `PathKonva`, `TextKonva`, `TextPathKonva`,
+  `LabelKonva`, `TagKonva`, `ShapeKonva`, `TransformerKonva`, `Trapezoid`),
+  PDF wrappers, `Tabulator`, `YoutubeVideo`.
 
 ### BS6 plugin mapping (Bootstrap `6.0.0-alpha.2`)
 
@@ -314,7 +318,10 @@ thumb dragging stays exact even when the target has CSS
   must declare at least one attribute (enforced by e2e).
 - Showcase story examples: `core/containers/scroll-bar`,
   `bs6/containers/scroll-external`, `bs6/tables/aio-table`,
-  `core/containers/grid-switch-container`.
+  `core/containers/grid-switch-container` and the Konva gallery
+  `konva/examples/basic-shapes`, `draggable`, `transformer`,
+  `free-drawing`, `gradients-shadows`, `animation`, `text-labels`,
+  `custom-shape`.
 - E2E hooks: stable `data-testid` on sidebar, toolbar, stage, event entries;
   preview has `[data-testid="story-container"][data-story-id][data-package]`
   and `data-attributes-count`. Run `yarn e2e` (Playwright builds + previews on
