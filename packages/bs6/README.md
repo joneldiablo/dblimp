@@ -72,6 +72,26 @@ container queries/tokens (`--dbl-*`) instead of JS layout measurement.
 element, e.g. a sticky footer). `AioTable` already uses this to keep its
 horizontal scrollbar in the sticky footer next to the pagination controls.
 
+Schema example (target may be an id, component name, selector or name array
+resolved with `-`):
+
+```json
+{
+  "name": "myScroll",
+  "component": "ScrollContainer",
+  "scrollBarMode": "external",
+  "scrollBarTarget": "${props/name}-barSlot",
+  "scrollBarOrientation": "horizontal",
+  "content": { "...": "arbitrary schema content" }
+},
+{
+  "name": "myScroll-barSlot",
+  "tag": "div",
+  "classes": "sticky-bottom",
+  "_props": { "id": "myScroll-barSlot" }
+}
+```
+
 ### Forms & controls (`bs6Fields`)
 `AutocompleteField`, `CheckboxField`, `DateRangeField`, `DropFileField`,
 `Field`, `FileButtonField`, `FileField`, `GroupField`, `HiddenField`,

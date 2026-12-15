@@ -10,6 +10,7 @@ export type ScrollBarOrientation = "horizontal" | "vertical";
 
 export type ScrollBarTarget =
   | string
+  | string[]
   | HTMLElement
   | (() => HTMLElement | null);
 
@@ -71,7 +72,10 @@ export function resolveScrollBarTarget(
       return target;
     }
     if (typeof document === "undefined") return null;
-    const selector = String(target);
+    const selector = Array.isArray(target)
+      ? target.filter(Boolean).join("-")
+      : String(target);
+    if (!selector) return null;
     const byId = document.getElementById(selector);
     if (byId) return byId;
     return document.querySelector<HTMLElement>(selector);

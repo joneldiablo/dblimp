@@ -53,6 +53,30 @@ size/content changes. Controlled mode (`contentSize`, `viewportSize`, `value`,
 `scrollBarMode: "custom" | "native"` and `scrollBarTarget` to portal the native
 `ScrollBar` into any layout position.
 
+#### Schema usage
+
+`ScrollBar` is registered in `coreComponents`, so it can be declared in JSON
+templates. `target` accepts a component name/id, `#id` or CSS selector, or a
+name array resolved like template names (`["$props/name", "barSlot"]` →
+`"<name>-barSlot"`):
+
+```json
+{
+  "name": "contentBar",
+  "component": "ScrollBar",
+  "target": ["$props/name", "scrollArea"],
+  "orientation": "horizontal",
+  "ariaLabel": "Scroll horizontal"
+}
+```
+
+Containers expose `id` equal to their schema `name`, so `target` can point to
+that name directly. Plain `tag` nodes can define `_props: { "id": "..." }`.
+Unlike `Action` open/close (event-driven `update.<target>` toggles), the
+scrollbar link is a continuous DOM sync identified by target id/name; props,
+`scrollBarMode`, `scrollBarTarget` and `$props`/`$state` bindings are all
+schema/mutation driven.
+
 ## Registration
 
 Packages do not auto-register. Apps spread maps into `appCtrl.init`:

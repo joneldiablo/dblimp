@@ -2,7 +2,11 @@ import React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { addComponents, resetComponents } from "@dblimp/core";
+import {
+  JsonRender,
+  addComponents,
+  resetComponents,
+} from "@dblimp/core";
 
 import ScrollContainer from "../scroll-container";
 
@@ -78,6 +82,36 @@ describe("bs6 ScrollContainer external scrollbar", () => {
     await waitFor(() => {
       expect(bar.scrollLeft).toBeGreaterThan(0);
     });
+  });
+
+  it("works when configured from a JSON schema", async () => {
+    const renderer = new JsonRender({ name: "schemaRoot" });
+    const node = renderer.buildContent({
+      name: "root",
+      content: {
+        viewport: {
+          name: "schema-ext",
+          component: "ScrollContainer",
+          scrollBarMode: "external",
+          scrollBarTarget: "schema-bar-slot",
+          classes: "overflow-auto",
+          content: "Schema content",
+        },
+        slot: {
+          name: "schema-bar-slot-wrapper",
+          tag: "div",
+          _props: { id: "schema-bar-slot" },
+        },
+      },
+    });
+    render(<>{node}</>);
+
+    const slot = document.getElementById("schema-bar-slot") as HTMLElement;
+    expect(slot).toBeTruthy();
+    const bar = await waitFor(
+      () => within(slot).getByRole("scrollbar") as HTMLElement
+    );
+    expect(bar).toBeTruthy();
   });
 
   it("supports the native mode without portal", () => {

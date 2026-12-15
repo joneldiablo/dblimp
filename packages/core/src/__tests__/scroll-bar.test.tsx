@@ -1,8 +1,15 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import resolveRefs from "dbl-utils/resolve-refs";
 
-import { ScrollBar } from "../index";
+import {
+  JsonRender,
+  ScrollBar,
+  addComponents,
+  coreComponents,
+  resetComponents,
+} from "../index";
 
 const originalDescriptors = {
   clientWidth: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth"),
@@ -140,6 +147,32 @@ describe("ScrollBar", () => {
     await waitFor(() => {
       expect(target.scrollLeft).toBeCloseTo(100, 0);
     });
+  });
+
+  it("renders from a JSON schema with a bound, name-array target", async () => {
+    resetComponents();
+    addComponents(coreComponents);
+    const renderer = new JsonRender({ name: "schemaRoot" });
+    const resolved = resolveRefs(
+      {
+        name: "schemaBar",
+        component: "ScrollBar",
+        target: ["$props/prefix", "target"],
+        ariaLabel: "Schema scrollbar",
+      },
+      { props: { prefix: "sb" } }
+    );
+    const node = renderer.buildContent(resolved);
+    render(
+      <>
+        <div id="sb-target" />
+        {node}
+      </>
+    );
+    const bar = await screen.findByRole("scrollbar", {
+      name: "Schema scrollbar",
+    });
+    expect(bar).toBeTruthy();
   });
 
   it("supports vertical orientation with target elements", async () => {

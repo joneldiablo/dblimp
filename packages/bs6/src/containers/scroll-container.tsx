@@ -99,10 +99,12 @@ export default class ScrollContainer extends Container<
   }
 
   protected isExternalScrollBar(): boolean {
+    const target = this.props.scrollBarTarget;
     return (
       this.props.scrollBarMode === "external" &&
-      this.props.scrollBarTarget !== undefined &&
-      this.props.scrollBarTarget !== null
+      target !== undefined &&
+      target !== null &&
+      target !== ""
     );
   }
 
