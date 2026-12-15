@@ -88,18 +88,17 @@ export default function ScrollContainerStory(props: Record<string, any> = {}) {
     <StoryFrame
       testId="story-containers-scroll-container"
       title="ScrollContainer"
-      description="Scroll horizontal con translate, rueda/drag, barra propia y update.<name>. El story documenta un bug de core: containerPosition/updateScroll capturan diffContentWidth=0 por useCallback([], ...), así que translate no cambia."
+      description="Scroll horizontal con translate, rueda/drag, barra propia y update.<name>."
     >
       <div
-        className="alert alert-warning small py-2"
-        data-testid="scroll-bug-note"
+        className="alert alert-info small py-2"
+        data-testid="scroll-info-note"
       >
-        Bug de core detectado: <code>containerPosition</code> y{" "}
-        <code>updateScroll</code> usan <code>useCallback(..., [])</code> y
-        capturan <code>diffContentWidth = 0</code>; el evento inicial sí
-        reporta el <code>size</code> real, pero <code>update.*</code>, rueda y
-        drag no mueven el translate. Se conserva el componente real y los
-        controles para evidenciar el contrato de eventos.
+        Usa <code>update.scroll-demo</code> con{" "}
+        <code>{`{ percentage }`}</code> o <code>{`{ position }`}</code> para
+        mover el contenido; la rueda horizontal (o Shift + rueda), el drag de
+        la barra y los botones actualizan el translate y emiten el evento con
+        posición, porcentaje y tamaño reales.
       </div>
       <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
         <button

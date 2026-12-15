@@ -176,6 +176,101 @@ test.describe("DBLimp showcase workbench", () => {
     }
   });
 
+  test("bs6 and bs5 ScrollContainer scroll vertically as a single viewport", async ({
+    page,
+  }) => {
+    const bs6Frame = await openStory(page, "bs6/containers/scroll");
+    const bs6Box = bs6Frame.locator(".ScrollContainer");
+    await expect(bs6Box).toHaveCount(1);
+    const bs6Metrics = await bs6Box.evaluate((el) => ({
+      overflowY: getComputedStyle(el).overflowY,
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      nestedScrollables: el.querySelectorAll(
+        '[style*="overflow"], .overflow-auto, .overflow-scroll'
+      ).length,
+    }));
+    expect(bs6Metrics.overflowY).toBe("auto");
+    expect(bs6Metrics.scrollHeight).toBeGreaterThan(
+      bs6Metrics.clientHeight + 50
+    );
+    expect(bs6Metrics.nestedScrollables).toBe(0);
+    await bs6Frame.getByTestId("scroll-bottom").click();
+    await expect
+      .poll(() => bs6Box.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(50);
+    await bs6Frame.getByTestId("scroll-top").click();
+    await expect.poll(() => bs6Box.evaluate((el) => el.scrollTop)).toBe(0);
+    await bs6Frame.getByTestId("scroll-append").click();
+    await expect(bs6Frame.getByTestId("scroll-count")).toContainText("13 items");
+
+    const bs5Frame = await openStory(page, "bs5/containers/scroll");
+    const bs5Box = bs5Frame.getByTestId("scroll-box");
+    const bs5Metrics = await bs5Box.evaluate((el) => ({
+      overflowY: getComputedStyle(el).overflowY,
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      childScrollable: getComputedStyle(el.firstElementChild as Element)
+        .overflowY,
+    }));
+    expect(bs5Metrics.overflowY).toBe("auto");
+    expect(bs5Metrics.scrollHeight).toBeGreaterThan(
+      bs5Metrics.clientHeight + 50
+    );
+    expect(bs5Metrics.childScrollable).not.toBe("auto");
+    await bs5Box.evaluate((el) => {
+      el.scrollTop = 120;
+    });
+    await expect
+      .poll(() => bs5Box.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(50);
+  });
+
+  test("core ScrollContainer responds to update percentage, wheel and drag", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "core/containers/scroll-container");
+    const content = frame.locator("#scroll-demo-container");
+    await expect
+      .poll(() => content.evaluate((el) => el.style.transform))
+      .toContain("translate(0px)");
+
+    await frame.getByTestId("scroll-next").click();
+    await expect
+      .poll(() => content.evaluate((el) => el.style.transform))
+      .not.toContain("translate(0px)");
+    await frame.getByTestId("scroll-reset").click();
+    await expect
+      .poll(() => content.evaluate((el) => el.style.transform))
+      .toContain("translate(0px)");
+
+    await content.hover();
+    await page.keyboard.down("Shift");
+    await page.mouse.wheel(0, 160);
+    await page.keyboard.up("Shift");
+    await expect
+      .poll(() => content.evaluate((el) => el.style.transform))
+      .not.toContain("translate(0px)");
+
+    await frame.getByTestId("scroll-reset").click();
+    const bar = frame.locator('[role="scrollbar"]');
+    await expect(bar).toBeVisible();
+    const box = await bar.boundingBox();
+    expect(box).toBeTruthy();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + box!.width / 2 + 100, box!.y + box!.height / 2, {
+      steps: 4,
+    });
+    await page.mouse.up();
+    await expect
+      .poll(() => content.evaluate((el) => el.style.transform))
+      .not.toContain("translate(0px)");
+    await expect(
+      frame.locator('[data-testid="local-event-entry"]').first()
+    ).toContainText("scroll-demo");
+  });
+
   test("bs6 Modal dialog opens and closes with lifecycle events", async ({ page }) => {
     const frame = await openStory(page, "bs6/containers/modal");
     await frame.getByTestId("open-modal").click();

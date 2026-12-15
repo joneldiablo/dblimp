@@ -81,9 +81,7 @@ export default function ScrollStory(props: Record<string, any> = {}) {
     Number.isFinite(parsedHeight) && parsedHeight > 0 ? parsedHeight : 180;
 
   const getViewport = () =>
-    rootRef.current?.querySelector<HTMLElement>(
-      ".ScrollContainer [data-dbl-slot]"
-    );
+    rootRef.current?.querySelector<HTMLElement>(".ScrollContainer");
 
   const scrollTo = (edge: "top" | "bottom") => {
     const viewport = getViewport();
@@ -137,7 +135,6 @@ export default function ScrollStory(props: Record<string, any> = {}) {
         </ControlBar>
 
         <ScrollContainer
-          key={items.length}
           name="scrollDemo"
           childrenIn="scrollDemo-slot"
           fullWidth={!!fullWidth}
