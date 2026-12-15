@@ -1,0 +1,10 @@
+/* External/detached scrollbar mode: keep the root programmatically scrollable
+   while the visible native scrollbar (ScrollBar component) lives elsewhere,
+   for example inside a sticky table footer. */
+.ScrollContainer.dbl-scrollbar-external.dbl-scrollbar-external-x {
+  overflow-x: hidden !important;
+}
+
+.ScrollContainer.dbl-scrollbar-external.dbl-scrollbar-external-y {
+  overflow-y: hidden !important;
+}

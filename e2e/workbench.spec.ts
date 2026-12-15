@@ -271,6 +271,132 @@ test.describe("DBLimp showcase workbench", () => {
     ).toContainText("scroll-demo");
   });
 
+  test("core ScrollContainer can switch to the native ScrollBar mode", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "core/containers/scroll-container");
+    const content = frame.locator("#scroll-demo-container");
+    await page.getByTestId("attributes-button").click();
+    await page
+      .getByTestId("attribute-scrollBarMode")
+      .selectOption({ label: "Nativa (ScrollBar)" });
+    await page.getByTestId("attributes-close-footer").click();
+
+    const bar = frame.locator('[role="scrollbar"]');
+    await expect(bar).toBeVisible();
+    await expect
+      .poll(() => bar.evaluate((el) => el.getAttribute("data-dbl-scrollbar")))
+      .toBe("horizontal");
+
+    await frame.getByTestId("scroll-next").click();
+    await expect
+      .poll(() => content.evaluate((el) => el.style.transform))
+      .not.toContain("translate(0px)");
+    await expect
+      .poll(() => bar.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(0);
+  });
+
+  test("standalone ScrollBar syncs with arbitrary scrollable content", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "core/containers/scroll-bar");
+    const target = frame.getByTestId("scroll-bar-target");
+    const bar = frame.getByTestId("standalone-scrollbar");
+    await expect(bar).toBeVisible();
+    const metrics = await target.evaluate((el) => ({
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+    expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth + 100);
+
+    await frame.getByTestId("scroll-bar-next").click();
+    await expect
+      .poll(() => target.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(100);
+    await expect
+      .poll(() => bar.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(100);
+
+    await bar.evaluate((el) => {
+      el.scrollLeft = 350;
+    });
+    await expect
+      .poll(() => target.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(250);
+
+    await frame.getByTestId("scroll-bar-reset").click();
+    await expect.poll(() => target.evaluate((el) => el.scrollLeft)).toBe(0);
+    await expect.poll(() => bar.evaluate((el) => el.scrollLeft)).toBe(0);
+  });
+
+  test("bs6 ScrollContainer external mode portals the bar to its target", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "bs6/containers/scroll-external");
+    const viewport = frame.getByTestId("scroll-external-viewport");
+    const target = frame.getByTestId("scroll-external-target");
+    const bar = target.getByRole("scrollbar");
+    await expect(bar).toBeVisible();
+    await expect
+      .poll(() => viewport.evaluate((el) => getComputedStyle(el).overflowX))
+      .toBe("hidden");
+    await expect
+      .poll(() =>
+        viewport.evaluate((el) => el.scrollWidth - el.clientWidth)
+      )
+      .toBeGreaterThan(100);
+
+    await frame.getByTestId("scroll-external-next").click();
+    await expect
+      .poll(() => viewport.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(100);
+    await expect
+      .poll(() => bar.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(100);
+
+    await bar.evaluate((el) => {
+      el.scrollLeft = 420;
+    });
+    await expect
+      .poll(() => viewport.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(300);
+  });
+
+  test("bs6 AioTable uses a detached scrollbar in its sticky footer", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "bs6/tables/aio-table");
+    await page.getByTestId("width-360").click();
+    await expect
+      .poll(
+        async () =>
+          (await page.getByTestId("preview-stage").boundingBox())?.width ?? 0
+      )
+      .toBeLessThanOrEqual(365);
+
+    const viewport = frame.locator(".AioTable .ScrollContainer").first();
+    await expect
+      .poll(() =>
+        viewport.evaluate((el) => el.scrollWidth - el.clientWidth)
+      )
+      .toBeGreaterThan(80);
+
+    const footer = frame.locator('[id$="gridTableFooterControls"]');
+    const bar = footer.getByRole("scrollbar");
+    await expect(bar).toBeVisible();
+    await expect
+      .poll(() => viewport.evaluate((el) => getComputedStyle(el).overflowX))
+      .toBe("hidden");
+
+    await bar.evaluate((el) => {
+      el.scrollLeft = 180;
+    });
+    await expect
+      .poll(() => viewport.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(100);
+  });
+
   test("bs6 Modal dialog opens and closes with lifecycle events", async ({ page }) => {
     const frame = await openStory(page, "bs6/containers/modal");
     await frame.getByTestId("open-modal").click();

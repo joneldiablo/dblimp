@@ -14,6 +14,10 @@ from every `@dblimp/*` package and `@dblimp/core`, organized by package folders.
     pinned `bootstrap@6.0.0-alpha.2`)
   - all other packages → Bootstrap 5 (`bootstrap5/css`)
   This prevents BS5/BS6 CSS collisions while keeping one workbench.
+- **Scroll demos**: `core/containers/scroll-bar` (standalone `ScrollBar` linked
+  to arbitrary content), `bs6/containers/scroll-external` (`ScrollContainer`
+  with an external portal bar) and `bs6/tables/aio-table` (bar in sticky
+  footer).
 - **Folders** (`src/stories/<package>/...`): each folder has a `catalog.ts`
   exporting `StoryDescriptor[]` metadata with lazy `load` thunks, so the shell
   never imports component code/CSS. Story modules live beside the catalog and

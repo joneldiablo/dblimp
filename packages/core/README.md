@@ -33,7 +33,25 @@ Peer dependencies: `react`, `react-dom`, `react-router-dom@^7`, `dbl-utils@^1.0.
 | `defineStyleContract`, `containerStyle`, `tokenStyle`, `responsiveCss` | Style/container-query contract helpers. |
 | `collectSchemaComponents`, `validateSchemaComponents` | Schema component usage collection/validation. |
 | `useJsonRender` | Hook wrapper around `JsonRender` for function components. |
+| `ScrollBar` | Reusable native scrollbar bridge. Standalone with any scrollable element (`target` id/selector/element/resolver) or controlled via `contentSize`/`viewportSize`/`value`/`onChange`; place it anywhere in the layout (e.g. sticky footer) and it stays synced with the content. |
 | Containers / media / navigation / form fields | Base containers, `Image`/`Svg`/`Video`, `Link`/`NavLink`, form fields and `Form`. |
+
+### Independent scrollbar (`ScrollBar`)
+
+```tsx
+import { ScrollBar } from "@dblimp/core";
+
+<div id="my-scroll" style={{ overflowX: "hidden" }}>
+  {...arbitraryWideContent}
+</div>
+<ScrollBar target="my-scroll" ariaLabel="Horizontal scroll" />
+```
+
+Target mode mirrors `scrollLeft`/`scrollTop` in both directions and observes
+size/content changes. Controlled mode (`contentSize`, `viewportSize`, `value`,
+`onChange`) drives transform-based containers. `ScrollContainer` accepts
+`scrollBarMode: "custom" | "native"` and `scrollBarTarget` to portal the native
+`ScrollBar` into any layout position.
 
 ## Registration
 

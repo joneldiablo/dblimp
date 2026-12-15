@@ -4,17 +4,31 @@ import React, {
   useRef,
   useCallback,
 } from "react";
+import { createPortal } from "react-dom";
 
 import { eventHandler, splitAndFlat } from "dbl-utils";
 
 import useEventHandler from "../hooks/use-event-handler";
 import Container, { ContainerProps, ContainerState } from "./container";
+import ScrollBar, {
+  resolveScrollBarTarget,
+  type ScrollBarTarget,
+} from "./scroll-bar";
 
 export interface ScrollContainerProps extends ContainerProps {
   scrollTrackClasses?: string[];
   scrollBarClasses?: string[];
   scrollTrackStyle?: React.CSSProperties;
   scrollBarStyle?: React.CSSProperties;
+  /**
+   * `"custom"` (default) renders the legacy DIV-based scrollbar.
+   * `"native"` renders the shared native `ScrollBar` bridge (real browser
+   * scrollbar track, keyboard support, same translate/event model).
+   */
+  scrollBarMode?: "custom" | "native";
+  /** Optional element/selector/resolver where the scrollbar is portaled. */
+  scrollBarTarget?: ScrollBarTarget;
+  scrollBarAriaLabel?: string;
 }
 
 export interface ScrollContainerState extends ContainerState {}
@@ -39,6 +53,9 @@ function ScrollXNode({
   scrollBarClasses = [],
   scrollTrackStyle = {},
   scrollBarStyle = {},
+  scrollBarMode = "custom",
+  scrollBarTarget,
+  scrollBarAriaLabel,
   breakpoint,
   orientation,
   width,
@@ -65,6 +82,11 @@ function ScrollXNode({
   const [showBar, setShowBar] = useState(false);
   const [translate, setTranslate] = useState(0);
   const [percentage, setPercentage] = useState(0);
+  const [metrics, setMetrics] = useState({
+    contentSize: 0,
+    viewportSize: 0,
+  });
+  const [barTargetEl, setBarTargetEl] = useState<HTMLElement | null>(null);
 
   const scrollBarPosition = useCallback((percentagePosition: number) => {
     const track = scrollTrackRef.current;
@@ -119,6 +141,12 @@ function ScrollXNode({
     );
 
     diffContentWidthRef.current = newDiffContentWidth;
+    setMetrics((prev) =>
+      prev.contentSize === newContentWidth &&
+      prev.viewportSize === containerWidth
+        ? prev
+        : { contentSize: newContentWidth, viewportSize: containerWidth }
+    );
 
     const wp =
       newContentWidth > 0 ? (containerWidth / newContentWidth) * 100 : 100;
@@ -276,6 +304,36 @@ function ScrollXNode({
   );
 
   useEffect(() => {
+    if (scrollBarTarget === undefined || scrollBarTarget === null) {
+      setBarTargetEl(null);
+      return;
+    }
+    let cancelled = false;
+    let observer: MutationObserver | undefined;
+    const resolve = () => {
+      const el = resolveScrollBarTarget(scrollBarTarget);
+      if (!cancelled) setBarTargetEl((prev) => (prev === el ? prev : el));
+      return el;
+    };
+    const found = resolve();
+    if (
+      !found &&
+      typeof MutationObserver !== "undefined" &&
+      typeof document !== "undefined" &&
+      document.body
+    ) {
+      observer = new MutationObserver(() => {
+        if (resolve()) observer?.disconnect();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+    };
+  }, [scrollBarTarget]);
+
+  useEffect(() => {
     setIsTouchDevice("ontouchstart" in window);
     setScrollBarLeft(0);
     setTranslate(0);
@@ -351,6 +409,58 @@ function ScrollXNode({
     marginLeft: `${scrollBarLeft * 100}%`,
   };
 
+  const customBar = showBar ? (
+    <div
+      className={fc(stc)}
+      ref={scrollTrackRef}
+      style={{
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: "20px",
+        backgroundColor: "#ccc",
+        ...scrollTrackStyle,
+        position: "sticky",
+      }}
+    >
+      <div
+        ref={scrollBarRef}
+        className={fc(sbc)}
+        style={styleSbc}
+        onMouseDown={(event) => handleDragStart(event as any)}
+        onTouchStart={(event) => handleDragStart(event as any)}
+        role="scrollbar"
+        aria-controls={`${name}-container`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percentage * 100}
+        tabIndex={0}
+      />
+    </div>
+  ) : null;
+
+  const nativeBar =
+    scrollBarMode === "native" ? (
+      <ScrollBar
+        contentSize={metrics.contentSize}
+        viewportSize={metrics.viewportSize}
+        value={Math.abs(translate)}
+        orientation="horizontal"
+        ariaLabel={scrollBarAriaLabel ?? `Scroll ${name}`}
+        ariaControls={`${name}-container`}
+        classes={splitAndFlat([scrollBarClasses], " ").join(" ")}
+        style={scrollBarStyle}
+        onChange={(nextValue) => containerPosition(-nextValue)}
+      />
+    ) : null;
+
+  const barNode = scrollBarMode === "native" ? nativeBar : customBar;
+  const renderedBar = barNode
+    ? barTargetEl
+      ? createPortal(barNode, barTargetEl)
+      : barNode
+    : null;
+
   return (
     <>
       <div
@@ -373,35 +483,7 @@ function ScrollXNode({
           {children}
         </div>
       </div>
-      {showBar && (
-        <div
-          className={fc(stc)}
-          ref={scrollTrackRef}
-          style={{
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: "20px",
-            backgroundColor: "#ccc",
-            ...scrollTrackStyle,
-            position: "sticky",
-          }}
-        >
-          <div
-            ref={scrollBarRef}
-            className={fc(sbc)}
-            style={styleSbc}
-            onMouseDown={(event) => handleDragStart(event as any)}
-            onTouchStart={(event) => handleDragStart(event as any)}
-            role="scrollbar"
-            aria-controls={`${name}-container`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percentage * 100}
-            tabIndex={0}
-          />
-        </div>
-      )}
+      {renderedBar}
     </>
   );
 }
@@ -419,6 +501,9 @@ export default class ScrollContainer<
       scrollBarClasses,
       scrollTrackStyle,
       scrollBarStyle,
+      scrollBarMode,
+      scrollBarTarget,
+      scrollBarAriaLabel,
     } = this.props;
     return (
       <ScrollXNode
@@ -432,6 +517,9 @@ export default class ScrollContainer<
           scrollBarClasses,
           scrollTrackStyle,
           scrollBarStyle,
+          scrollBarMode,
+          scrollBarTarget,
+          scrollBarAriaLabel,
           children,
         }}
       />

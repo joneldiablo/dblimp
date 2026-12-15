@@ -124,6 +124,8 @@ export const aioTableTemplate: ComponentTemplateSchema = {
       tag: "div",
       wrapper: false,
       fullWidth: true,
+      scrollBarMode: "external",
+      scrollBarOrientation: "horizontal",
       classes: "dbl-table-scroll overflow-auto",
       style: {
         marginLeft: "calc(-1 * var(--bs-card-spacer-x, 0px) + 1px)",

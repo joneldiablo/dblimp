@@ -65,6 +65,13 @@ templates), expose `static dependencies`, `static events` and
 `static styleContract`. Layout containers are CSS query containers and use
 container queries/tokens (`--dbl-*`) instead of JS layout measurement.
 
+`ScrollContainer` supports arbitrary content and two scrollbar modes:
+`scrollBarMode="native"` (default, browser scrollbar on the root viewport) and
+`scrollBarMode="external"` with `scrollBarTarget` (hides the root native bar on
+`scrollBarOrientation` and portals a synced native `ScrollBar` into any target
+element, e.g. a sticky footer). `AioTable` already uses this to keep its
+horizontal scrollbar in the sticky footer next to the pagination controls.
+
 ### Forms & controls (`bs6Fields`)
 `AutocompleteField`, `CheckboxField`, `DateRangeField`, `DropFileField`,
 `Field`, `FileButtonField`, `FileField`, `GroupField`, `HiddenField`,

@@ -122,6 +122,16 @@ export default [
     load: () => import("./scroll.story"),
   },
   {
+    id: "bs6/containers/scroll-external",
+    package: "bs6",
+    folder: "Containers",
+    title: "ScrollContainer (barra externa)",
+    description:
+      "ScrollContainer en modo external con barra nativa enlazada renderizada en un target independiente.",
+    tags: ["smoke", "interactive", "layout", "scroll", "scrollbar"],
+    load: () => import("./scroll-external.story"),
+  },
+  {
     id: "bs6/containers/slide",
     package: "bs6",
     folder: "Containers",

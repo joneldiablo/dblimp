@@ -222,6 +222,16 @@ export default [
     tags: ["container", "scroll", "events"],
     load: () => import("./containers/scroll-container.story"),
   },
+  {
+    id: "core/containers/scroll-bar",
+    package: "core",
+    folder: "Containers",
+    title: "ScrollBar (independiente)",
+    description:
+      "Barra de scroll nativa desacoplada conectada a cualquier contenido scrollable mediante target.",
+    tags: ["container", "scroll", "scrollbar", "standalone"],
+    load: () => import("./containers/scroll-bar.story"),
+  },
 
   // ---------------------------------------------------------------------------
   // Forms

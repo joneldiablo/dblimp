@@ -911,6 +911,14 @@ export default class AioTable extends JsonRenderComponent<
           value: state.columnNames,
           inline: false,
         };
+      case "scrollXTable":
+        return {
+          scrollBarMode: "external" as const,
+          scrollBarTarget: `${this.props.name}-gridTableFooterControls`,
+          scrollBarOrientation: "horizontal" as const,
+          scrollBarAriaLabel: `Horizontal scroll for ${this.props.name}`,
+          scrollBarStyle: { marginTop: "0.25rem" },
+        };
       case "theTable":
         return {
           vertical: resolveVertical(this.props.vertical, this.props.breakpoint),
