@@ -16,7 +16,8 @@ coming, registration must be explicit and testable.
    - `coreComponents`, `bs5Components`, `bs6Components`, `cmsComponents`,
      `icomoonComponents`, `floatingComponents`, `splideComponents`,
      `swiperComponents`, `dndComponents`, `chartjsComponents`, `pdfComponents`,
-     `konvaComponents`, `tabulatorComponents`, `youtubeComponents`.
+     `konvaComponents`, `tabulatorComponents`, `youtubeComponents`,
+     `editorComponents`.
 2. Apps register explicitly through `appCtrl.init({ components })`. Packaged
    helpers `addComponent` / `addComponents` remain available for non-appCtrl
    use, but projects using `appCtrl` do not call them directly.

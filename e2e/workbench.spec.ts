@@ -882,4 +882,89 @@ test.describe("DBLimp showcase workbench", () => {
     expect(newPixel[0]).toBeLessThan(80);
     expect(newPixel[2]).toBeGreaterThan(200);
   });
+
+  test("editor TemplateEditor supports variables, media upload, source mode, updates and field validation", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "editor/components/template-editor");
+    const editor = frame.locator(".ProseMirror");
+    await expect(editor).toBeVisible();
+    await expect(frame.locator(".dbl-template-variable")).toHaveCount(4);
+    await expect(frame.getByTestId("templateDemo-variable-customer_name")).toBeVisible();
+
+    await frame.getByTestId("templateDemo-variable-support_email").click();
+    await expect(frame.locator(".dbl-template-variable")).toHaveCount(5);
+    await expect(frame.getByTestId("template-editor-last-variable")).toContainText(
+      "support_email"
+    );
+    await expect(frame.getByTestId("template-editor-html")).toContainText(
+      "{customer_name}"
+    );
+
+    // Media upload via hidden file input triggers progress/end events and inserts image.
+    await frame.getByTestId("templateDemo-media-input").setInputFiles({
+      name: "banner.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("89504e470d0a1a0a", "hex"),
+    });
+    await expect(frame.getByTestId("templateDemo-upload-status")).toContainText(
+      "Media cargada: banner.png"
+    );
+    await expect(editor.locator("img:not(.ProseMirror-separator)")).toHaveCount(1);
+    await expect(frame.getByTestId("template-editor-upload-log")).toContainText(
+      "progress 25%"
+    );
+    await expect(
+      page.locator(
+        '[data-testid="event-entry"][data-event-name="upload.end.templateDemo"]'
+      )
+    ).toBeVisible();
+
+    // HTML source mode preserves clean {variables} and updates the visual editor.
+    await frame.getByTestId("templateDemo-toolbar-source").click();
+    const source = frame.getByTestId("templateDemo-source");
+    await expect(source).toBeVisible();
+    const sourceHtml = await source.inputValue();
+    expect(sourceHtml).toContain("{customer_name}");
+    expect(sourceHtml).not.toContain("data-dbl-variable");
+    await source.fill("<p>Hola {customer_name} desde source</p>");
+    await frame.getByTestId("templateDemo-toolbar-source").click();
+    await expect(editor).toContainText("desde source");
+
+    // Basic HTML formatting: select content and toggle bold from the toolbar.
+    await editor.click();
+    await page.keyboard.press("Control+A");
+    await frame.getByTestId("templateDemo-toolbar-bold").click();
+    await expect(editor.locator("strong").first()).toBeVisible();
+
+    await frame.getByTestId("template-editor-update").click();
+    await expect(editor).toContainText("Pedido actualizado");
+    await expect(frame.getByTestId("template-editor-update-count")).toContainText(
+      "Updates: 1"
+    );
+
+    const fieldFrame = await openStory(
+      page,
+      "editor/components/template-editor-field"
+    );
+    await expect(fieldFrame.locator(".dbl-template-field-label")).toContainText(
+      "Email body"
+    );
+    await expect(fieldFrame.locator(".dbl-template-variable")).toHaveCount(2);
+    const fieldEditor = fieldFrame.locator(".ProseMirror");
+    await fieldFrame.getByTestId("template-field-update").click();
+    await expect(fieldFrame.getByTestId("template-field-value")).toContainText(
+      "actualizamos tu pedido"
+    );
+    await expect(fieldEditor).toContainText("actualizamos tu pedido");
+    await fieldEditor.click();
+    await page.keyboard.press("Control+A");
+    await page.keyboard.press("Backspace");
+    await expect(fieldFrame.locator(".dbl-template-field-error")).toContainText(
+      "El template es requerido"
+    );
+    await expect(fieldFrame.getByTestId("template-field-invalid")).toContainText(
+      "true"
+    );
+  });
 });

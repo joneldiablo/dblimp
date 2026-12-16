@@ -5,6 +5,7 @@ export type PackageId =
   | "bs5"
   | "bs6"
   | "cms"
+  | "editor"
   | "icomoon"
   | "floating"
   | "splide"
@@ -21,6 +22,7 @@ export const PACKAGE_LABELS: Record<PackageId, string> = {
   bs5: "Bootstrap 5",
   bs6: "Bootstrap 6",
   cms: "CMS",
+  editor: "Template Editor",
   icomoon: "IcoMoon",
   floating: "Floating UI",
   splide: "Splide",
@@ -38,6 +40,7 @@ export const PACKAGE_ORDER: PackageId[] = [
   "bs6",
   "bs5",
   "cms",
+  "editor",
   "icomoon",
   "floating",
   "splide",

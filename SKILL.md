@@ -24,7 +24,7 @@ skill is the fast entry point for agents; detailed contracts live in
 - Published packages (`@dblimp/core`, `@dblimp/bs5`, `@dblimp/cms`, `@dblimp/icomoon`,
   `@dblimp/floating`, `@dblimp/splide`, `@dblimp/swiper`, `@dblimp/dnd`,
   `@dblimp/chartjs`, `@dblimp/konva`, `@dblimp/react-pdf`, `@dblimp/tabulator`,
-  `@dblimp/youtube`): **2.0.0**
+  `@dblimp/youtube`): **2.0.0**; `@dblimp/editor`: **0.1.0-alpha.0**
 - New Bootstrap 6 package: **`@dblimp/bs6@0.1.0-alpha.0`** (peer
   `bootstrap@6.0.0-alpha.2`, DBLimp peers `^2.0.0`)
 - Private apps: `dbl-seed`, `dbl-seed-bs6`, `dbl-showcase` (not published)
@@ -37,10 +37,11 @@ skill is the fast entry point for agents; detailed contracts live in
 | `packages/bs6` | Fresh Bootstrap 6 alpha component package. Actions, containers, fields/controls, navigation, `Table`/`AioTable`/`DataTable`. |
 | `packages/bs5` | Legacy Bootstrap 5 components (keep compatible; planned deprecation). |
 | `packages/cms` | Schema-first CMS components (`HeaderBlog`, `ArticlesList`, `BlogPost`, cards, notifications, calendar, images...). |
+| `packages/editor` | TipTap wrapper package (`TemplateEditor`, `TemplateEditorField`) for HTML templates with clickable `{variables}`, media uploads and HTML source mode. Export map `editorComponents`. |
 | `packages/{icomoon,floating,splide,swiper,dnd,chartjs,konva,react-pdf,tabulator,youtube}` | Focused component packages with explicit component maps. |
 | `packages/seed` | Private Bootstrap 5 Vite/React 19 starter. |
 | `packages/seed-bs6` | Private Bootstrap 6 schema-first pilot app. |
-| `packages/showcase` | Storybook-like workbench with 158 stories, editable attributes modal, event log, isolated BS5/BS6 iframes. |
+| `packages/showcase` | Storybook-like workbench with 160 stories, editable attributes modal, event log, isolated BS5/BS6 iframes. |
 | `e2e/` | Playwright suite for all stories and workbench interactions. |
 | `docs/architecture/` | ADRs, roadmap, migration guides. |
 | `release.sh` | Release/publish script (private packages skipped; `VERSION_BUMP=major\|minor\|patch`; `--continue` resumes npm publishing). |
@@ -50,7 +51,7 @@ skill is the fast entry point for agents; detailed contracts live in
 ```bash
 export NODE_ENV=development   # required on servers where NODE_ENV=production is global
 yarn install
-yarn test                     # Vitest + jsdom (32 files / 214 tests)
+yarn test                     # Vitest + jsdom (33 files / 223 tests)
 yarn build                    # ordered build: core -> packages -> seeds -> showcase
 yarn e2e                      # Playwright; builds + previews showcase on :4399
 yarn start                    # dbl-seed (Bootstrap 5 starter)
@@ -115,7 +116,7 @@ appCtrl.init({
 
 Other exported maps: `bs5Components`, `swiperComponents`, `dndComponents`,
 `chartjsComponents`, `konvaComponents`, `pdfComponents`, `tabulatorComponents`,
-`youtubeComponents`.
+`youtubeComponents`, `editorComponents`.
 
 ### Component implementation pattern
 
@@ -242,6 +243,9 @@ layout. `onResize` on BS6 containers is a notification adapter only.
 - **CMS:** `HeaderBlog`, `ArticlesList`, `BlogPost`, `CalendarField`,
   `CardNavigation`, `CardPanelNavigation`, `CardPlans`, `CardService`,
   `CmsTemplate`, `EndpointLoader`, `Image`, `Notifications`, `OpeningHours`.
+- **Editor:** `TemplateEditor`, `TemplateEditorField` (`@dblimp/editor`,
+  TipTap wrapper with clickable `{variables}`, basic HTML toolbar, source mode,
+  media uploader and `upload.start/progress/end/error` events).
 - **Widgets:** `Icons`, `FloatingContainer`, `SlideContainer`, `HeroContainer`,
   `Hero`, `DndListContainer`, Chart.js wrappers, Konva wrappers
   (`StageKonva`, `LayerKonva`, `RectKonva`, `CircleKonva`, `EllipseKonva`,
@@ -338,7 +342,7 @@ thumb dragging stays exact even when the target has CSS
 - Unit/integration: Vitest + jsdom (`yarn test`). Aliases resolve all
   `@dblimp/*` packages to `src` so tests pass on a clean checkout before
   `yarn build` (modules: core, bs5, bs6, cms, icomoon, floating, splide,
-  swiper, chartjs, dnd, konva, react-pdf, tabulator, youtube).
+  swiper, chartjs, dnd, konva, react-pdf, tabulator, youtube, editor).
 - E2E: `yarn e2e` or `yarn playwright test e2e/workbench.spec.ts -g "..."`.
 - CI: `.github/workflows/ci.yml` on pushes to `master`/`dev` and all PRs:
   `yarn install --frozen-lockfile`, `yarn test`, `yarn build`, Playwright

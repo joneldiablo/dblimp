@@ -29,6 +29,7 @@ const packageDirs = [
   "react-pdf",
   "tabulator",
   "youtube",
+  "editor",
 ];
 
 const packageAliases = packageDirs.flatMap((name) => [

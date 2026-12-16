@@ -5,8 +5,9 @@ applications. This file is written for **AI agents and developers** who need to
 understand and extend the repository quickly. **Schemas are the primary UI
 contract.**
 
-> **Release v2.0.0:** published packages are `2.0.0`; the new Bootstrap 6
-> package is `@dblimp/bs6@0.1.0-alpha.0`. See the upgrade guide:
+> **Release v2.0.0:** published packages are `2.0.0`; the new packages
+> `@dblimp/bs6@0.1.0-alpha.0` and `@dblimp/editor@0.1.0-alpha.0` are alpha.
+> See the upgrade guide:
 > [`docs/architecture/MIGRATION_2.0.md`](./docs/architecture/MIGRATION_2.0.md).
 > **Agent skill:** [`SKILL.md`](./SKILL.md) (usage, architecture, contracts,
 > commands and live demo link).
@@ -49,6 +50,7 @@ contract.**
 | [`@dblimp/bs5`](packages/bs5/README.md) | legacy | Bootstrap 5 components: actions, containers, fields, navigation, table. Export map `bs5Components`. |
 | [`@dblimp/bs6`](packages/bs6/README.md) | alpha | Bootstrap 6 alpha fresh implementation: actions, containers, forms/controls, navigation, tables (`Table` + `AioTable`/`DataTable`). Mirrors bs5 public surface; export map `bs6Components`. |
 | [`@dblimp/cms`](packages/cms/README.md) | stable | High-level CMS components with JSON templates (`HeaderBlog`, `ArticlesList`, `BlogPost`, cards, notifications, `OpeningHours`, `CalendarField`, ...). Export map `cmsComponents`. |
+| [`@dblimp/editor`](packages/editor/README.md) | alpha | TipTap-powered HTML template editor (`TemplateEditor`, `TemplateEditorField`) with clickable `{variables}`, media upload events and HTML source mode. Export map `editorComponents`. |
 | [`@dblimp/icomoon`](packages/icomoon/README.md) | stable | Vector icon component (`Icons`) and icon registration. Export map `icomoonComponents`. |
 | [`@dblimp/floating`](packages/floating/README.md) | stable | Floating UI containers (`FloatingContainer`). Export map `floatingComponents`. |
 | [`@dblimp/splide`](packages/splide/README.md) | stable | Splide slider container (`SlideContainer`). Export map `splideComponents`. |
@@ -61,7 +63,7 @@ contract.**
 | [`@dblimp/youtube`](packages/youtube/README.md) | stable | YouTube player component. Export map `youtubeComponents`. |
 | `dbl-seed` | starter | Vite + React 19 demo app showing appCtrl, schemas, registry maps and preview screens (Bootstrap 5 legacy). |
 | `dbl-seed-bs6` | starter | Vite + React 19 + Bootstrap 6 demo app exercising `bs6Components` with schemas: Navbar, Grid/Card containers, Field/Select/Checkbox, Action, AioTable and a project schema component (`DemoBadge`). |
-| [`dbl-showcase`](packages/showcase/README.md) | workbench | Storybook-like showcase with package → folder → story tree, isolated preview iframe per story (BS5/BS6 CSS split), width/container-query toolbar, live `eventHandler` log and Playwright e2e hooks. 158 stories across all packages + core. |
+| [`dbl-showcase`](packages/showcase/README.md) | workbench | Storybook-like showcase with package → folder → story tree, isolated preview iframe per story (BS5/BS6 CSS split), width/container-query toolbar, live `eventHandler` log and Playwright e2e hooks. 160 stories across all packages + core. |
 
 ## Registration contract (explicit, no side effects)
 
@@ -69,6 +71,7 @@ contract.**
 import { appCtrl, coreComponents } from "@dblimp/core";
 import { bs6Components } from "@dblimp/bs6";
 import { cmsComponents } from "@dblimp/cms";
+import { editorComponents } from "@dblimp/editor";
 import { icomoonComponents } from "@dblimp/icomoon";
 import { floatingComponents } from "@dblimp/floating";
 import { splideComponents } from "@dblimp/splide";
@@ -80,6 +83,7 @@ appCtrl.init({
     ...coreComponents,
     ...bs6Components,
     ...cmsComponents,
+    ...editorComponents,
     ...icomoonComponents,
     ...floatingComponents,
     ...splideComponents,

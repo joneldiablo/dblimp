@@ -8,6 +8,7 @@ import bs6FieldsStories from "./stories/bs6/fields/catalog";
 import bs6NavigationStories from "./stories/bs6/navigation/catalog";
 import bs6TablesStories from "./stories/bs6/tables/catalog";
 import cmsStories from "./stories/cms/catalog";
+import editorStories from "./stories/editor/catalog";
 import icomoonStories from "./stories/icomoon/catalog";
 import floatingStories from "./stories/floating/catalog";
 import splideStories from "./stories/splide/catalog";
@@ -28,6 +29,7 @@ export const stories: StoryDescriptor[] = [
   ...bs6TablesStories,
   ...bs5Stories,
   ...cmsStories,
+  ...editorStories,
   ...icomoonStories,
   ...floatingStories,
   ...splideStories,

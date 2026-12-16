@@ -56,6 +56,7 @@ Export mapping:
 | `@dblimp/react-pdf` | `pdfComponents` |
 | `@dblimp/tabulator` | `tabulatorComponents` |
 | `@dblimp/youtube` | `youtubeComponents` |
+| `@dblimp/editor` | `editorComponents` |
 
 Components with a JSON template must declare `static dependencies` for every
 component name used by the template. Missing dependencies are registered
