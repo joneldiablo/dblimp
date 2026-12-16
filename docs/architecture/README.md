@@ -52,7 +52,7 @@ layout, schemas/controllers/components and the `dbl-utils` reference).
 
 ## Releases and migrations
 
-- Current major release: **v2.0.0** (`@dblimp/bs6@0.1.0-alpha.0`,
+- Current major release: **v2.0.0** (`@dblimp/bs6@0.1.0-alpha.1`,
   `@dblimp/editor@0.1.0-alpha.0`). Upgrade guide:
   [MIGRATION_2.0.md](./MIGRATION_2.0.md).
 - BS5 → BS6 component mapping:

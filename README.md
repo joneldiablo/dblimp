@@ -5,8 +5,8 @@ applications. This file is written for **AI agents and developers** who need to
 understand and extend the repository quickly. **Schemas are the primary UI
 contract.**
 
-> **Release v2.0.0:** published packages are `2.0.0`; the new packages
-> `@dblimp/bs6@0.1.0-alpha.0` and `@dblimp/editor@0.1.0-alpha.0` are alpha.
+> **Release v2.0.1:** stable packages are `2.0.0`; `@dblimp/bs6` is
+> `0.1.0-alpha.1` and `@dblimp/editor` is `0.1.0-alpha.0`.
 > See the upgrade guide:
 > [`docs/architecture/MIGRATION_2.0.md`](./docs/architecture/MIGRATION_2.0.md).
 > **Agent skill:** [`SKILL.md`](./SKILL.md) (usage, architecture, contracts,
@@ -291,7 +291,7 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 
 ## Bootstrap 6 package (`@dblimp/bs6`)
 
-- Version: `0.1.0-alpha.0`, peer `bootstrap@6.0.0-alpha.2`.
+- Version: `0.1.0-alpha.1`, peer `bootstrap@6.0.0-alpha.2`.
 - Fresh independent copy of `@dblimp/bs5`; BS5 will be deprecated later.
 - Complete families: **Actions**, **Containers**, **Display**
   (`bs6Display`: `Avatar`, `AvatarGroup`, `Chip`, `Stepper`), **Forms/controls**

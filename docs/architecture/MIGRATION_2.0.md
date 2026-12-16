@@ -2,7 +2,7 @@
 
 This release is a **major schema-first rewrite**. Published packages are
 versioned `2.0.0`; the new packages are published as
-`@dblimp/bs6@0.1.0-alpha.0` and `@dblimp/editor@0.1.0-alpha.0` (aligned with
+`@dblimp/bs6@0.1.0-alpha.1` and `@dblimp/editor@0.1.0-alpha.0` (aligned with
 `@dblimp/core@^2.0.0`).
 
 ## Install / peer requirements
@@ -10,7 +10,7 @@ versioned `2.0.0`; the new packages are published as
 ```bash
 yarn add @dblimp/core@^2.0.0
 # other published packages (bs5, cms, chartjs, icomoon, ...) are 2.0.0
-yarn add @dblimp/bs6@0.1.0-alpha.0 bootstrap@6.0.0-alpha.2
+yarn add @dblimp/bs6@0.1.0-alpha.1 bootstrap@6.0.0-alpha.2
 yarn add @dblimp/editor@0.1.0-alpha.0 \
   @tiptap/react @tiptap/core @tiptap/pm @tiptap/starter-kit \
   @tiptap/extension-image @tiptap/extension-placeholder \
@@ -132,7 +132,7 @@ without `key` remount workarounds. Use `$props`, `$state`, `$definitions` and
 ## 7. BS5 → BS6
 
 `@dblimp/bs5` remains the legacy Bootstrap 5 surface in v2.0.0 and will be
-deprecated. New work should target `@dblimp/bs6@0.1.0-alpha.0` and Bootstrap
+deprecated. New work should target `@dblimp/bs6@0.1.0-alpha.1` and Bootstrap
 `6.0.0-alpha.2`; see
 [BS5_TO_BS6_COMPATIBILITY.md](./BS5_TO_BS6_COMPATIBILITY.md) for the component
 mapping and migration checklist.

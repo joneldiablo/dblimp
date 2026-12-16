@@ -27,9 +27,9 @@ skill is the fast entry point for agents; detailed contracts live in
 - Published packages (`@dblimp/core`, `@dblimp/bs5`, `@dblimp/cms`, `@dblimp/icomoon`,
   `@dblimp/floating`, `@dblimp/splide`, `@dblimp/swiper`, `@dblimp/dnd`,
   `@dblimp/chartjs`, `@dblimp/konva`, `@dblimp/react-pdf`, `@dblimp/tabulator`,
-  `@dblimp/youtube`): **2.0.0** (`latest`); `@dblimp/bs6` and `@dblimp/editor`:
-  **0.1.0-alpha.0** (`alpha` dist-tag)
-- Bootstrap 6 package: **`@dblimp/bs6@0.1.0-alpha.0`** (peer
+  `@dblimp/youtube`): **2.0.0** (`latest`); `@dblimp/bs6`: **0.1.0-alpha.1**
+  (`alpha` dist-tag); `@dblimp/editor`: **0.1.0-alpha.0** (`alpha`)
+- Bootstrap 6 package: **`@dblimp/bs6@0.1.0-alpha.1`** (peer
   `bootstrap@6.0.0-alpha.2`, DBLimp peers `^2.0.0`); TipTap editor package:
   **`@dblimp/editor@0.1.0-alpha.0`**
 - Private apps: `dbl-seed`, `dbl-seed-bs6`, `dbl-showcase` (not published)
@@ -397,10 +397,13 @@ thumb dragging stays exact even when the target has CSS
 
 ## Release notes / workflow
 
-- **v2.0.0** is merged on `master`, tagged `v2.0.0`, and published to npm:
-  stable packages `2.0.0` (`latest`), `@dblimp/bs6` and `@dblimp/editor`
-  `0.1.0-alpha.0` (`alpha` dist-tag), root `2.0.0`, internal peers/pins
-  `^2.0.0` (bs6 `0.1.0-alpha.0`, editor `0.1.0-alpha.0`).
+- **v2.0.0** published stable `2.0.0` packages, `@dblimp/bs6@0.1.0-alpha.0`
+  and `@dblimp/editor@0.1.0-alpha.0`.
+- **v2.0.1** tags the master maintenance release: root `2.0.1`,
+  `@dblimp/bs6@0.1.0-alpha.1` (new alpha 2 components + peers
+  `@floating-ui/dom` and `vanilla-calendar-pro`), stable packages remain
+  `2.0.0` (`latest`), editor remains `0.1.0-alpha.0`, internal peers/pins
+  remain `^2.0.0` (bs6 `0.1.0-alpha.1`, editor `0.1.0-alpha.0`).
 - `release.sh` skips private packages, sanitizes branch suffixes, preserves
   prerelease bumps (`0.1.0-alpha.0` → `0.1.0-alpha.1`), publishes prerelease
   versions with `--tag <channel>` (`alpha`), and supports

@@ -1,6 +1,6 @@
 {
   "name": "@dblimp/bs6",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "Bootstrap 6 alpha components for DBLimp schema-first apps",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",

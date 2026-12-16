@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0-alpha.1] - 2026-12-16
 
 ### Added
 
@@ -56,4 +56,5 @@ Initial alpha release aligned with `@dblimp/core@^2.0.0` and pinned to
 - Table/AioTable filter popovers are sized, positioned and visible; AioTable
   toolbar/filters/footer layout uses BS6 theme button classes.
 
-[0.1.0-alpha.0]: https://github.com/joneldiablo/dblimp/releases/tag/v0.1.0-alpha.0
+[0.1.0-alpha.1]: https://github.com/joneldiablo/dblimp/releases/tag/v2.0.1
+[0.1.0-alpha.0]: https://github.com/joneldiablo/dblimp/releases/tag/v2.0.0

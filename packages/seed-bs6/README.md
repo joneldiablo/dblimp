@@ -22,7 +22,7 @@ Use this app as the reference integration for:
 | `react-router-dom` | `^7.18.0` (used by `BrowserRouterSchema`) |
 | `bootstrap` | `6.0.0-alpha.2` (exact, CSS imported in `src/index.tsx`) |
 | `@dblimp/core` | `2.0.0` |
-| `@dblimp/bs6` | `0.1.0-alpha.0` |
+| `@dblimp/bs6` | `0.1.0-alpha.1` |
 | `@dblimp/icomoon` | `2.0.0` (bundled default icon set; no `addIcons` needed) |
 | `@dblimp/floating` | `2.0.0` |
 | Vite / React plugin / TS / Sass | dev tooling |

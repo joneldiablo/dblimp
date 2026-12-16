@@ -18,7 +18,7 @@ Reference implementations in this repository:
 - Migration/upgrade guide: [`docs/architecture/MIGRATION_2.0.md`](./architecture/MIGRATION_2.0.md)
 
 > Versions used below match the v2.0.0 release: stable packages `2.0.0`,
-> `@dblimp/bs6@0.1.0-alpha.0`, `@dblimp/editor@0.1.0-alpha.0`. Update version
+> `@dblimp/bs6@0.1.0-alpha.1`, `@dblimp/editor@0.1.0-alpha.0`. Update version
 > numbers if you start from a newer release.
 
 ## 0. Mental model (read this first)
@@ -49,7 +49,7 @@ Reference implementations in this repository:
 
 | Path | Packages | Bootstrap CSS | When |
 | --- | --- | --- | --- |
-| **Recommended** | `@dblimp/core@2.0.0`, `@dblimp/bs6@0.1.0-alpha.0`, `@dblimp/icomoon@2.0.0`, `@dblimp/floating@2.0.0` | `bootstrap@6.0.0-alpha.2` | New applications. BS6 mirrors BS5 public component names, so schemas stay compatible. |
+| **Recommended** | `@dblimp/core@2.0.0`, `@dblimp/bs6@0.1.0-alpha.1`, `@dblimp/icomoon@2.0.0`, `@dblimp/floating@2.0.0` | `bootstrap@6.0.0-alpha.2` | New applications. BS6 mirrors BS5 public component names, so schemas stay compatible. |
 | Legacy | `@dblimp/core@2.0.0`, `@dblimp/bs5@2.0.0`, `@dblimp/icomoon@2.0.0`, `@dblimp/floating@2.0.0` | `bootstrap@^5.3.3` | Existing BS5 apps or apps depending on `@dblimp/cms`. |
 
 Requirement: Node `>= 20.18.1`, React `18.3.1+` or `19` (the Vite template
@@ -85,7 +85,7 @@ JSON schemas can be imported.
 ```bash
 npm install \
   @dblimp/core@2.0.0 \
-  @dblimp/bs6@0.1.0-alpha.0 \
+  @dblimp/bs6@0.1.0-alpha.1 \
   @dblimp/icomoon@2.0.0 \
   @dblimp/floating@2.0.0 \
   @floating-ui/react@^0.26.0 \
