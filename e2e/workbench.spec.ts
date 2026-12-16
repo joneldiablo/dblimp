@@ -1029,6 +1029,46 @@ test.describe("DBLimp showcase workbench", () => {
       frame.getByTestId("bwPasswordStrength-strength")
     ).toHaveAttribute("data-bs-strength", "good");
 
+    // Nav overflow initializes the BS6 NavOverflow plugin: items move into
+    // the More menu and the preview never gets horizontal scroll.
+    const overflow = frame.locator(".nav-overflow");
+    await expect(overflow).toHaveClass(/nav-overflow-initialized/);
+    await expect
+      .poll(async () =>
+        overflow.locator('[data-bs-nav-overflow="true"]').count()
+      )
+      .toBeGreaterThan(0);
+    await expect(overflow.locator(".nav-overflow-toggle")).toBeVisible();
+    await overflow.locator(".nav-overflow-toggle").click();
+    await expect(overflow.locator(".nav-overflow-menu")).toHaveClass(/show/);
+    await expect(overflow.locator(".nav-overflow-menu")).toBeVisible();
+    await expect(
+      overflow.locator(".nav-overflow-menu .menu-item").first()
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect
+      .poll(async () =>
+        frame.locator("html").evaluate((el) => el.scrollWidth - el.clientWidth)
+      )
+      .toBeLessThanOrEqual(1);
+
+    // Tooltips and popovers are initialized through their BS6 plugins.
+    const tooltipTrigger = frame.locator('[data-bs-toggle="tooltip"]').first();
+    await tooltipTrigger.scrollIntoViewIfNeeded();
+    await tooltipTrigger.hover();
+    await expect(frame.locator(".tooltip.show")).toBeVisible();
+    await expect(frame.locator(".tooltip.show .tooltip-inner")).toContainText(
+      "Tooltip on left"
+    );
+    const popoverTrigger = frame.locator('[data-bs-toggle="popover"]').first();
+    await popoverTrigger.click();
+    await expect(frame.locator(".popover.show")).toBeVisible();
+    await expect(frame.locator(".popover.show .popover-header")).toHaveText(
+      "Popover title"
+    );
+    await popoverTrigger.click();
+    await expect(frame.locator(".popover.show")).toHaveCount(0);
+
     await frame.locator(".Chip.bwChipDismiss .chip-dismiss").click();
     await expect(frame.locator(".Chip.bwChipDismiss")).toHaveCount(0);
     await expect(frame.locator(".AvatarGroup.bwAvatarStack .avatar")).toHaveCount(4);

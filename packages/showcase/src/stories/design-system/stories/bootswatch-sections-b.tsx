@@ -1,4 +1,8 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+
+import NavOverflow from "bootstrap/js/dist/nav-overflow.js";
+import Popover from "bootstrap/js/dist/popover.js";
+import Tooltip from "bootstrap/js/dist/tooltip.js";
 
 import { Avatar, AvatarGroup, Chip, Stepper } from "@dblimp/bs6";
 
@@ -69,6 +73,20 @@ function TabsDemo() {
 }
 
 function NavsSection() {
+  const overflowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = overflowRef.current;
+    if (!element) return;
+    const navOverflow = new NavOverflow(element, { moreText: "More" });
+    const onResize = () => navOverflow.update();
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      navOverflow.dispose();
+    };
+  }, []);
+
   return (
     <GallerySection id="navs" title="Navs">
       <div className="bw-grid-2">
@@ -234,7 +252,7 @@ function NavsSection() {
         <div id="nav-overflow">
           <h3>Overflow</h3>
           <Demo>
-            <div className="nav-overflow nav-overflow-initialized">
+            <div className="nav-overflow" ref={overflowRef}>
               <ul className="nav nav-pills">
                 {[
                   "Home",
@@ -625,6 +643,26 @@ function ContainersSection() {
 function OverlaysSection() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const drawerRef = useRef<HTMLDialogElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const popovers = Array.from(
+      popoverRef.current?.querySelectorAll<HTMLElement>(
+        '[data-bs-toggle="popover"]'
+      ) ?? []
+    ).map((element) => Popover.getOrCreateInstance(element));
+    const tooltips = Array.from(
+      tooltipRef.current?.querySelectorAll<HTMLElement>(
+        '[data-bs-toggle="tooltip"]'
+      ) ?? []
+    ).map((element) => Tooltip.getOrCreateInstance(element));
+    return () => {
+      popovers.forEach((instance) => instance.dispose());
+      tooltips.forEach((instance) => instance.dispose());
+    };
+  }, []);
+
   return (
     <GallerySection id="dialogs" title="Dialogs & Drawers">
       <div className="bw-grid-2">
@@ -714,7 +752,7 @@ function OverlaysSection() {
       <div className="bw-grid-2">
         <Demo>
           <h3 id="popovers">Popovers</h3>
-          <div className="bw-row">
+          <div className="bw-row" ref={popoverRef}>
             {["left", "top", "bottom", "right"].map((placement) => (
               <button
                 key={placement}
@@ -732,7 +770,7 @@ function OverlaysSection() {
         </Demo>
         <Demo>
           <h3 id="tooltips">Tooltips</h3>
-          <div className="bw-row">
+          <div className="bw-row" ref={tooltipRef}>
             {["left", "top", "bottom", "right"].map((placement) => (
               <button
                 key={placement}

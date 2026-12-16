@@ -28,6 +28,10 @@ from every `@dblimp/*` package and `@dblimp/core`, organized by package folders.
   DBLimp BS6 components for the new alpha 2 families (`Avatar`, `AvatarGroup`,
   `Chip`, `Stepper`, `ComboboxField`, `DatepickerField`, `OTPInputField`,
   `PasswordStrengthField`) and native BS6 alpha 2 markup for the rest.
+  `NavOverflow`, `Tooltip` and `Popover` BS6 plugins are initialized inside the
+  gallery React sections (and disposed on unmount); the showcase Vite config
+  aliases those plugin entry points to the same pinned Bootstrap 6 copy used by
+  `@dblimp/bs6` to avoid duplicate data-api listeners.
 - **Scroll demos**: `core/containers/scroll-bar` (standalone `ScrollBar` linked
   to arbitrary content), `bs6/containers/scroll-external` (`ScrollContainer`
   with an external portal bar) and `bs6/tables/aio-table` (bar in sticky
