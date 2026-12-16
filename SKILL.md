@@ -15,6 +15,9 @@ skill is the fast entry point for agents; detailed contracts live in
 - **Component showcase (live website):** <https://dblimp.diablitodevops.com/>
 - Local showcase: <http://127.0.0.1:4399/> (`yarn start:showcase`)
 - Story deep link example: `https://dblimp.diablitodevops.com/#bs6/fields/select`
+- From-zero project guide: [`docs/GETTING_STARTED.md`](./docs/GETTING_STARTED.md)
+  (scaffold Vite/React, install peers, `appCtrl`, `App.tsx`, folder structure,
+  schemas/controllers/components, every `appCtrl` option and `dbl-utils`)
 - Upgrade guide: [`docs/architecture/MIGRATION_2.0.md`](./docs/architecture/MIGRATION_2.0.md)
 - Architecture index: [`docs/architecture/README.md`](./docs/architecture/README.md)
 - BS5 → BS6 migration: [`docs/architecture/BS5_TO_BS6_COMPATIBILITY.md`](./docs/architecture/BS5_TO_BS6_COMPATIBILITY.md)
@@ -45,6 +48,7 @@ skill is the fast entry point for agents; detailed contracts live in
 | `packages/seed-bs6` | Private Bootstrap 6 schema-first pilot app. |
 | `packages/showcase` | Storybook-like workbench with 160 stories, editable attributes modal, event log, isolated BS5/BS6 iframes. |
 | `e2e/` | Playwright suite for all stories and workbench interactions. |
+| `docs/GETTING_STARTED.md` | Complete from-zero guide: React/Vite scaffold, dependencies, `appCtrl`, `App.tsx`, folder layout, schemas, controllers, components and `dbl-utils` reference. |
 | `docs/architecture/` | ADRs, roadmap, migration guides. |
 | `release.sh` | Release/publish script (private packages skipped; `VERSION_BUMP=major\|minor\|patch`; `--continue` resumes npm publishing). |
 
@@ -89,6 +93,36 @@ yarn workspace dbl-showcase build
    measure DOM width in JS to drive layout.
 6. **File limit < 1000 lines**, strict TypeScript, Vitest tests for contracts,
    English documentation.
+
+### Building an app from scratch
+
+Follow [`docs/GETTING_STARTED.md`](./docs/GETTING_STARTED.md) when creating a
+new standalone React + Vite + TypeScript app. It covers:
+
+1. `npm create vite@latest ... -- --template react-ts` and exact DBLimp peer
+   installs for BS6 (`@dblimp/core`, `@dblimp/bs6`, `@dblimp/icomoon`,
+   `@dblimp/floating`, `@floating-ui/react`, Bootstrap `6.0.0-alpha.2`,
+   `react-router-dom@^7`, `dbl-utils@^1.0.12`) or BS5 legacy.
+2. `src/app-ctrl.ts` (`appCtrl.init`) with explicit spread maps, controllers,
+   root schema, routes, definitions/rules, API/i18n and state; async `appReady`
+   pattern when assets are fetched first.
+3. Replacing the Vite template `src/App.tsx` with
+   `<BrowserRouterSchema routes={appCtrl.rootSchema!} />` (and waiting for
+   `appReady` before mounting when needed) and keeping `src/main.tsx` for
+   Bootstrap CSS + React root.
+4. Folder layout (`schemas/`, `schemas/routes/`, `controllers/`, `components/`,
+   `utils/`), minimal `root-schema.json` + `home.json` + `HomeController`, and a
+   schema-first project component example.
+5. Reference tables for every `AppControllerProps` option and runtime method,
+   schema bindings/rules/events, and `dbl-utils` modules/imports/documentation
+   links.
+
+`dbl-utils` is a peer dependency of `@dblimp/core` and is re-exported from it.
+Key references: <https://joneldiablo.github.io/dbl-utils/modules.html>,
+<https://github.com/joneldiablo/dbl-utils>. Use `@dblimp/core` event helpers in
+app/component code; direct subpath imports such as `dbl-utils/resolve-refs`,
+`dbl-utils/object-mutation`, `dbl-utils/i18n`, `dbl-utils/flat` and
+`dbl-utils/utils` are documented in the guide.
 
 ### Registration example
 

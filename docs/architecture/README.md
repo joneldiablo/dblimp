@@ -44,6 +44,12 @@ schemas.
 
 See [ROADMAP.md](./ROADMAP.md).
 
+## Getting started
+
+See [`../GETTING_STARTED.md`](../GETTING_STARTED.md) for the full from-zero
+walkthrough (React/Vite scaffold, dependencies, `appCtrl`, `App.tsx`, folder
+layout, schemas/controllers/components and the `dbl-utils` reference).
+
 ## Releases and migrations
 
 - Current major release: **v2.0.0** (`@dblimp/bs6@0.1.0-alpha.0`,

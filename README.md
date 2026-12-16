@@ -11,6 +11,9 @@ contract.**
 > [`docs/architecture/MIGRATION_2.0.md`](./docs/architecture/MIGRATION_2.0.md).
 > **Agent skill:** [`SKILL.md`](./SKILL.md) (usage, architecture, contracts,
 > commands and live demo link).
+> **Build an app from scratch:** [`docs/GETTING_STARTED.md`](./docs/GETTING_STARTED.md)
+> (Vite/React scaffold, dependencies, `appCtrl`, `App.tsx`, folder layout,
+> schemas/controllers, component pattern and `dbl-utils` reference).
 > **Live component showcase:** <https://dblimp.diablitodevops.com/>
 
 ## Agent quick rules (read first)

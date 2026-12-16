@@ -4,6 +4,9 @@ Core engine and contracts for DBLimp schema-first React applications. For
 agents: this is the source of truth for rendering, component registration,
 events, responsive style contracts and routing.
 
+New to DBLimp? Start with the from-zero project guide:
+[`docs/GETTING_STARTED.md`](../../docs/GETTING_STARTED.md).
+
 ## Installation
 
 ```bash
