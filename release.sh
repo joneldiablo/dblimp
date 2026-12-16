@@ -88,6 +88,14 @@ publish_package() {
     return 0
   fi
 
+  local TAG_ARGS=()
+  if [[ "$VER" == *-* ]]; then
+    local PRE="${VER#*-}"
+    local DIST_TAG="${PRE%%.*}"
+    [ -z "$DIST_TAG" ] && DIST_TAG="next"
+    TAG_ARGS=(--tag "$DIST_TAG")
+  fi
+
   echo ""
   echo "--- Publishing $NAME@$VER ---"
   while true; do
@@ -101,7 +109,7 @@ publish_package() {
       echo "⏭️  Skipped $NAME@$VER"
       return 0
     fi
-    if (cd "packages/$pkg" && npm publish --otp="$OTP"); then
+    if (cd "packages/$pkg" && npm publish --otp="$OTP" "${TAG_ARGS[@]}"); then
       echo "✅ $NAME@$VER published"
       return 0
     else
