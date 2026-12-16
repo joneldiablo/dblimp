@@ -1,7 +1,7 @@
 import type { FieldOption } from "./fields/field";
 
 /**
- * JSON schema definition describing a single field used by {@link Form} and {@link Group} components.
+ * JSON schema definition describing a single field used by {@link Form} and field components.
  *
  * @example
  * const field: FieldDefinition = { name: "email", type: "Field", placeholder: "Email" };

@@ -1,0 +1,129 @@
+{
+  "view": {
+    "cardContainer": {
+      "name": [
+        "$props/name",
+        "cardContainer"
+      ],
+      "tag": "div",
+      "component": "GridContainer",
+      "classes": [
+        "justify-content-center",
+        "$props/containerClasses"
+      ],
+      "colClasses": "$props/colClasses",
+      "content": [
+        "$state/menuLinksCards",
+        {
+          "name": [
+            "$props/name",
+            "childrenCard"
+          ],
+          "tag": "div",
+          "classes": [
+            "card",
+            "card-navigation-item",
+            "text-center",
+            "$props/cardClasses"
+          ],
+          "content": {
+            "cardBody": {
+              "name": [
+                "$props/name",
+                "childrenCardBody"
+              ],
+              "tag": "div",
+              "classes": "card-body",
+              "content": {
+                "children": {
+                  "name": [
+                    "$props/name",
+                    "children"
+                  ],
+                  "tag": "div"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "card": {
+      "name": [
+        "$props/name",
+        "$data/name",
+        "card"
+      ],
+      "tag": "div",
+      "classes": [
+        "card",
+        "card-navigation-item",
+        "text-center",
+        "$props/cardClasses"
+      ],
+      "bg": "$data/background",
+      "dataName": "$data/name",
+      "to": "$data/to",
+      "cardLabelContent": "$data/label",
+      "content": {
+        "cardBody": {
+          "name": [
+            "$props/name",
+            "$data/name",
+            "cardBody"
+          ],
+          "tag": "div",
+          "classes": "card-body",
+          "content": {
+            "link": {
+              "name": [
+                "$props/name",
+                "$data/name",
+                "link"
+              ],
+              "component": "NavigationLink",
+              "to": "$data/to",
+              "classes": [
+                "text-decoration-none",
+                "$eval/classes"
+              ],
+              "content": {
+                "cardLabel": {
+                  "name": [
+                    "$props/name",
+                    "$data/name",
+                    "cardLabel"
+                  ],
+                  "tag": "h3",
+                  "classes": [
+                    "label",
+                    "$props/labelClasses"
+                  ],
+                  "content": "$data/label"
+                },
+                "cardIcon": {
+                  "name": [
+                    "$props/name",
+                    "$data/name",
+                    "cardIcon"
+                  ],
+                  "component": "Icons",
+                  "icon": "$data/icon",
+                  "width": "4rem",
+                  "inline": false,
+                  "classes": [
+                    "nav-icon",
+                    "$eval/iconClasses"
+                  ],
+                  "active": "$eval/hasIcon"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

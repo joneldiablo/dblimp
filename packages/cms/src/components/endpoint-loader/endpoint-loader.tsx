@@ -3,6 +3,10 @@ import JsonRenderComponent, {
   JsonRenderComponentProps,
   JsonRenderComponentState,
 } from "@dblimp/core/json-render-component";
+import Action from "@dblimp/bs5/actions/action";
+import GridContainer from "@dblimp/core/containers/grid-container";
+import DetailsContainer from "@dblimp/core/containers/details-container";
+import { Icons } from "@dblimp/icomoon";
 
 import schema from "./endpoint-loader.json";
 import "./endpoint-loader.scss";
@@ -51,6 +55,7 @@ export default class EndpointLoader extends JsonRenderComponent<
 > {
   static jsClass = "EndpointLoader";
   static template = schema;
+  static dependencies = { Action, DetailsContainer, GridContainer, Icons };
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,
     endpoint: "",

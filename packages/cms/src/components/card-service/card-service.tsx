@@ -3,6 +3,10 @@ import JsonRenderComponent, {
   JsonRenderComponentProps,
   JsonRenderComponentState,
 } from "@dblimp/core/json-render-component";
+import Action from "@dblimp/bs5/actions/action";
+import { Icons } from "@dblimp/icomoon";
+import ListContainer from "@dblimp/core/containers/list-container";
+import Image from "../image";
 
 import { resolveSrc } from "../../utils/assets";
 
@@ -31,6 +35,7 @@ export default class CardService extends JsonRenderComponent<
 > {
   static jsClass = "CardService";
   static template = schema;
+  static dependencies = { Action, Icons, Image, ListContainer };
   static slots = ["description", "list"];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,

@@ -6,6 +6,7 @@ import Component, {
   ComplexComponentState,
 } from "@dblimp/core/complex-component";
 
+import MenuItem from "../../navigation/menu-item/menu-item";
 import schema from "./alert-schema.json";
 
 export interface AlertContainerProps extends ComplexComponentProps {
@@ -18,6 +19,7 @@ export default class AlertContainer extends Component<
   AlertContainerState
 > {
   static jsClass = "AlertContainer";
+  static dependencies = { MenuItem };
   static defaultProps = {
     ...Component.defaultProps,
     schema,

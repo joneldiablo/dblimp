@@ -1,0 +1,121 @@
+{
+  "view": {
+    "root": {
+      "name": [
+        "$props/name",
+        "root"
+      ],
+      "tag": "div",
+      "classes": "container-fluid p-4 nav-cards",
+      "content": {
+        "grid": {
+          "name": [
+            "$props/name",
+            "grid"
+          ],
+          "tag": "div",
+          "classes": [
+            "row g-3",
+            "$props/rowClasses"
+          ],
+          "content": []
+        }
+      }
+    }
+  },
+  "definitions": {
+    "cardItem": {
+      "name": [
+        "$props/name",
+        "$data/name",
+        "item"
+      ],
+      "tag": "div",
+      "classes": [
+        "$eval/itemClasses"
+      ],
+      "content": {
+        "card": {
+          "name": [
+            "$props/name",
+            "$data/name",
+            "card"
+          ],
+          "tag": "div",
+          "classes": [
+            "card h-100 shadow-sm",
+            "$eval/cardClasses"
+          ],
+          "content": {
+            "body": {
+              "name": [
+                "$props/name",
+                "$data/name",
+                "body"
+              ],
+              "tag": "div",
+              "classes": "card-body",
+              "content": {
+                "title": {
+                  "name": [
+                    "$props/name",
+                    "$data/name",
+                    "title"
+                  ],
+                  "tag": "h5",
+                  "classes": "card-title nav-item",
+                  "content": [
+                    {
+                      "name": [
+                        "$props/name",
+                        "$data/name",
+                        "titleIcon"
+                      ],
+                      "component": "Icons",
+                      "icon": "$data/icon",
+                      "classes": "me-2",
+                      "active": "$eval/hasIcon"
+                    },
+                    "$data/label",
+                    {
+                      "name": [
+                        "$props/name",
+                        "$data/name",
+                        "hr"
+                      ],
+                      "tag": "hr",
+                      "classes": "my-1"
+                    }
+                  ]
+                },
+                "description": {
+                  "name": [
+                    "$props/name",
+                    "$data/name",
+                    "description"
+                  ],
+                  "tag": "p",
+                  "classes": "card-subtitle mb-2 text-body-secondary",
+                  "content": "$data/description",
+                  "active": "$eval/hasDescription"
+                },
+                "link": {
+                  "name": [
+                    "$props/name",
+                    "$data/name",
+                    "link"
+                  ],
+                  "component": "NavigationLink",
+                  "to": "$data/path",
+                  "classes": "stretched-link",
+                  "active": "$eval/hasPath",
+                  "wrapper": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

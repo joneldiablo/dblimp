@@ -10,6 +10,6 @@ const FIELDS: Fields = {
 export const addFields = (fields: Fields) => {
   Object.assign(FIELDS, fields);
   addComponents(fields as Record<string, typeof Component<any, any>>);
-}
+};
 
 export default FIELDS;

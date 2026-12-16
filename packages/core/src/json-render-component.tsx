@@ -6,7 +6,6 @@ import resolveRefs from "dbl-utils/resolve-refs";
 
 import JsonRender from "./json-render";
 import Component, { ComponentProps, ComponentState } from "./component";
-import { addComponents } from "./component-registry";
 
 export interface JsonRenderComponentProps extends ComponentProps {
   view?: any;
@@ -79,6 +78,12 @@ export default class JsonRenderComponent<
     this.evalTemplate();
   }
 
+  protected syncJsonRender(): void {
+    if (!this.jsonRender) return;
+    this.jsonRender.props = this.fixedProps;
+    this.jsonRender.childrenIn = this.childrenIn;
+  }
+
   evalTemplate() {
     const definitions = deepMerge(
       this.theTemplate?.definitions || {},
@@ -97,9 +102,16 @@ export default class JsonRenderComponent<
           props: this.props,
           state: this.state
         });
+    this.syncJsonRender();
+  }
+
+  override render() {
+    this.evalTemplate();
+    return super.render();
   }
 
   componentWillUnmount(): void {
+    super.componentWillUnmount();
     this.events.forEach(([eName]) => eventHandler.unsubscribe(eName, this.name));
   }
 
@@ -121,5 +133,3 @@ export default class JsonRenderComponent<
     );
   }
 }
-
-addComponents({ JsonRenderComponent });

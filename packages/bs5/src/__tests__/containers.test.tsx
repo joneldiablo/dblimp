@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import React from 'react';
 import { render } from '@testing-library/react';
 import {
@@ -15,19 +16,32 @@ import {
   DropdownButtonContainer,
 } from '../containers';
 
-jest.mock('bootstrap/js/dist/modal', () => {
-  return jest.fn().mockImplementation(() => ({ show: jest.fn(), hide: jest.fn(), dispose: jest.fn() }));
-});
+vi.mock('bootstrap/js/dist/modal', () => ({
+  default: class {
+    show() {}
+    hide() {}
+    dispose() {}
+  },
+}));
 
-jest.mock('bootstrap/js/dist/offcanvas', () => {
-  return jest.fn().mockImplementation(() => ({ show: jest.fn(), hide: jest.fn(), dispose: jest.fn() }));
-});
+vi.mock('bootstrap/js/dist/offcanvas', () => ({
+  default: class {
+    show() {}
+    hide() {}
+    dispose() {}
+  },
+}));
 
-jest.mock('bootstrap/js/dist/dropdown', () => {
-  return jest.fn().mockImplementation(() => ({ toggle: jest.fn(), show: jest.fn(), hide: jest.fn(), dispose: jest.fn() }));
-});
+vi.mock('bootstrap/js/dist/dropdown', () => ({
+  default: class {
+    toggle() {}
+    show() {}
+    hide() {}
+    dispose() {}
+  },
+}));
 
-jest.mock('@splidejs/react-splide', () => ({
+vi.mock('@splidejs/react-splide', () => ({
   Splide: ({ children }: any) => <div>{children}</div>,
   SplideSlide: ({ children }: any) => <div>{children}</div>
 }));

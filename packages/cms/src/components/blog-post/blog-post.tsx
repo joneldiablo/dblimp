@@ -2,6 +2,11 @@ import JsonRenderComponent, {
   JsonRenderComponentProps,
 } from "@dblimp/core/json-render-component";
 import { resolveRefs } from "@dblimp/core";
+import GridContainer from "@dblimp/core/containers/grid-container";
+import { Icons } from "@dblimp/icomoon";
+import ProportionalContainer from "@dblimp/core/containers/proportional-container";
+import { SlideContainer } from "@dblimp/splide";
+import Image from "../image";
 
 import schema from "./blog-post.json";
 import "./style.scss";
@@ -20,6 +25,13 @@ export interface BlogPostProps extends JsonRenderComponentProps {
 export default class BlogPost extends JsonRenderComponent<BlogPostProps> {
   static jsClass = "BlogPost";
   static template = schema;
+  static dependencies = {
+    GridContainer,
+    Icons,
+    Image,
+    ProportionalContainer,
+    SlideContainer,
+  };
   static slots = ["title", "resume", "description"];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,
@@ -39,7 +51,7 @@ export default class BlogPost extends JsonRenderComponent<BlogPostProps> {
   }
 
   get childrenIn() {
-    return null;
+    return [this.props.name, "children"].join("-");
   }
 
   componentDidMount() {
@@ -141,9 +153,6 @@ export default class BlogPost extends JsonRenderComponent<BlogPostProps> {
           },
           content: this.state.slides || [],
         };
-      }
-      case "children": {
-        return { content: this.props.children };
       }
       default:
         break;

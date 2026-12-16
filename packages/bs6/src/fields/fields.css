@@ -1,0 +1,277 @@
+/* @dblimp/bs6 forms & controls styles.
+ * Responsive behavior uses native container queries and CSS custom properties.
+ * No JS layout measurement is required.
+ */
+.dbl-field {
+  container-type: inline-size;
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-transform: none;
+  background-color: transparent;
+  border-radius: 0;
+  overflow: visible;
+  --dbl-field-gap: 0.375rem;
+  --dbl-field-control-min-width: 0;
+  --dbl-field-option-gap: 0.5rem;
+  --dbl-field-drop-min-height: 6rem;
+}
+
+.dbl-field-root {
+  display: grid;
+  gap: var(--dbl-field-gap);
+  min-width: 0;
+  width: 100%;
+}
+
+.dbl-field-label {
+  justify-self: start;
+}
+
+.dbl-field-control {
+  min-width: var(--dbl-field-control-min-width);
+}
+
+.dbl-field-inline {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--dbl-field-option-gap);
+}
+
+.dbl-field-inline > .dbl-field-label {
+  padding-block: 0.45rem;
+  margin-bottom: 0;
+}
+
+.dbl-field-error,
+.dbl-field-message,
+.dbl-field-extra {
+  min-width: 0;
+}
+
+.dbl-drop-file {
+  position: relative;
+}
+
+.dbl-drop-file-body {
+  position: relative;
+  min-height: var(--dbl-field-drop-min-height);
+}
+
+.dbl-drop-file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.dbl-field-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dbl-field-option-gap);
+}
+
+.dbl-field-options-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dbl-field-option-gap);
+}
+
+.dbl-field-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dbl-field-option-gap);
+  min-width: 0;
+}
+
+.dbl-field-option-inline {
+  display: inline-flex;
+}
+
+.dbl-field-option > .check,
+.dbl-field-option > .radio {
+  margin-block: 0;
+  flex-shrink: 0;
+}
+
+.dbl-field-option .switch {
+  margin-block: 0;
+  flex-shrink: 0;
+}
+
+.dbl-field-option-label {
+  margin-bottom: 0;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.dbl-field-option-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.dbl-field-option-button {
+  position: relative;
+  cursor: pointer;
+}
+
+.dbl-field-option-button > .dbl-field-option-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* FileButtonField */
+.dbl-field-filebutton-control {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.dbl-field-filebutton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+.dbl-field-filebutton:focus-within {
+  outline: var(--bs-focus-ring, 0 0 0 0.25rem rgba(13, 110, 253, 0.25));
+  outline-offset: var(--bs-focus-ring-offset, 1px);
+}
+
+.dbl-field-filebutton.disabled,
+.dbl-field-filebutton:has(input:disabled) {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.dbl-field-filebutton-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.dbl-field-filebutton .dbl-drop-file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* JsonEditorField */
+.dbl-json-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.dbl-json-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dbl-json-editor-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.dbl-json-editor-input {
+  width: 100%;
+  min-height: var(--dbl-field-json-editor-min-height, 12rem);
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  tab-size: 2;
+}
+
+.dbl-field-autocomplete {
+  position: relative;
+}
+
+.dbl-autocomplete-menu {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  z-index: 1001;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.dbl-pagination-input {
+  inline-size: var(--dbl-field-pagination-input-width, 4rem);
+}
+
+.dbl-field-range > .form-control:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.dbl-field-range > .form-control:last-child {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.dbl-field-range > .input-group-text {
+  flex: 0 0 auto;
+  padding-inline: 0.55rem;
+}
+
+@container (width < 576px) {
+  .dbl-field-range {
+    flex-wrap: wrap;
+  }
+
+  .dbl-field-new-password-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (width >= 768px) {
+  .dbl-field-new-password-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--dbl-field-option-gap);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dbl-field *,
+  .dbl-field *::before,
+  .dbl-field *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

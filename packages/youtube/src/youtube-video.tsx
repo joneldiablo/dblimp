@@ -8,6 +8,7 @@ import Component, { ComponentProps, ComponentState } from "@dblimp/core/componen
 import AspectRatioContainer, {
   ProportionalContainerProps,
 } from "@dblimp/core/containers/proportional-container";
+import "./style.css";
 
 export interface YoutubeVideoComponentProps
   extends ComponentProps,
@@ -62,11 +63,12 @@ export default class YoutubeVideoComponent<
     const propsYoutube: YouTubeProps = {
       videoId,
       id: videoId,
-      className: ytbClasses,
+      className: splitAndFlat(["ytb-video-player", ytbClasses], " ").join(" "),
       iframeClassName: splitAndFlat(
-        ["h-100 w-100", ytbContainerClasses],
+        ["h-100 w-100 ytb-video-iframe", ytbContainerClasses],
         " "
       ).join(" "),
+      style: { width: "100%", height: "100%" },
       onReady,
       onPlay,
       onPause,
@@ -76,8 +78,6 @@ export default class YoutubeVideoComponent<
       onPlaybackRateChange,
       onPlaybackQualityChange,
       opts: {
-        height: "100%",
-        width: "100%",
         playerVars: youtubeOpts,
       },
     };

@@ -1,56 +1,96 @@
 # @dblimp/konva
 
-Integración de lienzo 2D interactivo con **`Konva`** y **`react-konva`**, permitiendo renderizar gráficos, formas vectoriales y figuras geométricas declarativamente mediante esquemas JSON en el framework DBLimp.
+Konva / `react-konva` canvas components for DBLimp schemas.
 
-## Instalación
+## Installation
 
 ```bash
-npm install @dblimp/konva @dblimp/core konva react-konva
-# o con yarn
 yarn add @dblimp/konva @dblimp/core konva react-konva
 ```
 
-### Dependencias de pares (Peer Dependencies)
-- `@dblimp/core`: `^1.0.0-dev`
-- `konva`: `^9.3.0`
-- `react-konva`: `^18.2.10`
-- `react`: `^18.3.1 || ^19.0.0`
-- `react-dom`: `^18.3.1 || ^19.0.0`
+## Registration
 
----
+```ts
+import { appCtrl } from "@dblimp/core";
+import { konvaComponents } from "@dblimp/konva";
 
-## Componentes Disponibles
-
-- **Componentes Konva Declarativos**: Exporta adaptadores para los nodos principales de `react-konva` (`StageKonva`, `LayerKonva`, `RectKonva`, `CircleKonva`, `LineKonva`, etc.) habilitados para consumo dentro de los esquemas del motor Goat.
-- **`Trapezoid`**: Componente de figura geométrica con formulario de ajuste paramétrico (base mayor, base menor, altura) y renderizado en tiempo real sobre canvas.
-
----
-
-## Ejemplo de Uso
-
-```tsx
-import React from "react";
-import { Stage, Layer, Rect, Circle } from "react-konva";
-
-export const CanvasScene = () => (
-  <Stage width={400} height={300}>
-    <Layer>
-      <Rect
-        x={20}
-        y={20}
-        width={100}
-        height={50}
-        fill="#0d6efd"
-        shadowBlur={5}
-      />
-      <Circle x={200} y={100} radius={40} fill="#198754" />
-    </Layer>
-  </Stage>
-);
+appCtrl.init({ components: { ...konvaComponents } });
 ```
 
----
+## Components
 
-## Licencia
+`konvaComponents` (alias `kComponents`, also the default export) contains:
 
-ISC
+- `Trapezoid` — DBLimp parametric trapezoid canvas + form component.
+- Wrapped `react-konva` components (`<Name>Konva`):
+  `StageKonva`, `LayerKonva`, `FastLayerKonva`, `GroupKonva`, `LabelKonva`,
+  `TagKonva`, `RectKonva`, `CircleKonva`, `EllipseKonva`, `WedgeKonva`,
+  `StarKonva`, `RingKonva`, `ArcKonva`, `LineKonva`, `ArrowKonva`,
+  `PathKonva`, `TextKonva`, `TextPathKonva`, `RegularPolygonKonva`,
+  `ShapeKonva`, `TransformerKonva`, `SpriteKonva`, `ImageKonva`.
+
+Wrapper prop mapping for schema use:
+
+- `name` → Konva node `id`
+- `classes` (string or array) → Konva node `name`
+- `_props` → merged into Konva config
+- `active` → `visible`
+- `ref` → forwarded to the underlying Konva node (`Stage`, `Layer`, shapes,
+  `Transformer`, etc.)
+
+Canvas components are imperative widgets wrapped/registered for schema use
+(ADR-001 exception D-05). `StageKonva`/`LayerKonva` have `wrapper = false` so
+they can be nested inside `JsonRender` templates without DOM `<section>`
+wrappers. For example:
+
+```json
+{
+  "name": "demoStage",
+  "component": "StageKonva",
+  "width": 420,
+  "height": 220,
+  "content": {
+    "layer": {
+      "name": "demoLayer",
+      "component": "LayerKonva",
+      "content": {
+        "box": {
+          "name": "demoBox",
+          "component": "RectKonva",
+          "x": 20,
+          "y": 20,
+          "width": 120,
+          "height": 70,
+          "fill": "#0d6efd"
+        }
+      }
+    }
+  }
+}
+```
+
+## Showcase examples
+
+Live demo: <https://dblimp.diablitodevops.com/>
+
+The showcase includes original-library-style examples with editable attributes:
+
+- `konva/components/trapezoid` — parametric trapezoid component.
+- `konva/components/rect-konva` — minimal Rect/Circle/Text scene.
+- `konva/examples/basic-shapes` — Rect, Circle, Ellipse, Wedge, Star, Ring,
+  Arc, RegularPolygon, Line, Arrow, Path, Text, TextPath, Label/Tag, Group.
+- `konva/examples/draggable` — drag & drop with `dragBoundFunc`, snapping and
+  drag events.
+- `konva/examples/transformer` — select/resize/rotate with `TransformerKonva`.
+- `konva/examples/free-drawing` — pointer drawing with `LineKonva` + tension.
+- `konva/examples/gradients-shadows` — linear/radial gradients, shadows and
+  `globalCompositeOperation` blend modes.
+- `konva/examples/animation` — `Konva.Animation` orbit/pulse loop.
+- `konva/examples/text-labels` — text layout, TextPath and Label + Tag.
+- `konva/examples/custom-shape` — custom `sceneFunc`/`hitFunc` shape.
+
+## Events
+
+Bridge Konva callbacks (`onClick`, `onDragEnd`, `onTransformEnd`, etc.) to
+`eventHandler` in project components when cross-component communication is
+needed; see `docs/architecture/ADR-004-event-contract.md`.

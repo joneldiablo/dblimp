@@ -5,6 +5,7 @@ import { JsonRender } from "@dblimp/core";
 import { eventHandler, resolveRefs } from "@dblimp/core";
 
 import Component, { ComponentProps, ComponentState } from "../../component";
+import Action from "../../actions/action";
 import schema from "./offcanvas.json";
 
 export interface OffcanvasContainerProps extends ComponentProps {
@@ -34,6 +35,7 @@ export default class OffcanvasContainer extends Component<
 > {
   // Static property to define the class name
   static jsClass = "OffcanvasContainer";
+  static dependencies = { Action };
 
   // Default properties for the OffcanvasContainer component
   static defaultProps: Partial<OffcanvasContainerProps> = {

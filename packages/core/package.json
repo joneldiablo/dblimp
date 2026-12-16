@@ -1,6 +1,6 @@
 {
   "name": "@dblimp/core",
-  "version": "1.0.3",
+  "version": "2.0.0",
   "description": "Core framework components",
   "main": "./dist/esm/index.js",
   "module": "./dist/esm/index.js",
@@ -31,6 +31,59 @@
       "types": "./dist/types/containers/json-render-container.d.ts",
       "source": "./src/containers/json-render-container.tsx"
     },
+    "./app-controller": {
+      "import": "./dist/esm/app-controller.js",
+      "types": "./dist/types/app-controller.d.ts",
+      "source": "./src/app-controller.ts"
+    },
+    "./complex-component": {
+      "import": "./dist/esm/complex-component.js",
+      "types": "./dist/types/complex-component.d.ts",
+      "source": "./src/complex-component.tsx"
+    },
+    "./events": {
+      "import": "./dist/esm/events.js",
+      "types": "./dist/types/events.d.ts",
+      "source": "./src/events.ts"
+    },
+    "./schema-utils": {
+      "import": "./dist/esm/schema-utils.js",
+      "types": "./dist/types/schema-utils.d.ts",
+      "source": "./src/schema-utils.ts"
+    },
+    "./responsive/*": {
+      "import": "./dist/esm/responsive/*.js",
+      "types": "./dist/types/responsive/*.d.ts"
+    },
+    "./styles/responsive": "./src/scss/_responsive.scss",
+    "./containers/*": {
+      "import": "./dist/esm/containers/*.js",
+      "types": "./dist/types/containers/*.d.ts"
+    },
+    "./controllers/*": {
+      "import": "./dist/esm/controllers/*.js",
+      "types": "./dist/types/controllers/*.d.ts"
+    },
+    "./forms/*": {
+      "import": "./dist/esm/forms/*.js",
+      "types": "./dist/types/forms/*.d.ts"
+    },
+    "./hooks/*": {
+      "import": "./dist/esm/hooks/*.js",
+      "types": "./dist/types/hooks/*.d.ts"
+    },
+    "./media/*": {
+      "import": "./dist/esm/media/*.js",
+      "types": "./dist/types/media/*.d.ts"
+    },
+    "./navigation/*": {
+      "import": "./dist/esm/navigation/*.js",
+      "types": "./dist/types/navigation/*.d.ts"
+    },
+    "./react-router-schema/*": {
+      "import": "./dist/esm/react-router-schema/*.js",
+      "types": "./dist/types/react-router-schema/*.d.ts"
+    },
     "./components": {
       "import": "./dist/esm/components.js",
       "types": "./dist/types/components.d.ts",
@@ -43,8 +96,8 @@
   "scripts": {
     "build:cjs": "tsc -p tsconfig.build.json",
     "build:esm": "tsc -p tsconfig.esm.json",
-    "build": "tsc -p tsconfig.esm.json",
-    "test": "jest --config ./jest.config.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.esm.json",
+    "test": "vitest run --config ../../vitest.config.ts --passWithNoTests packages/core/src",
     "clean": "rm -rf dist"
   },
   "peerDependencies": {
@@ -60,8 +113,8 @@
   },
   "devDependencies": {
     "typescript": "^5.6.3",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-router-dom": "^7.0.0",
     "dbl-utils": "^1.0.12"
   },

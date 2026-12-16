@@ -51,9 +51,13 @@ export const CMS_COMPONENTS = {
 };
 
 /**
- * Registers the CMS components (and the base registry types they depend on)
- * into the JsonRender/schema component registry. Call this once, e.g. when
- * importing the package.
+ * CMS component map ready to spread into `appCtrl.init({ components })`.
+ */
+export const cmsComponents = CMS_COMPONENTS;
+
+/**
+ * @deprecated Register via `appCtrl.init({ components: { ...cmsComponents } })`
+ * or `addComponents(cmsComponents)`. Kept for backwards compatibility.
  */
 export const registerCmsComponents = (): boolean => {
   addComponents(CMS_COMPONENTS);

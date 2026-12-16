@@ -1,0 +1,206 @@
+{
+  "view": {
+    "name": "home",
+    "index": true,
+    "component": "HomeController",
+    "classes": "seed-bs6-home",
+    "content": {
+      "heroCard": {
+        "name": "heroCard",
+        "component": "CardContainer",
+        "childrenIn": true,
+        "fullWidth": true,
+        "classes": "seed-bs6-card seed-bs6-hero",
+        "content": {
+          "heroHeader": {
+            "name": "heroHeader",
+            "container": "header",
+            "tag": "div",
+            "classes": "d-flex flex-wrap align-items-center justify-content-between gap-2",
+            "content": {
+              "heroTitle": {
+                "name": "heroTitle",
+                "tag": "h1",
+                "classes": "h3 mb-0",
+                "content": "Bootstrap 6 schema demo"
+              },
+              "demoBadge": {
+                "name": "demoBadge",
+                "component": "DemoBadge"
+              }
+            }
+          },
+          "heroBody": {
+            "name": "heroBody",
+            "container": "body",
+            "tag": "div",
+            "classes": "seed-bs6-hero-body",
+            "content": {
+              "heroLead": {
+                "name": "heroLead",
+                "tag": "p",
+                "classes": "lead mb-3"
+              },
+              "heroActions": {
+                "name": "heroActions",
+                "tag": "div",
+                "classes": "d-flex flex-wrap gap-2",
+                "content": {
+                  "addRowAction": {
+                    "name": "addRowAction",
+                    "component": "Action",
+                    "classes": "btn btn-primary",
+                    "icon": "plus",
+                    "content": "Add demo row"
+                  },
+                  "resetAction": {
+                    "name": "resetAction",
+                    "component": "Action",
+                    "classes": "btn btn-outline-secondary",
+                    "icon": "redo",
+                    "content": "Reset demo"
+                  }
+                }
+              },
+              "actionStatus": {
+                "name": "actionStatus",
+                "tag": "p",
+                "classes": "small text-body-secondary mt-2 mb-0"
+              }
+            }
+          }
+        }
+      },
+      "demoGrid": {
+        "name": "demoGrid",
+        "component": "GridContainer",
+        "childrenIn": true,
+        "fullWidth": true,
+        "classes": "seed-bs6-grid",
+        "rowClasses": "row g-4 align-items-stretch",
+        "colClasses": "col-12 lg:col-6",
+        "content": {
+          "formCard": {
+            "name": "formCard",
+            "component": "CardContainer",
+            "childrenIn": true,
+            "fullWidth": true,
+            "classes": "seed-bs6-card h-100",
+            "content": {
+              "formHeader": {
+                "name": "formHeader",
+                "container": "header",
+                "tag": "h2",
+                "classes": "h5 mb-0",
+                "content": "Controls and controller state"
+              },
+              "formBody": {
+                "name": "formBody",
+                "container": "body",
+                "tag": "div",
+                "classes": "d-grid gap-3",
+                "content": {
+                  "demoNameField": {
+                    "name": "demoNameField",
+                    "component": "Field",
+                    "label": "Demo name",
+                    "placeholder": "Type a name",
+                    "message": "Emits change.demoNameField via eventHandler"
+                  },
+                  "demoRoleField": {
+                    "name": "demoRoleField",
+                    "component": "SelectField",
+                    "label": "Role",
+                    "placeholder": "Choose a role",
+                    "value": "admin",
+                    "options": [
+                      {
+                        "value": "admin",
+                        "label": "Admin"
+                      },
+                      {
+                        "value": "editor",
+                        "label": "Editor"
+                      },
+                      {
+                        "value": "viewer",
+                        "label": "Viewer"
+                      }
+                    ]
+                  },
+                  "demoSubscribedField": {
+                    "name": "demoSubscribedField",
+                    "component": "CheckboxField",
+                    "label": "Subscribe to release notes",
+                    "value": true
+                  },
+                  "formHint": {
+                    "name": "formHint",
+                    "tag": "p",
+                    "classes": "small text-body-secondary mb-0"
+                  }
+                }
+              },
+              "formFooter": {
+                "name": "formFooter",
+                "container": "footer",
+                "tag": "div",
+                "classes": "d-flex align-items-center justify-content-between gap-2",
+                "content": {
+                  "stateBadge": {
+                    "name": "stateBadge",
+                    "component": "DemoBadge"
+                  }
+                }
+              }
+            }
+          },
+          "dataCard": {
+            "name": "dataCard",
+            "component": "CardContainer",
+            "childrenIn": true,
+            "fullWidth": true,
+            "classes": "seed-bs6-card h-100",
+            "content": {
+              "dataHeader": {
+                "name": "dataHeader",
+                "container": "header",
+                "tag": "h2",
+                "classes": "h5 mb-0",
+                "content": "AioTable with static data (no network)"
+              },
+              "contractTable": {
+                "name": "contractTable",
+                "container": "body",
+                "component": "AioTable",
+                "apiService": false,
+                "pageSizes": [
+                  5,
+                  10,
+                  25
+                ],
+                "columnSelector": true,
+                "texts": {
+                  "refresh": "Refresh",
+                  "show": "Show",
+                  "records": "rows",
+                  "columns": "Columns",
+                  "loading": "Loading...",
+                  "retry": "Retry",
+                  "empty": "No demo rows",
+                  "error": "Could not load data"
+                }
+              },
+              "rowsCounter": {
+                "name": "rowsCounter",
+                "container": "footer",
+                "tag": "p",
+                "classes": "small text-body-secondary mb-0"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

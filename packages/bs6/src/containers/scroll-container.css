@@ -1,0 +1,22 @@
+/* External/detached scrollbar mode: keep the root programmatically scrollable
+   while the visible native scrollbar (ScrollBar component) lives elsewhere,
+   for example inside a sticky table footer. */
+.ScrollContainer.dbl-scrollbar-external.dbl-scrollbar-external-x {
+  overflow-x: hidden !important;
+}
+
+.ScrollContainer.dbl-scrollbar-external.dbl-scrollbar-external-y {
+  overflow-y: hidden !important;
+}
+
+/* Smooth programmatic scrolling (buttons/scrollTo); native user scrolling and
+   ScrollBar bridge sync use instant offsets. */
+.ScrollContainer.dbl-scroll-smooth {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ScrollContainer.dbl-scroll-smooth {
+    scroll-behavior: auto;
+  }
+}

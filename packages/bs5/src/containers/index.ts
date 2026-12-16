@@ -1,5 +1,6 @@
 import AlertContainer from "./alert-container/alert-container";
 import CardContainer from "./card-container";
+import Container from "./container";
 import ModalContainer from "./modal-container";
 import OffcanvasContainer from "./offcanvas/offcanvas";
 import PanelContainer from "./panel-container/panel-container";
@@ -15,6 +16,7 @@ import DropdownContainer from "./dropdown-container";
 const CONTAINERS = {
   AlertContainer,
   CardContainer,
+  Container,
   ModalContainer,
   OffcanvasContainer,
   PanelContainer,
@@ -35,6 +37,7 @@ export const addContainers = (newContainers: Record<string, any>) => {
 export {
   AlertContainer,
   CardContainer,
+  Container,
   ModalContainer,
   OffcanvasContainer,
   PanelContainer,

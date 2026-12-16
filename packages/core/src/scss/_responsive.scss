@@ -1,0 +1,47 @@
+// Responsive/container-query contract (aligned with Bootstrap 6 breakpoints).
+$dbl-breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+  "2xl": 1536px
+) !default;
+
+@mixin dbl-container($type: inline-size) {
+  container-type: $type;
+}
+
+@mixin dbl-container-name($name) {
+  container-name: $name;
+}
+
+@mixin dbl-container-up($name) {
+  $min: map-get($dbl-breakpoints, $name);
+  @if $min != null and $min != 0 {
+    @container (width >= #{$min}) {
+      @content;
+    }
+  } @else {
+    @content;
+  }
+}
+
+@mixin dbl-container-below($name) {
+  $max: map-get($dbl-breakpoints, $name);
+  @if $max != null and $max != 0 {
+    @container (width < #{$max}) {
+      @content;
+    }
+  }
+}
+
+@mixin dbl-container-between($lower, $upper) {
+  $min: map-get($dbl-breakpoints, $lower);
+  $max: map-get($dbl-breakpoints, $upper);
+  @if $min != null and $max != null {
+    @container (width >= #{$min}) and (width < #{$max}) {
+      @content;
+    }
+  }
+}

@@ -20,7 +20,7 @@ export default class CardContainer extends Container {
     super(props);
   }
 
-  content(children: React.ReactNode[] = this.props.children as React.ReactNode[]) {
+  content(children: React.ReactNode = this.props.children) {
     if (!this.breakpoint) return this.waitBreakpoint;
     const theContent: Record<string, any[]> = {
       header: [],
@@ -30,7 +30,7 @@ export default class CardContainer extends Container {
     const { headerClasses,
       bodyClasses,
       footerClasses } = this.props;
-    children.forEach((childRaw, i) => {
+    React.Children.toArray(children).forEach((childRaw) => {
       const child = childRaw as unknown as { props?: any; type?: any; key?: any };
       if (!child) return;
       const props = (!(child.props?.style && child.props.style['--component-name'])

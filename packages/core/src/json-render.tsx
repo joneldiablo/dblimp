@@ -11,8 +11,9 @@ import COMPONENTS from "./component-registry";
 
 /** Components that should not be wrapped in a `<section>` by default. */
 const excludeSectionWrapper: string[] = [
-  "NavLink", "Image", "Link", "Icons", "SvgImports", "Action",
-  "DropdownButtonContainer", "ModalButtonContainer", "DropdownItem",
+  "NavLink", "NavigationNavLink", "NavigationLink", "Image", "Link", "Icons",
+  "SvgImports", "Action", "DropdownButtonContainer", "ModalButtonContainer",
+  "DropdownItem",
 ];
 
 /**
@@ -142,7 +143,28 @@ export default class JsonRender {
     const { component: componentName, content, placeholder,
       label, message, errorMessage, managerName, wrapperClasses, wrapperStyle = {}, ...section } = sectionRaw;
     const { navigate, location, match, childrenIn = this.childrenIn, children } = this.props;
-    const Component: any = COMPONENTS[componentName] || (COMPONENTS.Component);
+    let Component: any = componentName ? COMPONENTS[componentName] : undefined;
+    if (componentName && !Component) {
+      const message = `[JsonRender] Component "${componentName}" is not registered. Add it to appCtrl.init({ components }).`;
+      console.error(message, { section: sr });
+      if (process.env.NODE_ENV !== "production") {
+        return (
+          <div
+            key={sr.name || i}
+            data-missing-component={componentName}
+            className="missing-component"
+            style={{
+              outline: "2px dashed #dc3545",
+              padding: "0.5rem",
+              color: "#dc3545",
+            }}
+          >
+            Missing component: {componentName}
+          </div>
+        );
+      }
+    }
+    Component = Component || COMPONENTS.Component;
     const extraBuilded = [Component.slots].flat().filter(Boolean).reduce((eb, key) => {
       const tmp = section[key];
       section[key] = null;

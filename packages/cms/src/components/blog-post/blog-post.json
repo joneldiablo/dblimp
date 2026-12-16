@@ -86,7 +86,8 @@
               "$props/name",
               "children"
             ],
-            "tag": "div"
+            "tag": "div",
+            "classes": "blog-post-children"
           }
         }
       },

@@ -1,0 +1,62 @@
+{
+  "view": {
+    "name": [
+      "$props/name",
+      "container"
+    ],
+    "component": "Container",
+    "classes": "py-3",
+    "content": {
+      "listCards": {
+        "name": [
+          "$props/name",
+          "listCards"
+        ],
+        "wrapperClasses": "container-fluid",
+        "component": "CardNavigation",
+        "classes": "container my-4",
+        "containerClasses": "g-3",
+        "colClasses": "col-12 sm:col-6 md:col-4 xl:col-3 2xl:col-3",
+        "menu": "$props/menu"
+      },
+      "panelRoutes": {
+        "name": [
+          "$props/name",
+          "panelRoutes"
+        ],
+        "wrapperClasses": "container-fluid",
+        "component": "GridContainer",
+        "classes": "g-2 justify-content-center",
+        "colClasses": [
+          "col-12 md:col-auto",
+          "col-12 md:col-8 xl:col-6"
+        ],
+        "content": {
+          "listNav": {
+            "name": [
+              "$props/name",
+              "listNav"
+            ],
+            "component": "Navigation",
+            "wrapperClasses": "cpn-list-nav d-none lg:d-flex align-items-start",
+            "wrapperStyle": {
+              "position": "sticky",
+              "top": 120
+            },
+            "classes": "nav flex-column nav-pills",
+            "itemClasses": "nav-item",
+            "menu": "$props/menu"
+          },
+          "children": {
+            "name": [
+              "$props/name",
+              "children"
+            ],
+            "tag": "section"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {}
+}

@@ -2,20 +2,38 @@ import React, {
   useState,
   useEffect,
   useRef,
-  useLayoutEffect,
   useCallback,
 } from "react";
+import { createPortal } from "react-dom";
 
 import { eventHandler, splitAndFlat } from "dbl-utils";
 
 import useEventHandler from "../hooks/use-event-handler";
 import Container, { ContainerProps, ContainerState } from "./container";
+import ScrollBar, {
+  resolveScrollBarTarget,
+  type ScrollBarTarget,
+} from "./scroll-bar";
 
 export interface ScrollContainerProps extends ContainerProps {
   scrollTrackClasses?: string[];
   scrollBarClasses?: string[];
   scrollTrackStyle?: React.CSSProperties;
   scrollBarStyle?: React.CSSProperties;
+  /**
+   * `"custom"` (default) renders the legacy DIV-based scrollbar.
+   * `"native"` renders the shared native `ScrollBar` bridge (real browser
+   * scrollbar track, keyboard support, same translate/event model).
+   */
+  scrollBarMode?: "custom" | "native";
+  /** Optional element/selector/resolver where the scrollbar is portaled. */
+  scrollBarTarget?: ScrollBarTarget;
+  scrollBarAriaLabel?: string;
+  /**
+   * Animates programmatic jumps (`update.<name>` events) with a CSS transform
+   * transition. Wheel, drag and touch interactions remain immediate.
+   */
+  scrollBehavior?: "auto" | "smooth";
 }
 
 export interface ScrollContainerState extends ContainerState {}
@@ -27,7 +45,12 @@ export interface ScrollXNodeProps extends ScrollContainerProps {
   height?: number;
 }
 
-let timeoutDispatchPosition: NodeJS.Timeout;
+const getClientX = (event: MouseEvent | TouchEvent): number => {
+  if ("touches" in event && event.touches && event.touches.length > 0) {
+    return event.touches[0].clientX;
+  }
+  return (event as MouseEvent).clientX ?? 0;
+};
 
 function ScrollXNode({
   name,
@@ -35,160 +58,270 @@ function ScrollXNode({
   scrollBarClasses = [],
   scrollTrackStyle = {},
   scrollBarStyle = {},
+  scrollBarMode = "custom",
+  scrollBarTarget,
+  scrollBarAriaLabel,
+  scrollBehavior = "smooth",
   breakpoint,
   orientation,
   width,
   height,
   children,
 }: ScrollXNodeProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const scrollTrackRef = useRef<HTMLDivElement | null>(null);
+  const scrollBarRef = useRef<HTMLDivElement | null>(null);
+  const initialMouseX = useRef<number>(0);
+  const initialTouchX = useRef<number>(0);
+  const initialTranslate = useRef(0);
+  const translateRef = useRef(0);
+  const percentageRef = useRef(0);
+  const diffContentWidthRef = useRef(0);
+  const timeoutDispatchPosition = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
+  const animationTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
+
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
+  const [scrollBarLeft, setScrollBarLeft] = useState(0);
+  const [wScrollBar, setWScrollBar] = useState(0);
+  const [showBar, setShowBar] = useState(false);
+  const [translate, setTranslate] = useState(0);
+  const [percentage, setPercentage] = useState(0);
+  const [animating, setAnimating] = useState(false);
+  const [metrics, setMetrics] = useState({
+    contentSize: 0,
+    viewportSize: 0,
+  });
+  const [barTargetEl, setBarTargetEl] = useState<HTMLElement | null>(null);
+
   const scrollBarPosition = useCallback((percentagePosition: number) => {
-    if (!(scrollTrackRef.current && scrollBarRef.current)) return;
-    const scrollBarrPercentage =
-      percentagePosition *
-      (scrollTrackRef.current.clientWidth - scrollBarRef.current.clientWidth);
-    setScrollBarLeft(scrollBarrPercentage / scrollTrackRef.current.clientWidth);
+    const track = scrollTrackRef.current;
+    const bar = scrollBarRef.current;
+    if (!track || !bar) return;
+    const trackWidth = track.clientWidth;
+    if (trackWidth <= 0) return;
+    const maxLeft = Math.max(trackWidth - bar.clientWidth, 0);
+    const left = (percentagePosition * maxLeft) / trackWidth;
+    setScrollBarLeft(left);
   }, []);
 
-  const containerPosition = useCallback((step: number) => {
-    const newTranslate = Math.min(
-      Math.max(initialTranslate.current + step, -diffContentWidth),
+  const startAnimation = useCallback(() => {
+    if (scrollBehavior !== "smooth") {
+      setAnimating(false);
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setAnimating(false);
+      return;
+    }
+    setAnimating(true);
+    clearTimeout(animationTimeout.current);
+    animationTimeout.current = setTimeout(() => setAnimating(false), 320);
+  }, [scrollBehavior]);
+
+  const stopAnimation = useCallback(() => {
+    clearTimeout(animationTimeout.current);
+    setAnimating(false);
+  }, []);
+
+  const containerPosition = useCallback(
+    (step: number, smooth = false) => {
+      if (smooth) startAnimation();
+      else stopAnimation();
+      const diff = diffContentWidthRef.current;
+      const nextTranslate =
+        diff > 0
+          ? Math.min(Math.max(translateRef.current + step, -diff), 0)
+          : 0;
+      translateRef.current = nextTranslate;
+      initialTranslate.current = nextTranslate;
+      const newPercentage =
+        diff > 0
+          ? Math.min(Math.max(Math.abs(nextTranslate) / diff, 0), 1)
+          : 0;
+      percentageRef.current = newPercentage;
+      setTranslate(nextTranslate);
+      setPercentage(newPercentage);
+      scrollBarPosition(newPercentage);
+      clearTimeout(timeoutDispatchPosition.current);
+      timeoutDispatchPosition.current = setTimeout(() => {
+        eventHandler.dispatch(name, {
+          [name]: {
+            position: Math.abs(nextTranslate),
+            percentage: newPercentage,
+            size: diff,
+          },
+        });
+      }, 660);
+    },
+    [name, scrollBarPosition, startAnimation, stopAnimation]
+  );
+
+  const measure = useCallback(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const newContentWidth = container.scrollWidth;
+    const containerWidth = container.clientWidth;
+    const newDiffContentWidth = Math.max(
+      newContentWidth - containerWidth,
       0
     );
-    initialTranslate.current = newTranslate;
-    const newPercentage = Math.abs(newTranslate / diffContentWidth);
-    setPercentage(newPercentage);
-    setTranslate(newTranslate);
-    scrollBarPosition(newPercentage);
-    clearTimeout(timeoutDispatchPosition);
-    timeoutDispatchPosition = setTimeout(() => {
-      eventHandler.dispatch(name, {
-        [name]: {
-          position: Math.abs(newTranslate),
-          percentage: newPercentage,
-          size: diffContentWidth,
-        },
-      });
-    }, 660);
-  }, []);
+
+    diffContentWidthRef.current = newDiffContentWidth;
+    setMetrics((prev) =>
+      prev.contentSize === newContentWidth &&
+      prev.viewportSize === containerWidth
+        ? prev
+        : { contentSize: newContentWidth, viewportSize: containerWidth }
+    );
+
+    const wp =
+      newContentWidth > 0 ? (containerWidth / newContentWidth) * 100 : 100;
+    setWScrollBar(Math.max(Math.min(wp, 90), 20));
+    setShowBar(
+      newDiffContentWidth > 0 && (!isTouchDevice || isTouching)
+    );
+
+    const clamped =
+      newDiffContentWidth > 0
+        ? Math.min(
+            Math.max(translateRef.current, -newDiffContentWidth),
+            0
+          )
+        : 0;
+    if (clamped !== translateRef.current) {
+      translateRef.current = clamped;
+      setTranslate(clamped);
+    }
+
+    const pct =
+      newDiffContentWidth > 0
+        ? Math.min(Math.max(Math.abs(clamped) / newDiffContentWidth, 0), 1)
+        : 0;
+    percentageRef.current = pct;
+    setPercentage(pct);
+    scrollBarPosition(pct);
+
+    eventHandler.dispatch(name, {
+      [name]: {
+        position: Math.abs(clamped),
+        percentage: pct,
+        size: newDiffContentWidth,
+      },
+    });
+  }, [name, scrollBarPosition, isTouchDevice, isTouching]);
 
   const updateScroll = useCallback(
     (update: { position?: number; percentage?: number; resize?: boolean }) => {
       if (update.position !== undefined) {
-        initialTranslate.current = 0;
-        containerPosition(update.position);
+        translateRef.current = 0;
+        containerPosition(update.position, true);
       }
       if (update.percentage !== undefined) {
-        initialTranslate.current = 0;
-        const position = -update.percentage * diffContentWidth;
-        containerPosition(position);
+        translateRef.current = 0;
+        const position = -update.percentage * diffContentWidthRef.current;
+        containerPosition(position, true);
       }
       if (update.resize) {
-        const container = containerRef.current;
-        const newContentWidth = container!.scrollWidth;
-        const newDiffContentWidth =
-          container!.scrollWidth - container!.clientWidth;
-
-        setContentWidth(newContentWidth);
-        setDiffContentWidth(newDiffContentWidth);
-
-        initialTranslate.current = 0;
-        const position = -percentage * newDiffContentWidth;
-        containerPosition(position);
+        measure();
       }
     },
-    []
+    [containerPosition, measure]
   );
 
   const handleScroll = useCallback(() => {
-    if (!scrollTrackRef.current) return;
     const container = containerRef.current;
-    const scrollLeft = container!.scrollLeft;
-    const scrollBarPosition =
-      (scrollLeft / diffContentWidth) *
-      (scrollTrackRef.current.clientWidth - scrollBarRef.current!.clientWidth);
-    setScrollBarLeft(scrollBarPosition / scrollTrackRef.current.clientWidth);
+    const track = scrollTrackRef.current;
+    const bar = scrollBarRef.current;
+    if (!container || !track || !bar) return;
+    const diff = diffContentWidthRef.current;
+    if (diff <= 0) return;
+    const scrollLeft = container.scrollLeft;
+    const frac =
+      (scrollLeft / diff) * Math.max(track.clientWidth - bar.clientWidth, 0);
+    setScrollBarLeft(track.clientWidth > 0 ? frac / track.clientWidth : 0);
   }, []);
 
   const handleWheel = useCallback(
     (event: WheelEvent) => {
-      let speed = event.deltaX;
-      if (speed === 0 && event.shiftKey) {
-        event.preventDefault();
-        speed = -event.deltaY / Math.abs(event.deltaY);
-      }
-      speed *= 10;
-
+      const delta =
+        event.deltaX !== 0
+          ? event.deltaX
+          : event.shiftKey
+            ? event.deltaY
+            : 0;
+      if (delta === 0) return;
       const container = containerRef.current;
       if (!container) return;
-
-      const containerRatio = container.scrollWidth / container.clientWidth;
-      containerPosition(speed * containerRatio);
+      event.preventDefault();
+      containerPosition(-delta);
     },
     [containerPosition]
   );
 
   const handleDrag = useCallback(
-    (e: MouseEvent | TouchEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const posValue =
-        (e as MouseEvent).clientX || (e as TouchEvent).touches
-          ? (e as TouchEvent).touches[0].clientX
-          : 0;
-      const initialValue = initialMouseX.current;
-      if (!containerRef.current || posValue === 0) return;
-      if (Math.abs(posValue - initialValue) < 40) return;
-
-      const barPercent =
-        scrollBarRef.current!.clientWidth / scrollTrackRef.current!.clientWidth;
-      const deltaX = (posValue - initialValue) * barPercent;
-      containerPosition(-deltaX);
+    (event: MouseEvent | TouchEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const container = containerRef.current;
+      const track = scrollTrackRef.current;
+      const bar = scrollBarRef.current;
+      if (!container || !track || !bar) return;
+      const posValue = getClientX(event);
+      const delta = posValue - initialMouseX.current;
+      initialMouseX.current = posValue;
+      const trackWidth = track.clientWidth;
+      if (trackWidth <= 0) return;
+      const barPercent = bar.clientWidth / trackWidth;
+      containerPosition(-delta * barPercent);
     },
     [containerPosition]
   );
 
   const handleDragEnd = useCallback(
-    (e: MouseEvent | TouchEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      containerRef.current!.addEventListener("scroll", handleScroll);
+    (event: MouseEvent | TouchEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
       document.removeEventListener("mousemove", handleDrag);
       document.removeEventListener("touchmove", handleDrag);
       document.removeEventListener("mouseup", handleDragEnd);
       document.removeEventListener("touchend", handleDragEnd);
       initialMouseX.current = 0;
-      initialScrollLeft.current = 0;
     },
-    [handleScroll, handleDrag]
+    [handleDrag]
   );
 
   const handleDragStart = useCallback(
-    (e: MouseEvent | TouchEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const initialPosValue =
-        (e as MouseEvent).clientX || (e as TouchEvent).touches
-          ? (e as TouchEvent).touches[0].clientX
-          : 0;
-      containerRef.current!.removeEventListener("scroll", handleScroll);
-
+    (event: MouseEvent | TouchEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      initialMouseX.current = getClientX(event);
       document.addEventListener("mousemove", handleDrag);
       document.addEventListener("touchmove", handleDrag);
       document.addEventListener("mouseup", handleDragEnd);
       document.addEventListener("touchend", handleDragEnd);
-      initialMouseX.current = initialPosValue;
-      initialScrollLeft.current = scrollBarLeft;
     },
-    [handleDrag, handleDragEnd, handleScroll]
+    [handleDrag, handleDragEnd]
   );
 
-  const handleTouchStart = useCallback((e: TouchEvent) => {
-    initialTouchX.current = e.touches[0].clientX;
+  const handleTouchStart = useCallback((event: TouchEvent) => {
+    if (!event.touches?.length) return;
+    initialTouchX.current = event.touches[0].clientX;
     setIsTouching(true);
   }, []);
 
   const handleTouchMove = useCallback(
     (event: TouchEvent) => {
+      if (!event.touches?.length) return;
+      event.preventDefault();
       const vector = event.touches[0].clientX - initialTouchX.current;
       initialTouchX.current = event.touches[0].clientX;
       containerPosition(vector);
@@ -200,72 +333,82 @@ function ScrollXNode({
     setIsTouching(false);
   }, []);
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const scrollTrackRef = useRef<HTMLDivElement | null>(null);
-  const scrollBarRef = useRef<HTMLDivElement | null>(null);
-  const initialMouseX = useRef<number>(0);
-  const initialScrollLeft = useRef<number>(0);
-  const initialTouchX = useRef<number>(0);
-  const initialTranslate = useRef(0);
-
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
-  const [isTouching, setIsTouching] = useState(false);
-  const [scrollBarLeft, setScrollBarLeft] = useState(0);
-  const [wScrollBar, setWScrollBar] = useState(0);
-  const [showBar, setShowBar] = useState(false);
-  const [contentWidth, setContentWidth] = useState(0);
-  const [diffContentWidth, setDiffContentWidth] = useState(0);
-  const [translate, setTranslate] = useState(initialTranslate.current);
-  const [percentage, setPercentage] = useState(initialTranslate.current);
-
   useEventHandler(
     [[`update.${name}`, updateScroll]],
     [name, ScrollContainer.jsClass].join("-")
   );
 
-  useLayoutEffect(() => {
+  useEffect(() => {
+    if (scrollBarTarget === undefined || scrollBarTarget === null) {
+      setBarTargetEl(null);
+      return;
+    }
+    let cancelled = false;
+    let observer: MutationObserver | undefined;
+    const resolve = () => {
+      const el = resolveScrollBarTarget(scrollBarTarget);
+      if (!cancelled) setBarTargetEl((prev) => (prev === el ? prev : el));
+      return el;
+    };
+    const found = resolve();
+    if (
+      !found &&
+      typeof MutationObserver !== "undefined" &&
+      typeof document !== "undefined" &&
+      document.body
+    ) {
+      observer = new MutationObserver(() => {
+        if (resolve()) observer?.disconnect();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+    };
+  }, [scrollBarTarget]);
+
+  useEffect(() => {
     setIsTouchDevice("ontouchstart" in window);
     setScrollBarLeft(0);
     setTranslate(0);
+    translateRef.current = 0;
   }, []);
 
   useEffect(() => {
-    if (containerRef.current) {
-      const container = containerRef.current;
-      const contentWidth = container.scrollWidth;
-      const containerWidth = container.clientWidth;
-      const diffContentWidth = container.scrollWidth - container.clientWidth;
+    const container = containerRef.current;
+    if (!container) return;
+    measure();
 
-      const isContentOverflowing = contentWidth > containerWidth;
-      setShowBar(isContentOverflowing && (!isTouchDevice || isTouching));
-      setContentWidth(contentWidth);
-      setDiffContentWidth(diffContentWidth);
-
-      const wp = (containerWidth / contentWidth) * 100;
-      setWScrollBar(Math.max(Math.min(wp, 90), 20));
-      eventHandler.dispatch(name, {
-        [name]: {
-          position: Math.abs(initialTranslate.current),
-          percentage: Math.abs(initialTranslate.current / diffContentWidth),
-          size: diffContentWidth,
-        },
-      });
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => measure())
+        : undefined;
+    resizeObserver?.observe(container);
+    if (container.firstElementChild) {
+      resizeObserver?.observe(container.firstElementChild);
     }
-  }, [
-    contentWidth,
-    breakpoint,
-    orientation,
-    width,
-    height,
-    isTouchDevice,
-    isTouching,
-  ]);
+
+    const mutationObserver =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => measure())
+        : undefined;
+    mutationObserver?.observe(container, { childList: true, subtree: true });
+
+    window.addEventListener("resize", measure);
+    return () => {
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
 
   useEffect(() => {
-    const container = containerRef.current!;
+    const container = containerRef.current;
+    if (!container) return;
     container.addEventListener("wheel", handleWheel, { passive: false });
     container.addEventListener("touchstart", handleTouchStart);
-    container.addEventListener("touchmove", handleTouchMove);
+    container.addEventListener("touchmove", handleTouchMove, { passive: false });
     container.addEventListener("touchend", handleTouchEnd);
     return () => {
       container.removeEventListener("wheel", handleWheel);
@@ -273,13 +416,18 @@ function ScrollXNode({
       container.removeEventListener("touchmove", handleTouchMove);
       container.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [contentWidth, handleTouchEnd, handleTouchMove, handleTouchStart]);
+  }, [handleWheel, handleTouchStart, handleTouchMove, handleTouchEnd]);
 
   useEffect(() => {
-    const container = containerRef.current!;
+    const container = containerRef.current;
+    if (!container) return;
     container.addEventListener("scroll", handleScroll);
-    return () => container.removeEventListener("scroll", handleScroll);
-  }, [wScrollBar, contentWidth]);
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+      clearTimeout(timeoutDispatchPosition.current);
+      clearTimeout(animationTimeout.current);
+    };
+  }, [handleScroll]);
 
   const stc = [scrollTrackClasses];
   const sbc: string | string[] | string[][] | (string | string[])[] = [
@@ -289,13 +437,68 @@ function ScrollXNode({
   const fc = (input: string[] | string | string[][] | (string | string[])[]) =>
     splitAndFlat([input], " ").join(" ");
 
+  const smoothTransition =
+    "var(--dbl-scroll-transition-duration, 280ms) var(--dbl-scroll-transition-timing, cubic-bezier(0.22, 1, 0.36, 1))";
   const styleSbc = {
     height: "100%",
     backgroundColor: "#888",
     ...scrollBarStyle,
     width: `${wScrollBar}%`,
     marginLeft: `${scrollBarLeft * 100}%`,
+    transition: animating ? `margin-left ${smoothTransition}` : undefined,
   };
+
+  const customBar = showBar ? (
+    <div
+      className={fc(stc)}
+      ref={scrollTrackRef}
+      style={{
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: "20px",
+        backgroundColor: "#ccc",
+        ...scrollTrackStyle,
+        position: "sticky",
+      }}
+    >
+      <div
+        ref={scrollBarRef}
+        className={fc(sbc)}
+        style={styleSbc}
+        onMouseDown={(event) => handleDragStart(event as any)}
+        onTouchStart={(event) => handleDragStart(event as any)}
+        role="scrollbar"
+        aria-controls={`${name}-container`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percentage * 100}
+        tabIndex={0}
+      />
+    </div>
+  ) : null;
+
+  const nativeBar =
+    scrollBarMode === "native" ? (
+      <ScrollBar
+        contentSize={metrics.contentSize}
+        viewportSize={metrics.viewportSize}
+        value={Math.abs(translate)}
+        orientation="horizontal"
+        ariaLabel={scrollBarAriaLabel ?? `Scroll ${name}`}
+        ariaControls={`${name}-container`}
+        classes={splitAndFlat([scrollBarClasses], " ").join(" ")}
+        style={scrollBarStyle}
+        onChange={(nextValue) => containerPosition(-nextValue)}
+      />
+    ) : null;
+
+  const barNode = scrollBarMode === "native" ? nativeBar : customBar;
+  const renderedBar = barNode
+    ? barTargetEl
+      ? createPortal(barNode, barTargetEl)
+      : barNode
+    : null;
 
   return (
     <>
@@ -313,41 +516,16 @@ function ScrollXNode({
               marginBottom: "-2rem",
               transform: `translate(${translate}px)`,
               "--dbl-scroll-x-position": `${Math.abs(translate)}px`,
+              transition: animating
+                ? `transform ${smoothTransition}`
+                : undefined,
             } as React.CSSProperties
           }
         >
           {children}
         </div>
       </div>
-      {showBar && (
-        <div
-          className={fc(stc)}
-          ref={scrollTrackRef}
-          style={{
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: "20px",
-            backgroundColor: "#ccc",
-            ...scrollTrackStyle,
-            position: "sticky",
-          }}
-        >
-          <div
-            ref={scrollBarRef}
-            className={fc(sbc)}
-            style={styleSbc}
-            onMouseDown={(e) => handleDragStart(e as any)}
-            onTouchStart={(e) => handleDragStart(e as any)}
-            role="scrollbar"
-            aria-controls={`${name}-container`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percentage * 100}
-            tabIndex={0}
-          />
-        </div>
-      )}
+      {renderedBar}
     </>
   );
 }
@@ -365,6 +543,10 @@ export default class ScrollContainer<
       scrollBarClasses,
       scrollTrackStyle,
       scrollBarStyle,
+      scrollBarMode,
+      scrollBarTarget,
+      scrollBarAriaLabel,
+      scrollBehavior,
     } = this.props;
     return (
       <ScrollXNode
@@ -378,6 +560,10 @@ export default class ScrollContainer<
           scrollBarClasses,
           scrollTrackStyle,
           scrollBarStyle,
+          scrollBarMode,
+          scrollBarTarget,
+          scrollBarAriaLabel,
+          scrollBehavior,
           children,
         }}
       />

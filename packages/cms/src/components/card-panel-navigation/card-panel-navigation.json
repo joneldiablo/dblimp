@@ -16,7 +16,7 @@
         "component": "CardNavigation",
         "classes": "container my-4",
         "containerClasses": "g-3",
-        "colClasses": "auto-xs-12 auto-sm-6 auto-md-4 auto-lg-4 auto-xl-3 auto-xxl-3",
+        "colClasses": "col-12 col-sm-6 col-md-4 col-lg-4 col-xl-3",
         "menu": "$props/menu"
       },
       "panelRoutes": {

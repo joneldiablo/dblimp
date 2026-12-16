@@ -5,6 +5,9 @@ import JsonRenderComponent, {
   JsonRenderComponentProps,
 } from "@dblimp/core/json-render-component";
 import { deepMerge, resolveRefs, eventHandler } from "@dblimp/core";
+import Action from "@dblimp/bs5/actions/action";
+import GridContainer from "@dblimp/core/containers/grid-container";
+import FormContainer from "@dblimp/core/containers/form-container";
 
 import schema from "./articles-list.json";
 import "./style.scss";
@@ -28,6 +31,7 @@ export interface ArticlesListProps extends JsonRenderComponentProps {
 export default class ArticlesList extends JsonRenderComponent<ArticlesListProps> {
   static jsClass = "ArticlesList";
   static template = schema;
+  static dependencies = { Action, GridContainer, FormContainer };
   static slots: string[] = [];
   static defaultProps = {
     ...JsonRenderComponent.defaultProps,
@@ -36,6 +40,7 @@ export default class ArticlesList extends JsonRenderComponent<ArticlesListProps>
     activeColor: "primary",
     submitColor: "secondary",
     linkColor: "primary",
+    basePath: "",
   };
 
   hashArticles?: string;
@@ -76,6 +81,13 @@ export default class ArticlesList extends JsonRenderComponent<ArticlesListProps>
       this.hashArticles = hashArray;
       this.buildArticlesList();
     }
+    if (
+      this.props.location &&
+      prevProps.location !== this.props.location &&
+      this.props.location.pathname !== this.state.location?.pathname
+    ) {
+      this.setState({ location: this.props.location });
+    }
   }
 
   componentWillUnmount(): void {
@@ -85,8 +97,6 @@ export default class ArticlesList extends JsonRenderComponent<ArticlesListProps>
   }
 
   onRefresh() {
-    console.log("dentro!!!!! refresh");
-    console.log((this as any).name);
     eventHandler.dispatch(`refresh.${this.props.name}`);
   }
 
@@ -110,12 +120,43 @@ export default class ArticlesList extends JsonRenderComponent<ArticlesListProps>
     eventHandler.dispatch(`submit.${this.props.name}`, data);
   }
 
-  onNavigate({ id, ...raw }: any) {
-    const info = raw[id];
-    const regex = /^list-(.*)-link$/;
-    const match = info.name.match(regex);
+  protected currentPath(): string {
+    return (
+      this.state.location?.pathname ??
+      this.props.location?.pathname ??
+      this.props.basePath ??
+      ""
+    );
+  }
+
+  onNavigate(payload: any) {
+    if (!payload || typeof payload !== "object") return;
+    const raw = payload as Record<string, any>;
+    const id =
+      typeof raw.id === "string"
+        ? raw.id
+        : typeof raw[this.props.name] === "string"
+          ? raw[this.props.name]
+          : undefined;
+    const info = id ? raw[id] : undefined;
+    const escapedName = String(this.props.name ?? "").replace(
+      /[.*+?^${}()|[\]\\]/g,
+      "\\$&"
+    );
+    const match =
+      id && escapedName ? id.match(new RegExp(`^${escapedName}-(.*)-link$`)) : null;
+    const candidate =
+      match?.[1] ??
+      (info && info.name !== undefined
+        ? String(info.name)
+        : info && info.id !== undefined
+          ? String(info.id)
+          : undefined);
+    if (candidate === undefined) return;
     eventHandler.dispatch(`${this.props.name}`, {
-      [this.props.name]: match?.[1],
+      [this.props.name]: candidate,
+      id,
+      article: info,
     });
   }
 
@@ -147,13 +188,19 @@ export default class ArticlesList extends JsonRenderComponent<ArticlesListProps>
     );
     this.setState({
       filterFieldNames,
-      articles: this.props.articles.map((a, i) =>
-        resolveRefs(definitions.line, {
+      articles: this.props.articles.map((a, i) => {
+        const fallbackName =
+          a && typeof a === "object" && a.name !== undefined
+            ? a.name
+            : a && typeof a === "object" && a.id !== undefined
+              ? a.id
+              : i;
+        return resolveRefs(definitions.line, {
           props: this.props,
           state: this.state,
-          data: { name: i, ...a },
-        })
-      ),
+          data: { name: fallbackName, ...a },
+        });
+      }),
     });
   }
 
@@ -164,11 +211,12 @@ export default class ArticlesList extends JsonRenderComponent<ArticlesListProps>
     )
       return this.props.filterFieldsMutation(name, conf);
     const id = name.split("-").pop();
+    const pathname = this.currentPath();
     switch (id) {
       case "gridArticles": {
         return {
           colClasses:
-            this.state.location.pathname === this.props.basePath
+            pathname === this.props.basePath
               ? conf.listColClasses
               : conf.articleColClasses,
         };
@@ -183,26 +231,25 @@ export default class ArticlesList extends JsonRenderComponent<ArticlesListProps>
       case "panel": {
         return {
           active:
-            this.state.location.pathname === this.props.basePath ||
+            pathname === this.props.basePath ||
             !["xs", "sm"].includes(this.state.size?.breakpoint),
         };
       }
       case "list": {
         return {
           active:
-            this.state.location.pathname === this.props.basePath ||
+            pathname === this.props.basePath ||
             !["xs", "sm"].includes(this.state.size?.breakpoint),
           content: this.state.articles,
         };
       }
       case "articleView": {
         return {
-          active: this.state.location.pathname !== this.props.basePath,
+          active: pathname !== this.props.basePath,
         };
       }
       case "line": {
-        const isActive =
-          this.state.location.pathname.split("/").pop() === conf.dataName;
+        const isActive = pathname.split("/").pop() === String(conf.dataName);
 
         return {
           classes: [
@@ -213,8 +260,7 @@ export default class ArticlesList extends JsonRenderComponent<ArticlesListProps>
       }
       case "link": {
         return {
-          active:
-            this.state.location.pathname.split("/").pop() !== conf.dataName,
+          active: pathname.split("/").pop() !== String(conf.dataName),
           classes: [conf.classes, `btn-${this.props.linkColor}`],
         };
       }

@@ -98,6 +98,12 @@ export default class JsonRenderContainer<
     this.evalTemplate();
   }
 
+  protected syncJsonRender(): void {
+    if (!this.jsonRender) return;
+    this.jsonRender.props = this.fixedProps;
+    this.jsonRender.childrenIn = this.childrenIn;
+  }
+
   /**
    * Resolves the template with provided definitions and view overrides.
    */
@@ -119,6 +125,12 @@ export default class JsonRenderContainer<
           props: this.props,
           state: this.state,
         });
+    this.syncJsonRender();
+  }
+
+  override render() {
+    this.evalTemplate();
+    return super.render();
   }
 
   componentWillUnmount(): void {

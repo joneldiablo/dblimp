@@ -1,0 +1,46 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist/cjs",
+    "declarationDir": "./dist/types",
+    "module": "CommonJS",
+    "rootDir": "./src",
+    "declaration": true,
+    "moduleResolution": "node",
+    "paths": {
+      "@dblimp/core": [
+        "packages/core/dist/types/index"
+      ],
+      "@dblimp/core/*": [
+        "packages/core/dist/types/*"
+      ],
+      "@dblimp/icomoon": [
+        "packages/icomoon/dist/types/index"
+      ],
+      "@dblimp/floating": [
+        "packages/floating/dist/types/index"
+      ],
+      "@dblimp/splide": [
+        "packages/splide/dist/types/index"
+      ],
+      "@dblimp/swiper": [
+        "packages/swiper/dist/types/index"
+      ],
+      "@dblimp/cms": [
+        "packages/cms/dist/types/index"
+      ],
+      "@dblimp/bs5": [
+        "packages/bs5/dist/types/index"
+      ]
+    },
+    "baseUrl": "../.."
+  },
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "src/__tests__/**/*",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
+}

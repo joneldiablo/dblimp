@@ -14,7 +14,7 @@ export * from "./doughnut-chartjs";
 export * from "./line-chartjs";
 export * from "./scatter-chartjs";
 
-const chartComponents = {
+export const chartjsComponents = {
   Chartjs,
   BarChartjs,
   DoughnutChartjs,
@@ -26,9 +26,9 @@ export const addChartComponents = (
   components: Record<string, React.FC | typeof React.Component>
 ) => {
   if (!components) return false;
-  Object.assign(chartComponents, components);
-  addComponents(chartComponents);
+  Object.assign(chartjsComponents, components);
+  addComponents(components);
   return true;
 };
 
-export default chartComponents;
+export default chartjsComponents;

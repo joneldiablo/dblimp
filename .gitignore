@@ -5,3 +5,6 @@ tmp/
 *.tsbuildinfo
 coverage/
 .yarn/
+test-results/
+playwright-report/
+blob-report/

@@ -7,7 +7,6 @@ import FileButtonField from "./file-button-field";
 import FileField from "./file-field";
 import GroupField from "./group-field";
 import HiddenField from "./hidden-field";
-import JsonEditorField from "./json-editor-field";
 import NewPasswordField from "./new-password-field";
 import NoWrapField from "./no-wrap-field";
 import PaginationField from "./pagination-field";
@@ -28,7 +27,6 @@ const fieldComponents = {
   FileField,
   GroupField,
   hidden: HiddenField,
-  JsonEditorField,
   NewPasswordField,
   NoWrapField,
   PaginationField,

@@ -37,14 +37,48 @@ fi
 # Helpers
 get_ver() { node --input-type=module -e "import{readFileSync}from'fs';console.log(JSON.parse(readFileSync('$1','utf8')).version)"; }
 set_ver() { node --input-type=module -e "import{readFileSync,writeFileSync}from'fs';const p=JSON.parse(readFileSync('$1','utf8'));p.version='$2';writeFileSync('$1',JSON.stringify(p,null,2)+'\n')"; }
-bump() { node -e "const s='$1'.split('.'),p=s.pop().split('-')[0];s.push(String((parseInt(p,10)||0)+1));console.log(s.join('.'))"; }
-add_suffix() { local v=$1 s=$2; [ "$s" = "master" ] && echo "$v" || echo "${v}-${s}"; }
+is_private_pkg() { node --input-type=module -e "import{readFileSync}from'fs';const p=JSON.parse(readFileSync('packages/$1/package.json','utf8'));process.exit(p.private?0:1)"; }
+bump() {
+  node -e '
+    const v = process.argv[1];
+    const mode = process.env.VERSION_BUMP || "auto";
+    if (v.includes("-")) {
+      const [core, pre] = v.split("-");
+      const parts = pre.split(".");
+      const last = parts[parts.length - 1];
+      const n = parseInt(last, 10);
+      if (Number.isNaN(n)) parts.push("1");
+      else parts[parts.length - 1] = String(n + 1);
+      console.log(core + "-" + parts.join("."));
+      process.exit(0);
+    }
+    const [maj, min, pat] = v.split(".").map((x) => parseInt(x, 10) || 0);
+    if (mode === "major") console.log(`${maj + 1}.0.0`);
+    else if (mode === "minor") console.log(`${maj}.${min + 1}.0`);
+    else console.log(`${maj}.${min}.${pat + 1}`);
+  ' "$1"
+}
+add_suffix() {
+  local v=$1 s=$2
+  if [ "$s" = "master" ]; then echo "$v"; return; fi
+  local safe
+  safe=$(printf '%s' "$s" | tr '/_' '--' | tr -cd 'A-Za-z0-9.-')
+  [ -z "$safe" ] && safe="dev"
+  echo "${v}-${safe}"
+}
 strip_suffix() { echo "$1" | sed 's/-.*$//'; }
 
 # Publish a single package to npm, retrying OTP until success, "skip", or blank.
 publish_package() {
   local pkg=$1
   local NAME VER
+  if [ ! -f "packages/$pkg/package.json" ]; then
+    return 0
+  fi
+  if is_private_pkg "$pkg"; then
+    echo "  ⏭️  $pkg is private – skipping publish"
+    return 0
+  fi
   NAME=$(node --input-type=module -e "import{readFileSync}from'fs';console.log(JSON.parse(readFileSync('packages/$pkg/package.json','utf8')).name)")
   VER=$(get_ver "packages/$pkg/package.json")
 
@@ -87,7 +121,7 @@ publish_only() {
   echo "Resuming npm publish for v${RELEASE_VER} (working on $START_BRANCH)..."
   CHANGED_PACKAGES=$(ls packages/)
   for pkg in $CHANGED_PACKAGES; do
-    publish_package "$pkg"
+    if [ -f "packages/$pkg/package.json" ]; then publish_package "$pkg"; fi
   done
   if [ "$(git symbolic-ref --short HEAD)" != "$RETURN_BRANCH" ]; then
     git checkout "$RETURN_BRANCH" 2>/dev/null || true
@@ -109,7 +143,7 @@ if [ -z "$(git tag)" ]; then
   ADMIN_ONLY=false
   echo "First release – publishing all packages"
 else
-  CHANGED_PACKAGES=$(git diff --name-only master..HEAD -- packages/*/ | sed -n 's|packages/\([^/]*\)/.*|\1|p' | sort -u || true)
+  CHANGED_PACKAGES=$(git diff --name-only master..HEAD -- packages/*/ | sed -n 's|packages/\([^/]*\)/.*|\1|p' | sort -u | while read -r pkg; do [ -f "packages/$pkg/package.json" ] && echo "$pkg"; done || true)
   ADMIN_ONLY=false
   if [ -z "$CHANGED_PACKAGES" ]; then
     # Check if any root-level non-package files changed
@@ -180,9 +214,9 @@ echo "Release version: $RELEASE_VER"
 
 if [ "$ADMIN_ONLY" = false ]; then
   echo "Running tests..."
-  yarn workspaces run test 2>/dev/null || echo "(tests skipped)"
+  yarn test
   echo "Building..."
-  yarn workspaces run build 2>/dev/null || echo "(build skipped)"
+  yarn build
 fi
 
 # Step 7 – commit release on master

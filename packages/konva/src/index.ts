@@ -12,7 +12,11 @@ export const kComponents: Record<string, any> = {
 Object.keys(reactKonva).forEach((k) => {
   if (/^[A-Z]/.test(k)) {
     const Component = (reactKonva as any)[k];
-    if (typeof Component === "function" || typeof Component === "object") {
+    if (
+      typeof Component === "function" ||
+      typeof Component === "object" ||
+      typeof Component === "string"
+    ) {
       const KonvaWrapper: any = React.forwardRef((props: any, ref) => {
         const {
           active: visible,
@@ -31,5 +35,7 @@ Object.keys(reactKonva).forEach((k) => {
     }
   }
 });
+
+export const konvaComponents = kComponents;
 
 export default kComponents;

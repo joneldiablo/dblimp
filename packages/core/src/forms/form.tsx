@@ -167,10 +167,8 @@ export default class Form<P extends FormProps = FormProps> extends Component<P, 
     if (field.type === "Form") FieldComponent = Form as unknown as React.ComponentType<any>;
     else {
       const isGroup = field.type?.toLowerCase().includes("group");
-      const fallbackKey = isGroup ? "Group" : "Field";
       FieldComponent =
         (field.type && fieldComponents[field.type]) ||
-        fieldComponents[fallbackKey] ||
         fieldComponents.Field;
       if (!isGroup && field.name) {
         this.allFields[field.name] = field;

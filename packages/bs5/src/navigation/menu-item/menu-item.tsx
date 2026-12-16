@@ -6,6 +6,8 @@ import {
   nameSuffixes,
 } from "@dblimp/core";
 
+import { Icons } from "@dblimp/icomoon";
+import NavLink from "@dblimp/core/navigation/react-router-navlink";
 import schema from "./menu-item-schema.json";
 
 export interface MenuItemProps extends ComplexComponentProps {
@@ -30,6 +32,7 @@ export default class MenuItem extends ComplexComponent<
   MenuItemState
 > {
   static override jsClass = "MenuItem";
+  static dependencies = { Icons, NavLink };
 
   static override defaultProps: Partial<MenuItemProps> = {
     ...ComplexComponent.defaultProps,

@@ -15,6 +15,7 @@ import FullscreenContainer from "./containers/fullscreen-container";
 import GridSwitchContainer from "./containers/grid-switch-container";
 import ProportionalContainer from "./containers/proportional-container";
 import ScrollContainer from "./containers/scroll-container";
+import ScrollBar from "./containers/scroll-bar";
 
 const CONTAINERS: Record<
   string,
@@ -35,14 +36,13 @@ const CONTAINERS: Record<
   AutoResponsiveContainer,
   FullscreenContainer,
   ProportionalContainer,
-  ScrollContainer
+  ScrollContainer,
+  ScrollBar: ScrollBar as unknown as React.FC<ComponentProps>
 };
 
 export const addContainers = (containers: Record<string, typeof Container> | React.FC<ComponentProps>) => {
   Object.assign(CONTAINERS, containers);
   addComponents(containers as Record<string, typeof Component<any, any>>);
 }
-
-addComponents(CONTAINERS as Record<string, React.FC<any> | typeof Component<any, any>>);
 
 export default CONTAINERS;

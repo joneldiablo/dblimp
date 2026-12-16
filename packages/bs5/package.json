@@ -1,6 +1,6 @@
 {
   "name": "@dblimp/bs5",
-  "version": "1.0.3",
+  "version": "2.0.0",
   "description": "Bootstrap 5 components for @dbl framework",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
@@ -12,27 +12,46 @@
       "types": "./dist/types/index.d.ts",
       "source": "./src/index.ts"
     },
-    "./actions/action": {
-      "import": "./dist/esm/actions/action.js",
-      "require": "./dist/cjs/actions/action.js",
-      "types": "./dist/types/actions/action.d.ts",
-      "source": "./src/actions/action.tsx"
+    "./actions/*": {
+      "import": "./dist/esm/actions/*.js",
+      "require": "./dist/cjs/actions/*.js",
+      "types": "./dist/types/actions/*.d.ts"
+    },
+    "./containers/*": {
+      "import": "./dist/esm/containers/*.js",
+      "require": "./dist/cjs/containers/*.js",
+      "types": "./dist/types/containers/*.d.ts"
+    },
+    "./fields/*": {
+      "import": "./dist/esm/fields/*.js",
+      "require": "./dist/cjs/fields/*.js",
+      "types": "./dist/types/fields/*.d.ts"
+    },
+    "./navigation/*": {
+      "import": "./dist/esm/navigation/*.js",
+      "require": "./dist/cjs/navigation/*.js",
+      "types": "./dist/types/navigation/*.d.ts"
+    },
+    "./tables/*": {
+      "import": "./dist/esm/tables/*.js",
+      "require": "./dist/cjs/tables/*.js",
+      "types": "./dist/types/tables/*.d.ts"
     }
   },
   "scripts": {
     "build:cjs": "tsc -p tsconfig.build.json",
     "build:esm": "tsc -p tsconfig.esm.json",
-    "build": "rm -rf dist/* && npm run build:cjs && npm run build:esm",
-    "test": "jest --config ./jest.config.ts",
+    "build": "rm -rf dist/* && npm run build:cjs && npm run build:esm && node ../../scripts/copy-styles.mjs",
+    "test": "vitest run --config ../../vitest.config.ts --passWithNoTests packages/bs5/src",
     "clean": "rm -rf dist"
   },
   "peerDependencies": {
     "react": "^18.3.1 || ^19.0.0",
     "react-dom": "^18.3.1 || ^19.0.0",
     "bootstrap": "^5.3.3",
-    "@dblimp/core": "^1.0.0-dev",
-    "@dblimp/icomoon": "^1.0.0-dev",
-    "@dblimp/floating": "^1.0.0-dev"
+    "@dblimp/core": "^2.0.0",
+    "@dblimp/icomoon": "^2.0.0",
+    "@dblimp/floating": "^2.0.0"
   },
   "devDependencies": {
     "typescript": "^5.6.3"
