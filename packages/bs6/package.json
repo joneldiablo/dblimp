@@ -22,6 +22,11 @@
       "import": "./dist/esm/containers/*.js",
       "require": "./dist/cjs/containers/*.js"
     },
+    "./display/*": {
+      "types": "./dist/types/display/*.d.ts",
+      "import": "./dist/esm/display/*.js",
+      "require": "./dist/cjs/display/*.js"
+    },
     "./fields/*": {
       "types": "./dist/types/fields/*.d.ts",
       "import": "./dist/esm/fields/*.js",
@@ -49,9 +54,11 @@
     "@dblimp/core": "^2.0.0",
     "@dblimp/floating": "^2.0.0",
     "@dblimp/icomoon": "^2.0.0",
+    "@floating-ui/dom": "^1.8.0",
     "bootstrap": "6.0.0-alpha.2",
     "react": "^18.3.1 || ^19.0.0",
-    "react-dom": "^18.3.1 || ^19.0.0"
+    "react-dom": "^18.3.1 || ^19.0.0",
+    "vanilla-calendar-pro": "^3.4.0"
   },
   "devDependencies": {
     "bootstrap": "6.0.0-alpha.2",

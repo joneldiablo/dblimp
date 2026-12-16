@@ -66,7 +66,7 @@ contract.**
 | [`@dblimp/youtube`](packages/youtube/README.md) | stable | YouTube player component. Export map `youtubeComponents`. |
 | `dbl-seed` | starter | Vite + React 19 demo app showing appCtrl, schemas, registry maps and preview screens (Bootstrap 5 legacy). |
 | `dbl-seed-bs6` | starter | Vite + React 19 + Bootstrap 6 demo app exercising `bs6Components` with schemas: Navbar, Grid/Card containers, Field/Select/Checkbox, Action, AioTable and a project schema component (`DemoBadge`). |
-| [`dbl-showcase`](packages/showcase/README.md) | workbench | Storybook-like showcase with package → folder → story tree, isolated preview iframe per story (BS5/BS6 CSS split), width/container-query toolbar, live `eventHandler` log and Playwright e2e hooks. 160 stories across all packages + core. |
+| [`dbl-showcase`](packages/showcase/README.md) | workbench | Storybook-like showcase with package → folder → story tree, isolated preview iframe per story (BS5/BS6 CSS split), width/container-query toolbar, live `eventHandler` log and Playwright e2e hooks. 168 stories across all packages + core. |
 
 ## Registration contract (explicit, no side effects)
 
@@ -255,7 +255,7 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 `packages/showcase` (`dbl-showcase`) is a Storybook-like workbench organized by
 **package → folder → story**:
 
-- Every package has its own folder tree and stories (Core, BS6 Actions/Containers/Fields/Navigation/Tables, BS5, CMS, Editor, IcoMoon, Floating, Splide, Swiper, DnD, Chart.js, Konva, React PDF, Tabulator, YouTube).
+- Every package has its own folder tree and stories (Core, BS6 Actions/Containers/Display/Fields/Navigation/Tables, Design System Bootswatch 6 gallery, BS5, CMS, Editor, IcoMoon, Floating, Splide, Swiper, DnD, Chart.js, Konva, React PDF, Tabulator, YouTube).
 - Each story renders in an **isolated iframe** that loads Bootstrap 5 or
   Bootstrap 6 CSS depending on the package, so both ecosystems can be tested
   side by side without style collisions.
@@ -293,10 +293,12 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 
 - Version: `0.1.0-alpha.0`, peer `bootstrap@6.0.0-alpha.2`.
 - Fresh independent copy of `@dblimp/bs5`; BS5 will be deprecated later.
-- Complete families: **Actions**, **Containers**, **Forms/controls**
-  (`bs6Fields`), **Navigation** (`bs6Navigation`) and **Tables**
-  (`bs6Tables`: `Table`, `AioTable`, `DataTable`). `Group`/`CardGroup`/`GridGroup`
-  removed; `GroupField` kept.
+- Complete families: **Actions**, **Containers**, **Display**
+  (`bs6Display`: `Avatar`, `AvatarGroup`, `Chip`, `Stepper`), **Forms/controls**
+  (`bs6Fields`, including BS6 alpha 2 `ComboboxField`, `DatepickerField`,
+  `OTPInputField`, `PasswordStrengthField`), **Navigation** (`bs6Navigation`)
+  and **Tables** (`bs6Tables`: `Table`, `AioTable`, `DataTable`).
+  `Group`/`CardGroup`/`GridGroup` removed; `GroupField` kept.
 - Swap compatibility: replace `bs5Components` with `bs6Components` in
   `appCtrl.init` without touching schemas; compatibility test asserts every
   `bs5Components` key exists in `bs6Components`.
@@ -306,6 +308,8 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
   `OffcanvasContainer`→`drawer`+`Drawer`, `Dropdown*`→`menu`+`Menu`.
 - Uses Bootstrap 6 tokens/CSS variables, prefix utilities (`md:d-none`), ESM JS
   plugins, CSS Grid and container queries; no `@import "~bootstrap"`.
+- The Design System section in showcase includes a Bootswatch 6 theme gallery
+  with all 26 Bootswatch themes + default BS6, switchable live from the page.
 - Details and migration checklist:
   [`ADR-002`](./docs/architecture/ADR-002-bs6-package.md).
 

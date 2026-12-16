@@ -23,6 +23,7 @@ test.describe("DBLimp showcase workbench", () => {
     for (const pkg of [
       "core",
       "bs6",
+      "design-system",
       "bs5",
       "cms",
       "icomoon",
@@ -966,5 +967,118 @@ test.describe("DBLimp showcase workbench", () => {
     await expect(fieldFrame.getByTestId("template-field-invalid")).toContainText(
       "true"
     );
+  });
+
+  test("design system Bootswatch gallery switches themes and exercises new BS6 components", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "design-system/bootswatch/components");
+    await expect(frame.getByTestId("bootswatch-gallery")).toBeVisible();
+    await expect(frame.getByTestId("bootswatch-current-theme")).toHaveText(
+      "Flatly"
+    );
+    await expect(
+      frame.locator('link[data-dbl-bootswatch-theme="flatly"]')
+    ).toHaveCount(1);
+
+    await frame
+      .getByTestId("bootswatch-theme-select")
+      .selectOption("darkly");
+    await expect(frame.getByTestId("bootswatch-current-theme")).toHaveText(
+      "Darkly"
+    );
+    await expect(
+      frame.getByTestId("bootswatch-gallery")
+    ).toHaveAttribute("data-theme", "darkly");
+    await expect(
+      frame.locator('link[data-dbl-bootswatch-theme="darkly"]')
+    ).toHaveCount(1);
+    await expect(frame.locator("link[data-dbl-bootswatch-theme]")).toHaveCount(1);
+
+    const otp = frame.getByTestId("bwOtp-otp-input");
+    await otp.click();
+    await page.keyboard.type("123456");
+    await expect(otp).toHaveValue("123456");
+    await expect(frame.locator('[data-testid="bwOtp-otp"] .otp-slot-filled')).toHaveCount(6);
+
+    const language = frame.getByTestId("bwLanguage-combobox-input");
+    await language.click();
+    await expect(frame.getByTestId("bwLanguage-combobox-menu")).toHaveClass(/show/);
+    await frame.getByTestId("bwLanguage-combobox-option-fr").click();
+    await expect(language).toHaveValue("French");
+
+    await expect(
+      frame.locator('[data-testid="bwInterests-combobox"] .chip')
+    ).toHaveCount(2);
+    await frame.getByTestId("bwInterests-combobox-input").click();
+    await frame.getByTestId("bwInterests-combobox-option-music").click();
+    await expect(
+      frame.locator('[data-testid="bwInterests-combobox"] .chip')
+    ).toHaveCount(3);
+
+    await frame.getByTestId("bwDepartureDate-datepicker-toggle").click();
+    await expect(frame.locator('[data-vc="calendar"]:visible').first()).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    const password = frame.getByTestId("bwPasswordStrength-password-input");
+    await password.fill("Aa1!strongpass");
+    await expect(frame.getByTestId("bwPasswordStrength-strength-text")).toHaveText(
+      "Good"
+    );
+    await expect(
+      frame.getByTestId("bwPasswordStrength-strength")
+    ).toHaveAttribute("data-bs-strength", "good");
+
+    await frame.locator(".Chip.bwChipDismiss .chip-dismiss").click();
+    await expect(frame.locator(".Chip.bwChipDismiss")).toHaveCount(0);
+    await expect(frame.locator(".AvatarGroup.bwAvatarStack .avatar")).toHaveCount(4);
+    await frame
+      .locator(".Stepper.bwStepperBasic .stepper-item")
+      .nth(3)
+      .click();
+    await expect(
+      page.locator('[data-testid="event-entry"][data-event-name="select.bwStepperBasic"]')
+    ).toBeVisible();
+  });
+
+  test("bs6 new field stories cover ComboboxField, DatepickerField, OTPInputField and PasswordStrengthField", async ({
+    page,
+  }) => {
+    let frame = await openStory(page, "bs6/fields/combobox");
+    const comboInput = frame.getByTestId("comboboxDemo-combobox-input");
+    await comboInput.click();
+    await expect(frame.getByTestId("comboboxDemo-combobox-menu")).toHaveClass(/show/);
+    await frame.getByTestId("comboboxDemo-combobox-option-fr").click();
+    await expect(frame.getByTestId("combobox-value")).toContainText("fr");
+    await frame.getByTestId("combobox-update").click();
+    await expect(frame.getByTestId("combobox-multi-value")).toContainText("music");
+
+    frame = await openStory(page, "bs6/fields/datepicker");
+    await frame.getByTestId("datepicker-set-single").click();
+    await expect(frame.getByTestId("datepicker-value")).toContainText("2026-12-31");
+    await frame.getByTestId("datepickerDemo-datepicker-toggle").click();
+    await expect(frame.locator('[data-vc="calendar"]:visible').first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await frame.getByTestId("datepicker-set-range").click();
+    await expect(frame.getByTestId("datepicker-value")).toContainText("2026-02-28");
+
+    frame = await openStory(page, "bs6/fields/otp-input");
+    const otpInput = frame.getByTestId("otpDemo-otp-input");
+    await otpInput.click();
+    await page.keyboard.type("654321");
+    await expect(otpInput).toHaveValue("654321");
+    await expect(frame.getByTestId("otp-value")).toContainText("654321");
+    await expect(frame.getByTestId("otp-complete")).toContainText("654321");
+
+    frame = await openStory(page, "bs6/fields/password-strength");
+    await frame
+      .getByTestId("strengthDemo-password-input")
+      .fill("Aa1!strongpass");
+    await expect(
+      frame.getByTestId("strengthDemo-strength-text")
+    ).toHaveText("Good");
+    await expect(
+      frame.getByTestId("password-strength-level")
+    ).toContainText('"strength":"good"');
   });
 });

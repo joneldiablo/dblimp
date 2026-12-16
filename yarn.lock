@@ -333,7 +333,7 @@
   dependencies:
     "@floating-ui/utils" "^0.2.12"
 
-"@floating-ui/dom@^1.0.0":
+"@floating-ui/dom@^1.0.0", "@floating-ui/dom@^1.8.0":
   version "1.8.0"
   resolved "https://registry.yarnpkg.com/@floating-ui/dom/-/dom-1.8.0.tgz#8a20e6facbe2456afdbeb6c8b968a72df689cf63"
   integrity sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==
@@ -1504,6 +1504,11 @@ bootstrap@^5.3.3:
   version "5.3.8"
   resolved "https://registry.yarnpkg.com/bootstrap/-/bootstrap-5.3.8.tgz#6401a10057a22752d21f4e19055508980656aeed"
   integrity sha512-HP1SZDqaLDPwsNiqRqi5NcP0SSXciX2s9E+RyqJIIqGo+vJeN5AJVM98CXmW/Wux0nQ5L7jeWUdplCEf0Ee+tg==
+
+"bootswatch6@npm:bootswatch@6.0.0-alpha.2":
+  version "6.0.0-alpha.2"
+  resolved "https://registry.yarnpkg.com/bootswatch/-/bootswatch-6.0.0-alpha.2.tgz#c7a4c57e87cc99128fdf387ecc8e9babb83313af"
+  integrity sha512-CoPsSwor9C/ikD96GI1haBqtjRxKgV48aO7+Gx5l9dHs9lrQ/6W0coOHDfX/SLsWW8KpLbkiOQrVyJnYKRWyvA==
 
 bootswatch@^5.3.3:
   version "5.3.8"
@@ -3585,6 +3590,11 @@ uuid@^11.0.2:
   version "11.1.1"
   resolved "https://registry.yarnpkg.com/uuid/-/uuid-11.1.1.tgz#f6d81d2e1c65d00762e5e29b16c5d2d995e208ad"
   integrity sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==
+
+vanilla-calendar-pro@^3.4.0:
+  version "3.4.3"
+  resolved "https://registry.yarnpkg.com/vanilla-calendar-pro/-/vanilla-calendar-pro-3.4.3.tgz#e45784559571634dfa359845ccf921364facfb5c"
+  integrity sha512-OoaZ/gsNlX7Ldv8kDrHRgiMvepPlaC10O5IZys5UWjxYJSJ0l7ouHlxkCKwSvQFZa7iNtcWlMGRVb4hL6jveew==
 
 vary@~1.1.2:
   version "1.1.2"

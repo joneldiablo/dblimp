@@ -70,6 +70,11 @@ All BS5 fields are present with the same names: `AutocompleteField`,
 `PaginationField`, `RadioField`, `RangeField`, `SelectField`, `SwitchField`,
 `TextareaField`, plus aliases `checkbox`, `radio`, `select`, `hidden`.
 
+BS6-only forms from alpha 2: `ComboboxField` (single/multiple chips),
+`DatepickerField` (single/multiple/range calendar), `OTPInputField` (groups/mask/
+`complete` event) and `PasswordStrengthField` (native strength meter). Their
+plugins require `@floating-ui/dom` and `vanilla-calendar-pro` peers.
+
 `JsonEditorField` is BS6-only: it was removed from BS5 where it was only an
 unimplemented placeholder. In BS6 it is a working native textarea JSON editor
 with live validation, Format/Minify actions and `change`/`update`/`invalid`
@@ -83,6 +88,12 @@ events.
   remains.
 - Default classes follow Bootstrap 6 (`check`, `radio`, `switch`, prefixed
   `md:col-*`), keep props/schema classes configurable.
+
+### Display (`bs6Display`, BS6-only)
+`Avatar`, `AvatarGroup` (`.avatar-stack`), `Chip` and `Stepper` cover Bootstrap 6
+alpha 2 surfacing components not present in BS5. They follow the same
+schema-first metadata triple (`template`, `dependencies`, `events`,
+`styleContract`) and are included in `bs6Components`.
 
 ### Navigation (`bs6Navigation`)
 Same public names: `BrandNavigation`, `CardListNavigation`, `CardsNavigation`,

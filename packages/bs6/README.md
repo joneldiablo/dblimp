@@ -13,7 +13,7 @@ container queries without carrying Bootstrap 5 constraints.
 
 ```bash
 yarn add @dblimp/bs6 @dblimp/core @dblimp/icomoon @dblimp/floating \
-  bootstrap@6.0.0-alpha.2
+  bootstrap@6.0.0-alpha.2 @floating-ui/dom vanilla-calendar-pro
 ```
 
 Import Bootstrap 6 CSS in your app entry:
@@ -53,6 +53,10 @@ Subpath imports are available for selective registration, e.g.
 
 ### Actions
 - `Action`
+
+### Display (`bs6Display`)
+`Avatar`, `AvatarGroup` (`.avatar-stack`), `Chip` (icon/image/dismiss/action/link)
+and `Stepper` (active/color steps, horizontal variant, `select.<name>` event).
 
 ### Containers
 `AlertContainer`, `CardContainer`, `Container`, `DropdownButtonContainer`,
@@ -97,11 +101,24 @@ resolved with `-`):
 ```
 
 ### Forms & controls (`bs6Fields`)
-`AutocompleteField`, `CheckboxField`, `DateRangeField`, `DropFileField`,
-`Field`, `FileButtonField`, `FileField`, `GroupField`, `HiddenField`,
-`JsonEditorField`, `NewPasswordField`, `NoWrapField`, `PaginationField`,
+`AutocompleteField`, `CheckboxField`, `ComboboxField`, `DateRangeField`,
+`DatepickerField`, `DropFileField`, `Field`, `FileButtonField`, `FileField`,
+`GroupField`, `HiddenField`, `JsonEditorField`, `NewPasswordField`,
+`NoWrapField`, `OTPInputField`, `PaginationField`, `PasswordStrengthField`,
 `RadioField`, `RangeField`, `SelectField`, `SwitchField`, `TextareaField`,
 plus aliases `checkbox`, `radio`, `select`, `hidden`.
+
+New BS6 alpha 2 form plugins:
+- `ComboboxField`: single `.combobox` and multiple `.combobox-control` with
+  chips; options menu rendered from `options`; emits `change`/`update`.
+- `DatepickerField`: `datepicker.js` + `vanilla-calendar-pro` inside an adorned
+  `.form-control.form-adorn` input; `selectionMode` supports `single`,
+  `multiple`, `multiple-ranged`/`range`; emits `change`/`update`/`open`/`close`.
+- `OTPInputField`: `otp-input.js` slots with `length`, `groups`, `mask`,
+  `separator`, `otpType` and `complete.<name>` event.
+- `PasswordStrengthField`: `strength.js` meter (`.strength`, segments,
+  `.strength-text`) with `strength.<name>` event and pass-through
+  `strengthOptions`.
 
 `JsonEditorField` is a complete native JSON editor (monospace textarea with
 live parsing/validation, Format/Minify actions and `change`/`update`/`invalid`
@@ -140,6 +157,10 @@ Table events use canonical `eventHandler` channels (`order.<name>`,
 | `OffcanvasContainer` | `<dialog class="drawer">` + `Drawer` |
 | `Dropdown*` | `.menu`/`.menu-item` + `Menu` |
 | Navbar collapse | `Collapse` from `bootstrap/js/dist/collapse.js` |
+| `ComboboxField` | native `.combobox`/`.combobox-control` + `Combobox` (`combobox.js`) |
+| `DatepickerField` | native datepicker input + `Datepicker` (`datepicker.js`) |
+| `OTPInputField` | `.otp`/`.otp-input` + `OtpInput` (`otp-input.js`) |
+| `PasswordStrengthField` | `.strength` + `Strength` (`strength.js`) |
 
 ## Contracts
 

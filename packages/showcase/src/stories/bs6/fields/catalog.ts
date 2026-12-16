@@ -147,6 +147,46 @@ export default [
     load: () => import("./new-password.story"),
   },
   {
+    id: "bs6/fields/combobox",
+    package: "bs6",
+    folder: "Fields & Controls",
+    title: "ComboboxField",
+    description:
+      "BS6 combobox field with single select, multiple chip selections, search, allowCustom and menu options.",
+    tags: ["form", "combobox", "select", "chips", "bs6"],
+    load: () => import("./combobox.story"),
+  },
+  {
+    id: "bs6/fields/datepicker",
+    package: "bs6",
+    folder: "Fields & Controls",
+    title: "DatepickerField",
+    description:
+      "BS6 datepicker field (vanilla-calendar-pro) supporting single, multiple and date range selection with external updates.",
+    tags: ["form", "date", "datepicker", "range", "calendar"],
+    load: () => import("./datepicker.story"),
+  },
+  {
+    id: "bs6/fields/otp-input",
+    package: "bs6",
+    folder: "Fields & Controls",
+    title: "OTPInputField",
+    description:
+      "BS6 OTP input field with groups, mask, alphanumeric filters, complete event and external update support.",
+    tags: ["form", "otp", "pin", "code", "otp-input"],
+    load: () => import("./otp-input.story"),
+  },
+  {
+    id: "bs6/fields/password-strength",
+    package: "bs6",
+    folder: "Fields & Controls",
+    title: "PasswordStrengthField",
+    description:
+      "BS6 password field with the native strength meter (segments + text) and strength events.",
+    tags: ["form", "password", "strength", "meter"],
+    load: () => import("./password-strength.story"),
+  },
+  {
     id: "bs6/fields/pagination",
     package: "bs6",
     folder: "Fields & Controls",

@@ -18,11 +18,11 @@
 - **E9 compatibility guide — done:** `docs/architecture/BS5_TO_BS6_COMPATIBILITY.md`
   documents the swap mapping, behavioural differences, reference pilot in
   `dbl-seed-bs6` and external migration checklist.
-- **E10 showcase + e2e — done:** `packages/showcase` workbench with 160 stories
+- **E10 showcase + e2e — done:** `packages/showcase` workbench with 168 stories
   organized by package folders, isolated BS5/BS6 preview iframes, width/container
   query controls, live event bus log and editable attributes modal; Playwright
-  suite (`yarn e2e`, 27 tests) covers all stories render plus interactive flows,
-  including standalone `ScrollBar` and external `ScrollContainer` scrollbars.
+  suite (`yarn e2e`, 29 tests) covers all stories render plus interactive flows,
+  including standalone `ScrollBar`, external `ScrollContainer` scrollbars, the Bootswatch 6 theme gallery and new BS6 alpha 2 components (avatars, chips, stepper, combobox, datepicker, OTP inputs, password strength).
 All roadmap epics E0–E9 are complete for this monorepo branch (tests and build
 passing, committed). Post-roadmap follow-ups outside this repository are tracked
 in `BS5_TO_BS6_COMPATIBILITY.md` and require explicit project-owner approval:

@@ -46,7 +46,7 @@ skill is the fast entry point for agents; detailed contracts live in
 | `packages/{icomoon,floating,splide,swiper,dnd,chartjs,konva,react-pdf,tabulator,youtube}` | Focused component packages with explicit component maps. |
 | `packages/seed` | Private Bootstrap 5 Vite/React 19 starter. |
 | `packages/seed-bs6` | Private Bootstrap 6 schema-first pilot app. |
-| `packages/showcase` | Storybook-like workbench with 160 stories, editable attributes modal, event log, isolated BS5/BS6 iframes. |
+| `packages/showcase` | Storybook-like workbench with 168 stories (incl. Bootswatch 6 theme gallery), editable attributes modal, event log, isolated BS5/BS6 iframes. |
 | `e2e/` | Playwright suite for all stories and workbench interactions. |
 | `docs/GETTING_STARTED.md` | Complete from-zero guide: React/Vite scaffold, dependencies, `appCtrl`, `App.tsx`, folder layout, schemas, controllers, components and `dbl-utils` reference. |
 | `docs/architecture/` | ADRs, roadmap, migration guides. |
@@ -57,7 +57,7 @@ skill is the fast entry point for agents; detailed contracts live in
 ```bash
 export NODE_ENV=development   # required on servers where NODE_ENV=production is global
 yarn install
-yarn test                     # Vitest + jsdom (33 files / 223 tests)
+yarn test                     # Vitest + jsdom (35 files / 239 tests)
 yarn build                    # ordered build: core -> packages -> seeds -> showcase
 yarn e2e                      # Playwright; builds + previews showcase on :4399
 yarn start                    # dbl-seed (Bootstrap 5 starter)
@@ -272,6 +272,13 @@ layout. `onResize` on BS6 containers is a notification adapter only.
   `GridContainer`, `ModalButtonContainer`, `ModalContainer`,
   `OffcanvasContainer`, `PanelContainer`, `ScrollContainer`, `SlideContainer`,
   `TabsContainer`.
+- **BS6 display (`bs6Display`):** `Avatar`, `AvatarGroup` (`.avatar-stack`),
+  `Chip`, `Stepper`.
+- **BS6 alpha 2 fields:** `ComboboxField`, `DatepickerField` (single/multiple/
+  range via `datepicker.js` + `vanilla-calendar-pro`), `OTPInputField`
+  (groups/mask/`complete`), `PasswordStrengthField` (`strength.js` meter/
+  `strength` event). Peer deps now include `@floating-ui/dom` and
+  `vanilla-calendar-pro`.
 - **BS6 tables:** `Table`, `AioTable` (alias `DataTable`), `HeaderCell`,
   `bs6Tables`.
 - **BS6 navigation:** `BrandNavigation`, `CardListNavigation`, `CardsNavigation`,

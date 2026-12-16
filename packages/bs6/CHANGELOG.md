@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- New Bootstrap 6 alpha 2 display components: `Avatar`, `AvatarGroup`
+  (avatars stack), `Chip` and `Stepper`, exported in `bs6Display` and
+  `bs6Components`.
+- New BS6 form fields backed by native plugins: `ComboboxField`
+  (`combobox.js`, single + multiple chips), `DatepickerField`
+  (`datepicker.js` + `vanilla-calendar-pro`, single/multiple/range modes),
+  `OTPInputField` (`otp-input.js`, groups/mask/types + `complete` event) and
+  `PasswordStrengthField` (`strength.js` meter + `strength` event).
+- Optional peers `@floating-ui/dom` and `vanilla-calendar-pro` aligned with
+  `bootstrap@6.0.0-alpha.2`.
+- Vitest coverage for all new display components and fields.
+
 ## [0.1.0-alpha.0] - 2026-12-15
 
 Initial alpha release aligned with `@dblimp/core@^2.0.0` and pinned to

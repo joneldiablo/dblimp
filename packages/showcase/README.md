@@ -12,10 +12,22 @@ from every `@dblimp/*` package and `@dblimp/core`, organized by package folders.
   and live event bus log (`eventHandler` messages forwarded from the preview).
 - **Preview** (`preview.html` → `src/preview.tsx`): isolated iframe per story.
   It loads the right framework CSS only for the active package:
-  - `bs6` stories → Bootstrap 6 (`bootstrap6/css`, from `@dblimp/bs6`'s
-    pinned `bootstrap@6.0.0-alpha.2`)
+  - `bs6` and `design-system` stories → Bootstrap 6 (`bootstrap6/css`, from
+    `@dblimp/bs6`'s pinned `bootstrap@6.0.0-alpha.2`)
   - all other packages → Bootstrap 5 (`bootstrap5/css`)
   This prevents BS5/BS6 CSS collisions while keeping one workbench.
+- **Design System / Bootswatch 6 gallery**
+  (`design-system/bootswatch/components`): Bootswatch-style component reference
+  for Bootstrap 6 with a live theme switcher for all 26 Bootswatch 6 themes
+  (`bootswatch@6.0.0-alpha.2`, installed under the `bootswatch6` alias) plus the
+  default Bootstrap 6 skin. Sections mirror the Bootswatch component page:
+  navbars, buttons, typography, tables, forms, comboboxes, form adorns,
+  datepickers, OTP inputs, password strength, navs, stepper, overflow,
+  indicators, alerts, badges, chips, avatars, progress, containers, list groups,
+  cards, accordions, dialogs, drawers, popovers, tooltips and toasts. It uses
+  DBLimp BS6 components for the new alpha 2 families (`Avatar`, `AvatarGroup`,
+  `Chip`, `Stepper`, `ComboboxField`, `DatepickerField`, `OTPInputField`,
+  `PasswordStrengthField`) and native BS6 alpha 2 markup for the rest.
 - **Scroll demos**: `core/containers/scroll-bar` (standalone `ScrollBar` linked
   to arbitrary content), `bs6/containers/scroll-external` (`ScrollContainer`
   with an external portal bar) and `bs6/tables/aio-table` (bar in sticky

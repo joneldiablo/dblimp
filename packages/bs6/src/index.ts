@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 
 import { Action } from "./actions";
 import bs6Containers from "./containers";
+import bs6Display from "./display";
 import bs6Fields from "./fields";
 import bs6Navigation from "./navigation";
 import bs6Tables from "./tables";
@@ -18,6 +19,7 @@ import bs6Tables from "./tables";
 export const bs6Components: Record<string, ComponentType<any>> = {
   Action,
   ...bs6Containers,
+  ...bs6Display,
   ...bs6Fields,
   ...bs6Navigation,
   ...bs6Tables,
@@ -25,11 +27,13 @@ export const bs6Components: Record<string, ComponentType<any>> = {
 
 export { Action };
 export { bs6Containers };
+export { bs6Display };
 export { bs6Fields };
 export { bs6Navigation };
 
 export * from "./actions";
 export * from "./containers";
+export * from "./display";
 export * from "./fields";
 export * from "./navigation";
 export { AioTable, DataTable, Table, HeaderCell, bs6Tables } from "./tables";

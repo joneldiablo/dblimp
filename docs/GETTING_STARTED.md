@@ -89,6 +89,8 @@ npm install \
   @dblimp/icomoon@2.0.0 \
   @dblimp/floating@2.0.0 \
   @floating-ui/react@^0.26.0 \
+  @floating-ui/dom@^1.8.0 \
+  vanilla-calendar-pro@^3.4.0 \
   bootstrap@6.0.0-alpha.2 \
   react-router-dom@^7.0.0 \
   dbl-utils@^1.0.12
@@ -114,7 +116,9 @@ Why these peers are listed explicitly:
 - `@dblimp/core` peers: `react`, `react-dom`, `react-router-dom@^7.0.0`,
   `dbl-utils@^1.0.12`.
 - `@dblimp/bs6` / `@dblimp/bs5` peers: `@dblimp/core`, `@dblimp/icomoon`,
-  `@dblimp/floating`, Bootstrap (`6.0.0-alpha.2` / `^5.3.3`), React.
+  `@dblimp/floating`, Bootstrap (`6.0.0-alpha.2` / `^5.3.3`), React; BS6 also
+  declares `@floating-ui/dom@^1.8.0` and `vanilla-calendar-pro@^3.4.0` for its
+  combobox/datepicker plugins.
 - `@dblimp/floating` peers: `@floating-ui/react@^0.26.0`.
 - `@dblimp/icomoon` bundles its default icon catalog (95 icons); no extra
   selection JSON fetch is required. Use `getList()`, `addIcons()` or

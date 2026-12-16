@@ -16,6 +16,7 @@
     "@dblimp/cms": "2.0.0",
     "@dblimp/core": "2.0.0",
     "@dblimp/dnd": "2.0.0",
+    "@dblimp/editor": "0.1.0-alpha.0",
     "@dblimp/floating": "2.0.0",
     "@dblimp/icomoon": "2.0.0",
     "@dblimp/konva": "2.0.0",
@@ -25,12 +26,12 @@
     "@dblimp/tabulator": "2.0.0",
     "@dblimp/youtube": "2.0.0",
     "bootstrap": "6.0.0-alpha.2",
+    "bootswatch6": "npm:bootswatch@6.0.0-alpha.2",
     "dbl-utils": "^1.0.21",
+    "konva": "^9.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.18.0",
-    "konva": "^9.3.0",
-    "@dblimp/editor": "0.1.0-alpha.0"
+    "react-router-dom": "^7.18.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

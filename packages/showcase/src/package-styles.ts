@@ -6,7 +6,7 @@ import type { PackageId } from "./types";
  * Bootstrap 6 styles never leak into each other.
  */
 export async function loadPackageCss(packageId: PackageId): Promise<void> {
-  if (packageId === "bs6") {
+  if (packageId === "bs6" || packageId === "design-system") {
     await import("bootstrap6/css");
   } else {
     await import("bootstrap5/css");
