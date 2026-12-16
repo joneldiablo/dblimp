@@ -46,7 +46,8 @@ See [ROADMAP.md](./ROADMAP.md).
 
 ## Releases and migrations
 
-- Current major release: **v2.0.0** (`@dblimp/bs6@0.1.0-alpha.0`). Upgrade
-  guide: [MIGRATION_2.0.md](./MIGRATION_2.0.md).
+- Current major release: **v2.0.0** (`@dblimp/bs6@0.1.0-alpha.0`,
+  `@dblimp/editor@0.1.0-alpha.0`). Upgrade guide:
+  [MIGRATION_2.0.md](./MIGRATION_2.0.md).
 - BS5 → BS6 component mapping:
   [BS5_TO_BS6_COMPATIBILITY.md](./BS5_TO_BS6_COMPATIBILITY.md).

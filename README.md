@@ -252,7 +252,7 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 `packages/showcase` (`dbl-showcase`) is a Storybook-like workbench organized by
 **package → folder → story**:
 
-- Every package has its own folder tree and stories (Core, BS6 Actions/Containers/Fields/Navigation/Tables, BS5, CMS, IcoMoon, Floating, Splide, Swiper, DnD, Chart.js, Konva, React PDF, Tabulator, YouTube).
+- Every package has its own folder tree and stories (Core, BS6 Actions/Containers/Fields/Navigation/Tables, BS5, CMS, Editor, IcoMoon, Floating, Splide, Swiper, DnD, Chart.js, Konva, React PDF, Tabulator, YouTube).
 - Each story renders in an **isolated iframe** that loads Bootstrap 5 or
   Bootstrap 6 CSS depending on the package, so both ecosystems can be tested
   side by side without style collisions.
@@ -269,6 +269,22 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
   navigation, AioTable pagination/filters/selection/states, responsive width).
 - Live documentation: **https://dblimp.diablitodevops.com/** (static `packages/showcase/dist` build served from Extensa via `seo-ctrl` on port 3001 and the `dbldevops` Cloudflare tunnel; DNS is covered by the existing `*.diablitodevops.com` wildcard CNAME to the tunnel).
 - See [`packages/showcase/README.md`](packages/showcase/README.md).
+
+## Template editor package (`@dblimp/editor`)
+
+- Version: `0.1.0-alpha.0`, wrapper over TipTap/ProseMirror.
+- Components: `TemplateEditor` and `TemplateEditorField` (`editorComponents`).
+- Basic HTML WYSIWYG toolbar (headings, lists, quote, code, links, images,
+  alignment, undo/redo) plus HTML source mode.
+- Clickable `{variable}` / `{{variable}}` chips rendered as inline atoms and
+  serialized back to clean `{key}` tokens.
+- Media uploads via `mediaUploader` (picker, paste, drop) with `upload.start`,
+  `upload.progress`, `upload.end` and `upload.error` events; falls back to
+  local data URLs with `FileReader`.
+- Events: `change`, `update`, `insertVariable`, `focus`, `ready` (field adds
+  `invalid`), exposed through `eventHandler`.
+- Peer dependencies: TipTap 3 packages and `@dblimp/core@^2.0.0`; see
+  [`packages/editor/README.md`](packages/editor/README.md).
 
 ## Bootstrap 6 package (`@dblimp/bs6`)
 

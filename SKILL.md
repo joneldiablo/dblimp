@@ -94,6 +94,7 @@ yarn workspace dbl-showcase build
 import { appCtrl, coreComponents } from "@dblimp/core";
 import { bs6Components } from "@dblimp/bs6";
 import { cmsComponents } from "@dblimp/cms";
+import { editorComponents } from "@dblimp/editor";
 import { icomoonComponents } from "@dblimp/icomoon";
 import { floatingComponents } from "@dblimp/floating";
 import { splideComponents } from "@dblimp/splide";
@@ -103,6 +104,7 @@ appCtrl.init({
     ...coreComponents,
     ...bs6Components,
     ...cmsComponents,
+    ...editorComponents,
     ...icomoonComponents,
     ...floatingComponents,
     ...splideComponents,
@@ -353,8 +355,9 @@ thumb dragging stays exact even when the target has CSS
 ## Release notes / workflow
 
 - Version bump for v2.0.0 is already applied on `feat/schema-first-v2`:
-  published packages `2.0.0`, `@dblimp/bs6` `0.1.0-alpha.0`, root `2.0.0`,
-  internal peers/pins `^2.0.0` (bs6 `0.1.0-alpha.0`).
+  published packages `2.0.0`, `@dblimp/bs6` `0.1.0-alpha.0`, `@dblimp/editor`
+  `0.1.0-alpha.0`, root `2.0.0`, internal peers/pins `^2.0.0` (bs6
+  `0.1.0-alpha.0`, editor `0.1.0-alpha.0`).
 - `release.sh` skips private packages, sanitizes branch suffixes, preserves
   prerelease bumps (`0.1.0-alpha.0` → `0.1.0-alpha.1`), and supports
   `VERSION_BUMP=major|minor|patch`. Because versions are pre-bumped here, do

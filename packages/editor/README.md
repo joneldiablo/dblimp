@@ -11,7 +11,7 @@ uploads and normalized `eventHandler` events.
 yarn add @dblimp/editor @dblimp/core \
   @tiptap/react @tiptap/core @tiptap/pm @tiptap/starter-kit \
   @tiptap/extension-image @tiptap/extension-placeholder \
-  @tiptap/extension-text-align
+  @tiptap/extension-text-align @tiptap/extensions
 ```
 
 ## Registration

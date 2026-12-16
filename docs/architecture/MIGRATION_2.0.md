@@ -1,8 +1,9 @@
 # Migrating to DBLimp v2.0.0
 
 This release is a **major schema-first rewrite**. Published packages are
-versioned `2.0.0`; the new Bootstrap 6 package is published as
-`@dblimp/bs6@0.1.0-alpha.0` (aligned with `@dblimp/core@^2.0.0`).
+versioned `2.0.0`; the new packages are published as
+`@dblimp/bs6@0.1.0-alpha.0` and `@dblimp/editor@0.1.0-alpha.0` (aligned with
+`@dblimp/core@^2.0.0`).
 
 ## Install / peer requirements
 
@@ -10,6 +11,10 @@ versioned `2.0.0`; the new Bootstrap 6 package is published as
 yarn add @dblimp/core@^2.0.0
 # other published packages (bs5, cms, chartjs, icomoon, ...) are 2.0.0
 yarn add @dblimp/bs6@0.1.0-alpha.0 bootstrap@6.0.0-alpha.2
+yarn add @dblimp/editor@0.1.0-alpha.0 \
+  @tiptap/react @tiptap/core @tiptap/pm @tiptap/starter-kit \
+  @tiptap/extension-image @tiptap/extension-placeholder \
+  @tiptap/extension-text-align @tiptap/extensions
 ```
 
 All published DBLimp packages now declare peer ranges on `^2.0.0` for the
@@ -25,6 +30,7 @@ exported maps into `appCtrl.init` (or pass them to `addComponents`):
 import { appCtrl, coreComponents } from "@dblimp/core";
 import { bs6Components } from "@dblimp/bs6";
 import { cmsComponents } from "@dblimp/cms";
+import { editorComponents } from "@dblimp/editor";
 import { icomoonComponents } from "@dblimp/icomoon";
 
 appCtrl.init({
@@ -32,6 +38,7 @@ appCtrl.init({
     ...coreComponents,
     ...bs6Components,
     ...cmsComponents,
+    ...editorComponents,
     ...icomoonComponents,
     ...projectComponents,
   },
