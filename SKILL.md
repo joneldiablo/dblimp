@@ -445,4 +445,5 @@ thumb dragging stays exact even when the target has CSS
 - [`docs/architecture/BS5_TO_BS6_COMPATIBILITY.md`](./docs/architecture/BS5_TO_BS6_COMPATIBILITY.md)
 - [`docs/architecture/MIGRATION_2.0.md`](./docs/architecture/MIGRATION_2.0.md)
 - [`docs/architecture/ROADMAP.md`](./docs/architecture/ROADMAP.md)
+- [`docs/benchmark/token-efficiency/README.md`](./docs/benchmark/token-efficiency/README.md) — hypothesis and benchmark design for the "fewer tokens" claim (design only, no results yet).
 - Per-package `packages/*/README.md` and `packages/*/CHANGELOG.md`.

@@ -14,6 +14,7 @@ contract.**
 > **Build an app from scratch:** [`docs/GETTING_STARTED.md`](./docs/GETTING_STARTED.md)
 > (Vite/React scaffold, dependencies, `appCtrl`, `App.tsx`, folder layout,
 > schemas/controllers, component pattern and `dbl-utils` reference).
+> **Token-efficiency claim (design only, not measured):** [`docs/benchmark/token-efficiency/README.md`](./docs/benchmark/token-efficiency/README.md).
 > **Live component showcase:** <https://dblimp.diablitodevops.com/>
 
 ## Agent quick rules (read first)
