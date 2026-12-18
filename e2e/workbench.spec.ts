@@ -359,25 +359,90 @@ test.describe("DBLimp showcase workbench", () => {
       .poll(() => content1.evaluate((el) => getComputedStyle(el.parentElement!).overflowX))
       .toBe("clip");
 
-    // Scroll vertically: thead/tfoot stay pinned inside the table viewport.
-    const vscroll1 = frame.getByTestId("sticky-table-standalone-vscroll");
-    await vscroll1.evaluate((el) => {
-      el.scrollTop = 180;
-    });
-    const sticky1 = await vscroll1.evaluate((vscroll) => {
-      const table = vscroll.querySelector(
-        '[data-testid="sticky-table-standalone"]'
-      )!;
-      const th = table.querySelector("thead th")!.getBoundingClientRect();
-      const ft = table.querySelector("tfoot td")!.getBoundingClientRect();
-      const box = vscroll.getBoundingClientRect();
-      return {
-        headerDelta: Math.abs(th.top - box.top),
-        footerDelta: Math.abs(ft.bottom - box.bottom),
-      };
-    });
-    expect(sticky1.headerDelta).toBeLessThan(4);
-    expect(sticky1.footerDelta).toBeLessThan(4);
+    // No nested vertical scroller: only the preview page scrolls vertically.
+    const nestedVerticalScrollers = await frame
+      .locator("#story-root")
+      .evaluate((root) => {
+        const offenders: string[] = [];
+        root.querySelectorAll("*").forEach((el) => {
+          const cs = getComputedStyle(el);
+          if (
+            (cs.overflowY === "auto" || cs.overflowY === "scroll") &&
+            el.scrollHeight > el.clientHeight + 2
+          ) {
+            offenders.push(`${el.tagName}.${String(el.className)}`);
+          }
+        });
+        return offenders;
+      });
+    expect(nestedVerticalScrollers).toEqual([]);
+    const pageScroll = await frame.locator("#story-root").evaluate(() => ({
+      scrollHeight: document.documentElement.scrollHeight,
+      innerHeight: window.innerHeight,
+    }));
+    expect(pageScroll.scrollHeight).toBeGreaterThan(
+      pageScroll.innerHeight + 200
+    );
+
+    // Page scroll pins thead to viewport top and tfoot to viewport bottom,
+    // then lets tfoot settle at its own table bottom.
+    for (const tableId of ["sticky-table-standalone", "sticky-table-portal"]) {
+      const table = frame.locator(`[data-testid="${tableId}"]`);
+      await table.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        const docTop = rect.top + window.scrollY;
+        window.scrollTo({ top: docTop + 100, behavior: "instant" as any });
+      });
+      await expect
+        .poll(() =>
+          table.evaluate((el) =>
+            Math.abs(
+              el.querySelector("thead th")!.getBoundingClientRect().top
+            )
+          )
+        )
+        .toBeLessThan(3);
+      const spanning = await table.evaluate((el) => {
+        const th = el.querySelector("thead th")!.getBoundingClientRect();
+        const ft = el.querySelector("tfoot td")!.getBoundingClientRect();
+        return {
+          headerTop: th.top,
+          footerBottom: ft.bottom,
+          tableBottom: el.getBoundingClientRect().bottom,
+          innerHeight: window.innerHeight,
+        };
+      });
+      expect(Math.abs(spanning.headerTop)).toBeLessThan(3);
+      expect(
+        Math.abs(spanning.footerBottom - spanning.innerHeight)
+      ).toBeLessThan(3);
+      expect(spanning.tableBottom).toBeGreaterThan(spanning.innerHeight + 20);
+
+      await table.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        const bottomDoc = rect.bottom + window.scrollY;
+        window.scrollTo({
+          top: bottomDoc - window.innerHeight + 80,
+          behavior: "instant" as any,
+        });
+      });
+      await expect
+        .poll(() =>
+          table.evaluate((el) => {
+            const rect = el.getBoundingClientRect();
+            const ft = el
+              .querySelector("tfoot td")!
+              .getBoundingClientRect();
+            return Math.abs(ft.bottom - rect.bottom);
+          })
+        )
+        .toBeLessThan(3);
+      const settled = await table.evaluate((el) => ({
+        tableBottom: el.getBoundingClientRect().bottom,
+        innerHeight: window.innerHeight,
+      }));
+      expect(settled.tableBottom).toBeLessThan(settled.innerHeight - 20);
+    }
 
     // Programmatic update.* keeps bar track and transform in sync.
     await frame.getByTestId("sticky-table-standalone-reset").click();
@@ -773,8 +838,9 @@ test.describe("DBLimp showcase workbench", () => {
     await panel.hover();
     await expect(panel).toHaveClass(/expanded/);
     await expect(frame.locator(".panel-menu-label").first()).toBeVisible();
-    const expandedWidth = await panel.evaluate((el) => el.getBoundingClientRect().width);
-    expect(expandedWidth).toBeGreaterThanOrEqual(200);
+    await expect
+      .poll(() => panel.evaluate((el) => el.getBoundingClientRect().width))
+      .toBeGreaterThanOrEqual(200);
     const box = await panel.boundingBox();
     expect(box).toBeTruthy();
     for (let i = 0; i < 6; i += 1) {

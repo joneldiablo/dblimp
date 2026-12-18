@@ -10,7 +10,7 @@ export const attributes: StoryAttribute[] = [
     name: "rows",
     label: "Filas",
     type: "number",
-    default: 18,
+    default: 24,
     min: 6,
     max: 40,
     step: 1,
@@ -24,16 +24,6 @@ export const attributes: StoryAttribute[] = [
     min: 900,
     max: 2400,
     step: 20,
-    group: "Layout",
-  },
-  {
-    name: "viewportHeight",
-    label: "Alto del viewport (px)",
-    type: "number",
-    default: 240,
-    min: 160,
-    max: 480,
-    step: 10,
     group: "Layout",
   },
   {
@@ -213,21 +203,19 @@ function StickyTableContent({ rows, tableWidth, testId }: StickyTableProps) {
 
 export default function ScrollTableStory(props: Record<string, any> = {}) {
   const {
-    rows: rowsCount = 18,
+    rows: rowsCount = 24,
     tableWidth = 1480,
-    viewportHeight = 240,
     barHeight = 18,
   } = props;
   const rows = buildRows(rowsCount);
   const parsedTableWidth = Math.max(900, Number(tableWidth) || 1480);
-  const parsedViewportHeight = Math.max(160, Number(viewportHeight) || 240);
   const parsedBarHeight = Math.max(10, Number(barHeight) || 18);
 
   return (
     <StoryFrame
       testId="story-scroll-table"
       title="ScrollContainer + ScrollBar — tablas con header y footer sticky"
-      description="Dos ejemplos de scroll horizontal con transform (sin crear scroll container en X, por lo que thead/tfoot sticky y el scroll vertical siguen funcionando). El primero usa un ScrollBar independiente apuntando al ScrollContainer; el segundo usa el ScrollBar nativo del ScrollContainer portaleado a un footer."
+      description="Dos ejemplos de scroll horizontal con transform y sin scroll vertical interno: el único scroll vertical es el de la página. Al bajar por la página, el thead de cada tabla se detiene arriba del viewport y el tfoot se detiene abajo hasta llegar al final de su propia tabla. El primero usa un ScrollBar independiente apuntando al ScrollContainer; el segundo usa el ScrollBar nativo del ScrollContainer portaleado a un footer."
     >
       <div className="card mb-4" data-testid="sticky-table-standalone-example">
         <div className="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -264,13 +252,8 @@ export default function ScrollTableStory(props: Record<string, any> = {}) {
         </div>
         <div className="card-body p-0">
           <div
-            data-testid="sticky-table-standalone-vscroll"
+            data-testid="sticky-table-standalone-scroll"
             className="border rounded"
-            style={{
-              maxHeight: parsedViewportHeight,
-              overflowY: "auto",
-              overflowX: "clip",
-            }}
           >
             <ScrollContainer
               name="stickyTableStandalone"
@@ -346,13 +329,8 @@ export default function ScrollTableStory(props: Record<string, any> = {}) {
         </div>
         <div className="card-body p-0">
           <div
-            data-testid="sticky-table-portal-vscroll"
+            data-testid="sticky-table-portal-scroll"
             className="border rounded"
-            style={{
-              maxHeight: parsedViewportHeight,
-              overflowY: "auto",
-              overflowX: "clip",
-            }}
           >
             <ScrollContainer
               name="stickyTablePortal"
@@ -386,6 +364,14 @@ export default function ScrollTableStory(props: Record<string, any> = {}) {
             />
           </div>
         </div>
+      </div>
+
+      <div
+        className="d-flex align-items-center justify-content-center text-body-secondary small"
+        style={{ minHeight: "30vh" }}
+        data-testid="sticky-table-end-spacer"
+      >
+        Fin de las tablas — el único scroll vertical es el de la página.
       </div>
     </StoryFrame>
   );
