@@ -232,6 +232,23 @@ export default [
     tags: ["container", "scroll", "scrollbar", "standalone"],
     load: () => import("./containers/scroll-bar.story"),
   },
+  {
+    id: "core/containers/scroll-table",
+    package: "core",
+    folder: "Containers",
+    title: "ScrollContainer + ScrollBar (tablas sticky)",
+    description:
+      "Tablas con thead/tfoot sticky y scroll horizontal por transform controlado por ScrollBar: barra independiente con target y barra nativa portaleada al footer.",
+    tags: [
+      "container",
+      "scroll",
+      "scrollbar",
+      "standalone",
+      "sticky",
+      "table",
+    ],
+    load: () => import("./containers/scroll-table.story"),
+  },
 
   // ---------------------------------------------------------------------------
   // Forms

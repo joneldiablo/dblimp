@@ -53,8 +53,26 @@ import { ScrollBar } from "@dblimp/core";
 Target mode mirrors `scrollLeft`/`scrollTop` in both directions and observes
 size/content changes. Controlled mode (`contentSize`, `viewportSize`, `value`,
 `onChange`) drives transform-based containers. `ScrollContainer` accepts
-`scrollBarMode: "custom" | "native"` and `scrollBarTarget` to portal the native
-`ScrollBar` into any layout position.
+`scrollBarMode: "custom" | "native" | "none"` and `scrollBarTarget` to portal
+the native `ScrollBar` into any layout position.
+
+A detached `ScrollBar` can also target a `ScrollContainer` directly (its root
+`name` id or `${name}-container`). `ScrollContainer` registers a transform
+controller on its elements, so the bar reads its real content/viewport metrics
+and moves the content through `transform: translate` instead of `scrollLeft`.
+Use `scrollBarMode="none"` on the container to avoid a second built-in bar:
+
+```tsx
+<ScrollContainer name="myTable" scrollBarMode="none">
+  {...wideTable}
+</ScrollContainer>
+<ScrollBar target="myTable" ariaLabel="Horizontal scroll" />
+```
+
+`ScrollContainer` clips with `overflow-x: clip` on the wrapper and translates
+the inner element, so it never creates a scroll container on the horizontal
+axis and `position: sticky` (thead/tfoot, sticky columns) keeps working inside
+an outer vertical or page scroll.
 
 #### Schema usage
 

@@ -313,11 +313,16 @@ theme names in new code.
 ### Core horizontal `ScrollContainer` (`@dblimp/core`)
 
 - Translate-based horizontal scrolling with `update.<name>` events:
-  `{ position }` or `{ percentage }`.
-- Props: `scrollBarMode: "custom" | "native"` (default `"custom"`),
+  `{ position }` (absolute px offset) or `{ percentage }`.
+- Props: `scrollBarMode: "custom" | "native" | "none"` (default `"custom"`),
   `scrollBarTarget` (portal scrollbar to another element), `scrollBehavior:
   "auto" | "smooth"` (default `"smooth"` CSS transform transition for jumps;
   wheel/drag/touch stay immediate; honors `prefers-reduced-motion`).
+- Registers a transform scroll controller on its root/name, wrapper and
+  `${name}-container`, so a detached `ScrollBar` with `target` pointing at the
+  container controls its transform (no `scrollLeft`) even with
+  `scrollBarMode="none"`. Wrapper uses `overflow-x: clip` + inner translate, so
+  sticky thead/tfoot keep working inside an outer scroll.
 - Also emits raw `<name>` event with `{ position, percentage, size }`.
 
 ### Standalone `ScrollBar` (`@dblimp/core`, in `coreComponents`)
@@ -326,9 +331,14 @@ Works with any scrollable content in target mode (DOM id/name, selector,
 element, resolver, or name array joined with `-`), or controlled mode
 (`contentSize`, `viewportSize`, `value`, `onChange`). Automatically syncs
 `scrollLeft`/`scrollTop`, observes content size changes, forwards horizontal
-wheel and supports keyboard/ARIA. It uses instant offsets internally so native
+wheel and supports keyboard/ARIA. When the target is a `ScrollContainer` (or
+any element with a registered transform controller), it drives the controller
+instead of writing `scrollLeft`. It uses instant offsets internally so native
 thumb dragging stays exact even when the target has CSS
 `scroll-behavior: smooth`.
+- Showcase: `core/containers/scroll-table` demos `ScrollBar` +
+  `ScrollContainer` with sticky-header/footer tables in both modes (detached
+  target bar and portaled native bar).
 
 ```json
 {

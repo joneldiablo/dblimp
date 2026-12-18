@@ -33,9 +33,10 @@ from every `@dblimp/*` package and `@dblimp/core`, organized by package folders.
   aliases those plugin entry points to the same pinned Bootstrap 6 copy used by
   `@dblimp/bs6` to avoid duplicate data-api listeners.
 - **Scroll demos**: `core/containers/scroll-bar` (standalone `ScrollBar` linked
-  to arbitrary content), `bs6/containers/scroll-external` (`ScrollContainer`
-  with an external portal bar) and `bs6/tables/aio-table` (bar in sticky
-  footer).
+  to arbitrary content), `core/containers/scroll-table` (`ScrollBar` driving a
+  transform `ScrollContainer` over sticky header/footer tables, both detached
+  and portaled), `bs6/containers/scroll-external` (`ScrollContainer` with an
+  external portal bar) and `bs6/tables/aio-table` (bar in sticky footer).
 - **Folders** (`src/stories/<package>/...`): each folder has a `catalog.ts`
   exporting `StoryDescriptor[]` metadata with lazy `load` thunks, so the shell
   never imports component code/CSS. Story modules live beside the catalog and

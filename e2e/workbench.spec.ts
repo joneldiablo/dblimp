@@ -334,6 +334,78 @@ test.describe("DBLimp showcase workbench", () => {
     await expect.poll(() => bar.evaluate((el) => el.scrollLeft)).toBe(0);
   });
 
+  test("ScrollBar controls a transform ScrollContainer with sticky table header/footer", async ({
+    page,
+  }) => {
+    const frame = await openStory(page, "core/containers/scroll-table");
+
+    const content1 = frame.locator("#stickyTableStandalone-container");
+    const bar1 = frame.getByTestId("sticky-table-standalone-bar");
+    await expect(bar1).toBeVisible();
+    await expect
+      .poll(() => content1.evaluate((el) => el.style.transform))
+      .toContain("translate(0px)");
+
+    await bar1.evaluate((el) => {
+      el.scrollLeft = 220;
+    });
+    await expect
+      .poll(() => content1.evaluate((el) => el.style.transform))
+      .not.toContain("translate(0px)");
+    await expect
+      .poll(() => content1.evaluate((el) => el.scrollLeft))
+      .toBe(0);
+    await expect
+      .poll(() => content1.evaluate((el) => getComputedStyle(el.parentElement!).overflowX))
+      .toBe("clip");
+
+    // Scroll vertically: thead/tfoot stay pinned inside the table viewport.
+    const vscroll1 = frame.getByTestId("sticky-table-standalone-vscroll");
+    await vscroll1.evaluate((el) => {
+      el.scrollTop = 180;
+    });
+    const sticky1 = await vscroll1.evaluate((vscroll) => {
+      const table = vscroll.querySelector(
+        '[data-testid="sticky-table-standalone"]'
+      )!;
+      const th = table.querySelector("thead th")!.getBoundingClientRect();
+      const ft = table.querySelector("tfoot td")!.getBoundingClientRect();
+      const box = vscroll.getBoundingClientRect();
+      return {
+        headerDelta: Math.abs(th.top - box.top),
+        footerDelta: Math.abs(ft.bottom - box.bottom),
+      };
+    });
+    expect(sticky1.headerDelta).toBeLessThan(4);
+    expect(sticky1.footerDelta).toBeLessThan(4);
+
+    // Programmatic update.* keeps bar track and transform in sync.
+    await frame.getByTestId("sticky-table-standalone-reset").click();
+    await frame.getByTestId("sticky-table-standalone-half").click();
+    await expect
+      .poll(() => bar1.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(0);
+    await expect
+      .poll(() => content1.evaluate((el) => el.style.transform))
+      .toContain("translate(-");
+
+    // Native controlled bar portaled into the footer drives the same transform.
+    const content2 = frame.locator("#stickyTablePortal-container");
+    const bar2 = frame.locator(
+      '[data-testid="sticky-table-portal-bar-slot"] [role="scrollbar"]'
+    );
+    await expect(bar2).toBeVisible();
+    await bar2.evaluate((el) => {
+      el.scrollLeft = 200;
+    });
+    await expect
+      .poll(() => content2.evaluate((el) => el.style.transform))
+      .not.toContain("translate(0px)");
+    await expect
+      .poll(() => content2.evaluate((el) => el.scrollLeft))
+      .toBe(0);
+  });
+
   test("bs6 ScrollContainer external mode portals the bar to its target", async ({
     page,
   }) => {

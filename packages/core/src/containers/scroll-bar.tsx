@@ -6,6 +6,11 @@ import React, {
   useState,
 } from "react";
 
+import {
+  getScrollController,
+  subscribeScrollControllers,
+} from "./scroll-controller";
+
 export type ScrollBarOrientation = "horizontal" | "vertical";
 
 export type ScrollBarTarget =
@@ -160,7 +165,29 @@ const ScrollBar: React.FC<ScrollBarProps> = ({
     contentSize: 0,
     value: 0,
   });
+  const [, setControllerVersion] = useState(0);
+  const [controllerMetrics, setControllerMetrics] = useState({
+    viewportSize: 0,
+    contentSize: 0,
+    value: 0,
+  });
   const [trackSize, setTrackSize] = useState(0);
+
+  // Re-render when a transform-based container registers/unregisters its
+  // controller on the target element (effect order independent).
+  useEffect(() => {
+    if (!targetMode) return;
+    return subscribeScrollControllers(() =>
+      setControllerVersion((version) => version + 1)
+    );
+  }, [targetMode]);
+
+  const resolvedController =
+    targetMode && targetEl ? getScrollController(targetEl) : null;
+  const controller =
+    resolvedController && resolvedController.orientation === orientation
+      ? resolvedController
+      : null;
 
   // Resolve the target (observing DOM until it appears when using a selector).
   useEffect(() => {
@@ -193,9 +220,33 @@ const ScrollBar: React.FC<ScrollBarProps> = ({
     };
   }, [target, targetMode]);
 
+  // Mirror a transform-based container's controller instead of scrollLeft.
+  useEffect(() => {
+    if (!controller) {
+      setControllerMetrics((prev) =>
+        prev.viewportSize === 0 && prev.contentSize === 0 && prev.value === 0
+          ? prev
+          : { viewportSize: 0, contentSize: 0, value: 0 }
+      );
+      return;
+    }
+    const read = () => {
+      const snapshot = controller.getSnapshot();
+      setControllerMetrics((prev) =>
+        prev.viewportSize === snapshot.viewportSize &&
+        prev.contentSize === snapshot.contentSize &&
+        prev.value === snapshot.value
+          ? prev
+          : snapshot
+      );
+    };
+    read();
+    return controller.subscribe(read);
+  }, [controller]);
+
   // Measure and mirror a native target element.
   useEffect(() => {
-    if (!targetMode || !targetEl) return;
+    if (!targetMode || !targetEl || controller) return;
     const read = () => {
       const nextViewport = horizontal
         ? targetEl.clientWidth
@@ -267,16 +318,24 @@ const ScrollBar: React.FC<ScrollBarProps> = ({
       mutationObserver?.disconnect();
       window.removeEventListener("resize", read);
     };
-  }, [targetEl, targetMode, horizontal]);
+  }, [targetEl, targetMode, horizontal, controller]);
 
-  const effectiveViewport = targetMode
-    ? targetMetrics.viewportSize
-    : viewportSize ?? 0;
-  const effectiveContent = targetMode
-    ? targetMetrics.contentSize
-    : contentSize ?? effectiveViewport;
+  const effectiveViewport = controller
+    ? controllerMetrics.viewportSize
+    : targetMode
+      ? targetMetrics.viewportSize
+      : viewportSize ?? 0;
+  const effectiveContent = controller
+    ? controllerMetrics.contentSize
+    : targetMode
+      ? targetMetrics.contentSize
+      : contentSize ?? effectiveViewport;
   const maxValue = Math.max(effectiveContent - effectiveViewport, 0);
-  const rawValue = targetMode ? targetMetrics.value : value ?? 0;
+  const rawValue = controller
+    ? controllerMetrics.value
+    : targetMode
+      ? targetMetrics.value
+      : value ?? 0;
   const currentValue = Math.min(Math.max(rawValue, 0), maxValue);
   const hasOverflow = maxValue > 0.5;
   const visible = hasOverflow || hideWhenNoOverflow === false;
@@ -329,6 +388,13 @@ const ScrollBar: React.FC<ScrollBarProps> = ({
   const applyValue = useCallback(
     (nextValue: number) => {
       const clamped = Math.min(Math.max(nextValue, 0), maxValue);
+      if (controller) {
+        controller.scrollTo(clamped, { smooth: false });
+        setControllerMetrics((prev) =>
+          prev.value === clamped ? prev : { ...prev, value: clamped }
+        );
+        return;
+      }
       if (targetMode) {
         const el = targetEl;
         if (!el) return;
@@ -340,7 +406,7 @@ const ScrollBar: React.FC<ScrollBarProps> = ({
       }
       onChange?.(clamped);
     },
-    [targetMode, targetEl, horizontal, maxValue, onChange]
+    [controller, targetMode, targetEl, horizontal, maxValue, onChange]
   );
 
   const handleTrackScroll = () => {
@@ -420,12 +486,14 @@ const ScrollBar: React.FC<ScrollBarProps> = ({
         ...(horizontal
           ? {
               width: "100%",
+              minWidth: 0,
               height: "var(--dbl-scrollbar-size, 1rem)",
               overflowX: "auto",
               overflowY: "hidden",
             }
           : {
               height: "100%",
+              minHeight: 0,
               width: "var(--dbl-scrollbar-size, 1rem)",
               overflowY: "auto",
               overflowX: "hidden",

@@ -14,6 +14,10 @@ import ScrollBar, {
   resolveScrollBarTarget,
   type ScrollBarTarget,
 } from "./scroll-bar";
+import {
+  registerScrollController,
+  type ScrollController,
+} from "./scroll-controller";
 
 export interface ScrollContainerProps extends ContainerProps {
   scrollTrackClasses?: string[];
@@ -24,8 +28,11 @@ export interface ScrollContainerProps extends ContainerProps {
    * `"custom"` (default) renders the legacy DIV-based scrollbar.
    * `"native"` renders the shared native `ScrollBar` bridge (real browser
    * scrollbar track, keyboard support, same translate/event model).
+   * `"none"` renders no built-in bar; use it when a detached `ScrollBar`
+   * targets this container (root id or `${name}-container`) via its
+   * transform controller.
    */
-  scrollBarMode?: "custom" | "native";
+  scrollBarMode?: "custom" | "native" | "none";
   /** Optional element/selector/resolver where the scrollbar is portaled. */
   scrollBarTarget?: ScrollBarTarget;
   scrollBarAriaLabel?: string;
@@ -43,6 +50,8 @@ export interface ScrollXNodeProps extends ScrollContainerProps {
   orientation?: string;
   width?: number;
   height?: number;
+  /** Root component element; used to expose the transform scroll controller. */
+  rootRef?: React.RefObject<any>;
 }
 
 const getClientX = (event: MouseEvent | TouchEvent): number => {
@@ -66,9 +75,11 @@ function ScrollXNode({
   orientation,
   width,
   height,
+  rootRef,
   children,
 }: ScrollXNodeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const scrollTrackRef = useRef<HTMLDivElement | null>(null);
   const scrollBarRef = useRef<HTMLDivElement | null>(null);
   const initialMouseX = useRef<number>(0);
@@ -77,6 +88,13 @@ function ScrollXNode({
   const translateRef = useRef(0);
   const percentageRef = useRef(0);
   const diffContentWidthRef = useRef(0);
+  const viewportSizeRef = useRef(0);
+  const contentSizeRef = useRef(0);
+  const controllerListenersRef = useRef<Set<() => void>>(new Set());
+  const controllerRef = useRef<ScrollController | null>(null);
+  const scrollToOffsetRef = useRef<(offset: number, smooth?: boolean) => void>(
+    () => undefined
+  );
   const timeoutDispatchPosition = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
@@ -165,6 +183,36 @@ function ScrollXNode({
     [name, scrollBarPosition, startAnimation, stopAnimation]
   );
 
+  const scrollToOffset = useCallback(
+    (offset: number, smooth = false) => {
+      const diff = diffContentWidthRef.current;
+      const clampedOffset = Math.min(Math.max(offset, 0), diff);
+      translateRef.current = 0;
+      containerPosition(-clampedOffset, smooth);
+    },
+    [containerPosition]
+  );
+  scrollToOffsetRef.current = scrollToOffset;
+
+  if (!controllerRef.current) {
+    controllerRef.current = {
+      orientation: "horizontal",
+      getSnapshot: () => ({
+        viewportSize: viewportSizeRef.current,
+        contentSize: contentSizeRef.current,
+        value: Math.abs(translateRef.current),
+      }),
+      scrollTo: (value, options) =>
+        scrollToOffsetRef.current(value, options?.smooth ?? false),
+      subscribe: (listener) => {
+        controllerListenersRef.current.add(listener);
+        return () => {
+          controllerListenersRef.current.delete(listener);
+        };
+      },
+    };
+  }
+
   const measure = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -175,6 +223,8 @@ function ScrollXNode({
       0
     );
 
+    contentSizeRef.current = newContentWidth;
+    viewportSizeRef.current = containerWidth;
     diffContentWidthRef.current = newDiffContentWidth;
     setMetrics((prev) =>
       prev.contentSize === newContentWidth &&
@@ -222,19 +272,19 @@ function ScrollXNode({
   const updateScroll = useCallback(
     (update: { position?: number; percentage?: number; resize?: boolean }) => {
       if (update.position !== undefined) {
-        translateRef.current = 0;
-        containerPosition(update.position, true);
+        scrollToOffset(update.position, true);
       }
       if (update.percentage !== undefined) {
-        translateRef.current = 0;
-        const position = -update.percentage * diffContentWidthRef.current;
-        containerPosition(position, true);
+        scrollToOffset(
+          update.percentage * diffContentWidthRef.current,
+          true
+        );
       }
       if (update.resize) {
         measure();
       }
     },
-    [containerPosition, measure]
+    [scrollToOffset, measure]
   );
 
   const handleScroll = useCallback(() => {
@@ -375,6 +425,33 @@ function ScrollXNode({
     translateRef.current = 0;
   }, []);
 
+  // Let detached ScrollBar instances target this transform container.
+  useEffect(() => {
+    const controller = controllerRef.current;
+    if (!controller) return;
+    const elements = [
+      containerRef.current,
+      wrapperRef.current,
+      rootRef?.current as HTMLElement | null,
+    ];
+    const cleanups = elements
+      .filter((el): el is HTMLElement => !!el)
+      .map((el) => registerScrollController(el, controller));
+    return () => {
+      cleanups.forEach((cleanup) => cleanup());
+    };
+  }, [rootRef]);
+
+  useEffect(() => {
+    Array.from(controllerListenersRef.current).forEach((listener) => {
+      try {
+        listener();
+      } catch {
+        // Subscriber errors must not break scroll updates.
+      }
+    });
+  }, [translate, metrics]);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -448,7 +525,7 @@ function ScrollXNode({
     transition: animating ? `margin-left ${smoothTransition}` : undefined,
   };
 
-  const customBar = showBar ? (
+  const customBar = scrollBarMode === "custom" && showBar ? (
     <div
       className={fc(stc)}
       ref={scrollTrackRef}
@@ -489,11 +566,16 @@ function ScrollXNode({
         ariaControls={`${name}-container`}
         classes={splitAndFlat([scrollBarClasses], " ").join(" ")}
         style={scrollBarStyle}
-        onChange={(nextValue) => containerPosition(-nextValue)}
+        onChange={(nextValue) => scrollToOffset(nextValue)}
       />
     ) : null;
 
-  const barNode = scrollBarMode === "native" ? nativeBar : customBar;
+  const barNode =
+    scrollBarMode === "native"
+      ? nativeBar
+      : scrollBarMode === "custom"
+        ? customBar
+        : null;
   const renderedBar = barNode
     ? barTargetEl
       ? createPortal(barNode, barTargetEl)
@@ -503,6 +585,7 @@ function ScrollXNode({
   return (
     <>
       <div
+        ref={wrapperRef}
         style={{
           overflowX: "clip",
         }}
@@ -564,6 +647,7 @@ export default class ScrollContainer<
           scrollBarTarget,
           scrollBarAriaLabel,
           scrollBehavior,
+          rootRef: this.ref,
           children,
         }}
       />

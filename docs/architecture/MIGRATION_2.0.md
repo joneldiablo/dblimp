@@ -116,13 +116,18 @@ without `key` remount workarounds. Use `$props`, `$state`, `$definitions` and
 
 - `@dblimp/core` `ScrollContainer` (horizontal translate):
   - fixed stale closures, wheel/drag/touch and `update.<name>` events;
-  - `scrollBarMode: "custom" | "native"` (default `"custom"`);
+  - `scrollBarMode: "custom" | "native" | "none"` (default `"custom"`);
   - `scrollBarTarget` to portal the scrollbar into another DOM location;
   - `scrollBehavior: "auto" | "smooth"` (default `"smooth"`) animates
-    programmatic jumps with a CSS transform transition.
+    programmatic jumps with a CSS transform transition;
+  - registers a transform controller so a detached `ScrollBar` can target the
+    container and drive its translate without `scrollLeft` (keeps sticky
+    header/footer working; wrapper uses `overflow-x: clip`).
 - `ScrollBar` (`@dblimp/core`): standalone native scrollbar bridge for any
   scrollable element (`target` id/selector/element/resolver or name array) or
-  controlled mode (`contentSize`, `viewportSize`, `value`, `onChange`).
+  controlled mode (`contentSize`, `viewportSize`, `value`, `onChange`). When
+  the target exposes a transform controller (e.g. `ScrollContainer`), it reads
+  its metrics and moves it via the controller instead of `scrollLeft`.
 - `@dblimp/bs6` `ScrollContainer`: single root viewport, `scrollBarMode:
   "native" | "external"`, `scrollBarTarget` portal, `scrollBehavior`
   (`"smooth"` by default) CSS smooth scrolling.
