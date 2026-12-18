@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-18
+
+### Added
+
+- Transform scroll controller registry (`scroll-controller`) so a detached
+  `ScrollBar` targeting a `ScrollContainer` reads its metrics and drives its
+  `transform: translate` without using `scrollLeft`.
+- `ScrollContainer` `scrollBarMode="none"` for containers controlled by an
+  external/detached `ScrollBar`.
+- Showcase story `core/containers/scroll-table` with sticky header/footer
+  tables controlled by both integration modes.
+
+### Fixed
+
+- `ScrollContainer` absolute horizontal offsets for native controlled
+  `ScrollBar` changes and `update.<name>` `position`/`percentage` events.
+- `ScrollBar` native track minimum sizing inside flex containers.
+
 ## [2.0.0] - 2026-12-15
 
 ### Added
@@ -50,5 +68,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Project README.
 
+[2.0.1]: https://github.com/joneldiablo/dblimp/releases/tag/v2.0.2
 [2.0.0]: https://github.com/joneldiablo/dblimp/releases/tag/v2.0.0
 [0.0.2]: https://github.com/joneldiablo/dblimp/releases/tag/v0.0.2

@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@dblimp/bs6": "0.1.0-alpha.1",
-    "@dblimp/core": "2.0.0",
+    "@dblimp/core": "2.0.1",
     "@dblimp/floating": "2.0.0",
     "@dblimp/icomoon": "2.0.0",
     "bootstrap": "6.0.0-alpha.2",

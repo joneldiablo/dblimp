@@ -5,8 +5,9 @@ applications. This file is written for **AI agents and developers** who need to
 understand and extend the repository quickly. **Schemas are the primary UI
 contract.**
 
-> **Release v2.0.1:** stable packages are `2.0.0`; `@dblimp/bs6` is
-> `0.1.0-alpha.1` and `@dblimp/editor` is `0.1.0-alpha.0`.
+> **Release v2.0.2:** `@dblimp/core` is `2.0.1`, the remaining stable
+> packages are `2.0.0`; `@dblimp/bs6` is `0.1.0-alpha.1` and
+> `@dblimp/editor` is `0.1.0-alpha.0`.
 > See the upgrade guide:
 > [`docs/architecture/MIGRATION_2.0.md`](./docs/architecture/MIGRATION_2.0.md).
 > **Agent skill:** [`SKILL.md`](./SKILL.md) (usage, architecture, contracts,

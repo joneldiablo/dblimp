@@ -14,7 +14,7 @@
     "@dblimp/bs6": "0.1.0-alpha.1",
     "@dblimp/chartjs": "2.0.0",
     "@dblimp/cms": "2.0.0",
-    "@dblimp/core": "2.0.0",
+    "@dblimp/core": "2.0.1",
     "@dblimp/dnd": "2.0.0",
     "@dblimp/editor": "0.1.0-alpha.0",
     "@dblimp/floating": "2.0.0",

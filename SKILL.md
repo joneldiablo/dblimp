@@ -414,6 +414,12 @@ thumb dragging stays exact even when the target has CSS
   `@floating-ui/dom` and `vanilla-calendar-pro`), stable packages remain
   `2.0.0` (`latest`), editor remains `0.1.0-alpha.0`, internal peers/pins
   remain `^2.0.0` (bs6 `0.1.0-alpha.1`, editor `0.1.0-alpha.0`).
+- **v2.0.2** tags the scroll integration release: root `2.0.2`,
+  `@dblimp/core@2.0.1` (transform scroll controller so detached `ScrollBar`
+  drives `ScrollContainer` without `scrollLeft`, `scrollBarMode="none"`,
+  absolute offset fixes, sticky-table showcase story); other stable packages
+  remain `2.0.0`, internal peers stay `^2.0.0`, exact workspace pins move to
+  `@dblimp/core@2.0.1`.
 - `release.sh` skips private packages, sanitizes branch suffixes, preserves
   prerelease bumps (`0.1.0-alpha.0` → `0.1.0-alpha.1`), publishes prerelease
   versions with `--tag <channel>` (`alpha`), and supports
