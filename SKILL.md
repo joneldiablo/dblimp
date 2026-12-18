@@ -420,6 +420,11 @@ thumb dragging stays exact even when the target has CSS
   absolute offset fixes, sticky-table showcase story); other stable packages
   remain `2.0.0`, internal peers stay `^2.0.0`, exact workspace pins move to
   `@dblimp/core@2.0.1`.
+- **v2.0.3** tags the scrollbar hit-area/sticky-footer fix: root `2.0.3`,
+  `@dblimp/core@2.0.2` (removed invisible `ScrollContainer` padding/margin
+  overflow that blocked pointer events on detached `ScrollBar` tracks below
+  the container; sticky table bar footers showcase); exact workspace pins
+  move to `@dblimp/core@2.0.2`.
 - `release.sh` skips private packages, sanitizes branch suffixes, preserves
   prerelease bumps (`0.1.0-alpha.0` → `0.1.0-alpha.1`), publishes prerelease
   versions with `--tag <channel>` (`alpha`), and supports

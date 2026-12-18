@@ -13,7 +13,7 @@
   "dependencies": {
     "@dblimp/bs5": "2.0.0",
     "@dblimp/cms": "2.0.0",
-    "@dblimp/core": "2.0.1",
+    "@dblimp/core": "2.0.2",
     "@dblimp/icomoon": "2.0.0",
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.3",
