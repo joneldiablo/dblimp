@@ -595,8 +595,6 @@ function ScrollXNode({
           id={`${name}-container`}
           style={
             {
-              paddingBottom: "2rem",
-              marginBottom: "-2rem",
               transform: `translate(${translate}px)`,
               "--dbl-scroll-x-position": `${Math.abs(translate)}px`,
               transition: animating

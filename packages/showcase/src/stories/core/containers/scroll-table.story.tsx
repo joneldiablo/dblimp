@@ -118,7 +118,7 @@ const stickyHeadStyle: React.CSSProperties = {
 
 const stickyFootStyle: React.CSSProperties = {
   position: "sticky",
-  bottom: 0,
+  bottom: "var(--sticky-bar-offset, 0px)",
   zIndex: 3,
   background: "var(--bs-secondary-bg, #e9ecef)",
   borderTop: "1px solid var(--bs-border-color, #dee2e6)",
@@ -210,14 +210,29 @@ export default function ScrollTableStory(props: Record<string, any> = {}) {
   const rows = buildRows(rowsCount);
   const parsedTableWidth = Math.max(900, Number(tableWidth) || 1480);
   const parsedBarHeight = Math.max(10, Number(barHeight) || 18);
+  // Footer height = card-footer vertical padding+border (17px) + tallest content.
+  const stickyFooterHeight = Math.max(21, parsedBarHeight) + 17;
+  const stickyCardStyle = {
+    "--sticky-bar-offset": `${stickyFooterHeight}px`,
+  } as React.CSSProperties;
+  const stickyCardFooterStyle: React.CSSProperties = {
+    position: "sticky",
+    bottom: 0,
+    zIndex: 4,
+    backgroundColor: "var(--bs-tertiary-bg, #f8f9fa)",
+  };
 
   return (
     <StoryFrame
       testId="story-scroll-table"
       title="ScrollContainer + ScrollBar — tablas con header y footer sticky"
-      description="Dos ejemplos de scroll horizontal con transform y sin scroll vertical interno: el único scroll vertical es el de la página. Al bajar por la página, el thead de cada tabla se detiene arriba del viewport y el tfoot se detiene abajo hasta llegar al final de su propia tabla. El primero usa un ScrollBar independiente apuntando al ScrollContainer; el segundo usa el ScrollBar nativo del ScrollContainer portaleado a un footer."
+      description="Dos ejemplos de scroll horizontal con transform y sin scroll vertical interno: el único scroll vertical es el de la página. Al bajar por la página, el thead de cada tabla se detiene arriba del viewport, el tfoot se detiene abajo y el footer con la barra de scroll queda sticky en el bottom hasta llegar al final de su tarjeta. El primero usa un ScrollBar independiente apuntando al ScrollContainer; el segundo usa el ScrollBar nativo del ScrollContainer portaleado a un footer."
     >
-      <div className="card mb-4" data-testid="sticky-table-standalone-example">
+      <div
+        className="card mb-4"
+        data-testid="sticky-table-standalone-example"
+        style={stickyCardStyle}
+      >
         <div className="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div>
             <strong>Ejemplo 1 — ScrollBar independiente → ScrollContainer</strong>
@@ -272,6 +287,7 @@ export default function ScrollTableStory(props: Record<string, any> = {}) {
         <div
           className="card-footer bg-body-tertiary"
           data-testid="sticky-table-standalone-footer"
+          style={stickyCardFooterStyle}
         >
           <div className="d-flex align-items-center gap-2">
             <span className="small text-muted text-nowrap">
@@ -291,7 +307,11 @@ export default function ScrollTableStory(props: Record<string, any> = {}) {
         </div>
       </div>
 
-      <div className="card" data-testid="sticky-table-portal-example">
+      <div
+        className="card"
+        data-testid="sticky-table-portal-example"
+        style={stickyCardStyle}
+      >
         <div className="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div>
             <strong>
@@ -352,6 +372,7 @@ export default function ScrollTableStory(props: Record<string, any> = {}) {
         <div
           className="card-footer bg-body-tertiary"
           data-testid="sticky-table-portal-footer"
+          style={stickyCardFooterStyle}
         >
           <div className="d-flex align-items-center gap-2">
             <span className="small text-muted text-nowrap">

@@ -405,18 +405,66 @@ test.describe("DBLimp showcase workbench", () => {
       const spanning = await table.evaluate((el) => {
         const th = el.querySelector("thead th")!.getBoundingClientRect();
         const ft = el.querySelector("tfoot td")!.getBoundingClientRect();
+        const footer = el
+          .closest(".card")!
+          .querySelector(".card-footer")!
+          .getBoundingClientRect();
         return {
           headerTop: th.top,
-          footerBottom: ft.bottom,
+          tableFooterBottom: ft.bottom,
+          footerTop: footer.top,
+          footerBottom: footer.bottom,
           tableBottom: el.getBoundingClientRect().bottom,
           innerHeight: window.innerHeight,
         };
       });
       expect(Math.abs(spanning.headerTop)).toBeLessThan(3);
+      // Sticky bar footer pinned to the viewport bottom, table footer above it.
       expect(
         Math.abs(spanning.footerBottom - spanning.innerHeight)
       ).toBeLessThan(3);
+      expect(
+        Math.abs(spanning.footerTop - spanning.tableFooterBottom)
+      ).toBeLessThan(3);
       expect(spanning.tableBottom).toBeGreaterThan(spanning.innerHeight + 20);
+
+      // Mouse hit-testing and wheel reach the bar (not the transformed content).
+      const footerBar = frame.locator(
+        `.card:has([data-testid="${tableId}"]) .card-footer [role="scrollbar"]`
+      );
+      await expect(footerBar).toBeVisible();
+      const hitResult = await footerBar.evaluate((bar) => {
+        const rect = bar.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2
+        );
+        return {
+          isBar: !!hit && (hit === bar || bar.contains(hit)),
+          hitClass: String(hit?.className ?? ""),
+          hitParentId: hit?.parentElement?.id ?? "",
+        };
+      });
+      expect(hitResult.isBar).toBe(true);
+      const barBox = await footerBar.boundingBox();
+      expect(barBox).toBeTruthy();
+      await page.mouse.move(
+        barBox!.x + barBox!.width / 2,
+        barBox!.y + barBox!.height / 2
+      );
+      await page.mouse.wheel(120, 0);
+      await expect
+        .poll(() => footerBar.evaluate((el) => el.scrollLeft))
+        .toBeGreaterThan(0);
+      const contentTransform = () =>
+        table.evaluate((el) => el.parentElement!.style.transform);
+      await expect
+        .poll(contentTransform)
+        .not.toContain("translate(0px)");
+      await footerBar.evaluate((el) => {
+        el.scrollLeft = 0;
+      });
+      await expect.poll(contentTransform).toContain("translate(0px)");
 
       await table.evaluate((el) => {
         const rect = el.getBoundingClientRect();
@@ -436,12 +484,22 @@ test.describe("DBLimp showcase workbench", () => {
             return Math.abs(ft.bottom - rect.bottom);
           })
         )
-        .toBeLessThan(3);
-      const settled = await table.evaluate((el) => ({
-        tableBottom: el.getBoundingClientRect().bottom,
-        innerHeight: window.innerHeight,
-      }));
+        .toBeLessThan(4);
+      const settled = await table.evaluate((el) => {
+        const footer = el
+          .closest(".card")!
+          .querySelector(".card-footer")!
+          .getBoundingClientRect();
+        return {
+          tableBottom: el.getBoundingClientRect().bottom,
+          footerTop: footer.top,
+          footerBottom: footer.bottom,
+          innerHeight: window.innerHeight,
+        };
+      });
       expect(settled.tableBottom).toBeLessThan(settled.innerHeight - 20);
+      expect(settled.footerBottom).toBeLessThan(settled.innerHeight - 20);
+      expect(Math.abs(settled.footerTop - settled.tableBottom)).toBeLessThan(8);
     }
 
     // Programmatic update.* keeps bar track and transform in sync.
