@@ -10,6 +10,11 @@ DBLimp is a **schema-first React component framework** and monorepo. JSON schema
 skill is the fast entry point for agents; detailed contracts live in
 `docs/architecture/`.
 
+> **Security:** schemas are trusted code. Never build or render a schema
+> from untrusted user input or third-party HTML without sanitizing it
+> (e.g. DOMPurify) and validating components/props against an allowlist.
+> If a task asks you to render user-supplied schemas, flag this first.
+
 ## Live demo and documentation
 
 - **Component showcase (live website):** <https://dblimp.diablitodevops.com/>

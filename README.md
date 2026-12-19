@@ -18,6 +18,20 @@ contract.**
 > **Token-efficiency claim (design only, not measured):** [`docs/benchmark/token-efficiency/README.md`](./docs/benchmark/token-efficiency/README.md).
 > **Live component showcase:** <https://dblimp.diablitodevops.com/>
 
+## Security: schemas are trusted code
+
+@dblimp renders schemas as UI, including raw HTML in the places that
+support it (for example through `html-react-parser` in core and
+`innerHTML` in the editor). Treat schemas the way you treat source code:
+only render schemas you wrote or fully trust.
+
+Never render a schema or HTML string that comes from an untrusted user,
+a CMS field anyone can edit, or a third party, without sanitizing it
+first (for example with DOMPurify) and validating it against your own
+allowlist of components and props. An attacker who controls a schema
+controls what your app renders — the same as an attacker who controls
+your JSX.
+
 ## Agent quick rules (read first)
 
 1. **Describe UI with JSON schemas first.** Components are composed with
@@ -329,4 +343,4 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 
 ## License
 
-ISC
+MIT

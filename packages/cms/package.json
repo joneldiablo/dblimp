@@ -2,7 +2,7 @@
   "name": "@dblimp/cms",
   "version": "2.0.0",
   "description": "High-level CMS/composition components for the @dbl framework, built on JSON templates",
-  "main": "dist/cjs/index.js",
+  "main": "./dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
   "exports": {
@@ -113,5 +113,34 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "homepage": "https://dblimp.diablitodevops.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joneldiablo/dblimp.git",
+    "directory": "packages/cms"
+  },
+  "bugs": {
+    "url": "https://github.com/joneldiablo/dblimp/issues"
+  },
+  "author": {
+    "name": "Jonathan Diego Rodriguez Rdz",
+    "url": "https://diablitodevops.com"
+  },
+  "keywords": [
+    "react",
+    "schema-first",
+    "json-schema",
+    "declarative-ui",
+    "ai-agents",
+    "dblimp",
+    "cms",
+    "blog"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT"
 }
