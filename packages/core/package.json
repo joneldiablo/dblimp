@@ -129,5 +129,28 @@
   "license": "MIT",
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "homepage": "https://dblimp.diablitodevops.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joneldiablo/dblimp.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/joneldiablo/dblimp/issues"
+  },
+  "author": {
+    "name": "Jonathan Diego Rodriguez Rdz",
+    "url": "https://diablitodevops.com"
+  },
+  "keywords": [
+    "react",
+    "schema-first",
+    "json-schema",
+    "declarative-ui",
+    "ai-agents",
+    "dblimp",
+    "framework",
+    "json-render"
+  ]
 }

@@ -329,4 +329,4 @@ yarn vitest run packages/core/src/__tests__/component-registry.test.ts
 
 ## License
 
-ISC
+MIT

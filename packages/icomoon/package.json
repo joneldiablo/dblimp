@@ -2,7 +2,7 @@
   "name": "@dblimp/icomoon",
   "version": "2.0.0",
   "description": "Icomoon icon component for @dbl framework",
-  "main": "dist/cjs/index.js",
+  "main": "./dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
   "exports": {
@@ -31,5 +31,34 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "homepage": "https://dblimp.diablitodevops.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joneldiablo/dblimp.git",
+    "directory": "packages/icomoon"
+  },
+  "bugs": {
+    "url": "https://github.com/joneldiablo/dblimp/issues"
+  },
+  "author": {
+    "name": "Jonathan Diego Rodriguez Rdz",
+    "url": "https://diablitodevops.com"
+  },
+  "keywords": [
+    "react",
+    "schema-first",
+    "json-schema",
+    "declarative-ui",
+    "ai-agents",
+    "dblimp",
+    "icons",
+    "icomoon"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT"
 }

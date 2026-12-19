@@ -2,7 +2,7 @@
   "name": "@dblimp/bs5",
   "version": "2.0.0",
   "description": "Bootstrap 5 components for @dbl framework",
-  "main": "dist/cjs/index.js",
+  "main": "./dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
   "exports": {
@@ -58,5 +58,34 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "homepage": "https://dblimp.diablitodevops.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joneldiablo/dblimp.git",
+    "directory": "packages/bs5"
+  },
+  "bugs": {
+    "url": "https://github.com/joneldiablo/dblimp/issues"
+  },
+  "author": {
+    "name": "Jonathan Diego Rodriguez Rdz",
+    "url": "https://diablitodevops.com"
+  },
+  "keywords": [
+    "react",
+    "schema-first",
+    "json-schema",
+    "declarative-ui",
+    "ai-agents",
+    "dblimp",
+    "bootstrap",
+    "bootstrap-5"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT"
 }
