@@ -1,0 +1,28 @@
+version: 2
+updates:
+  # Dependencias de los paquetes
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      # Agrupa minor/patch para no inundar de PRs sueltos en un monorepo;
+      # los major llegan individuales para revisarlos con calma.
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Acciones de GitHub Actions usadas en CI
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(ci)"
